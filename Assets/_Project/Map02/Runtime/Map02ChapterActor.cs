@@ -18,6 +18,8 @@ namespace ShadowVale.Map01
         float soleWindow=float.PositiveInfinity,soleOffset;Animator skeleton;
         public Animator Animator=>animator;
         public bool ConversationHeld {get;set;}
+        // Cinematic sampling sometimes places the visual directly; do not overwrite it with walk grounding.
+        public bool CinematicVisualPlacement {get;set;}
         /// <summary>On the way to a spot (GoTo), not standing or following.</summary>
         public bool Travelling=>travelling;
         public void SetInjured(bool injured){var resting=GetComponent<Map02ScoutInjuredVisual>();if(resting==null&&injured)resting=gameObject.AddComponent<Map02ScoutInjuredVisual>();if(resting!=null)resting.SetInjured(injured,animator);}
@@ -68,7 +70,7 @@ namespace ShadowVale.Map01
         void LateUpdate()
         {
             if(PairedEscort)return;
-            if(dayIdle!=null||visual==null||!visual.gameObject.activeInHierarchy)return;
+            if(CinematicVisualPlacement||dayIdle!=null||visual==null||!visual.gameObject.activeInHierarchy)return;
             // NavMesh sockets can sit a little above the rendered village floor.
             // Correct only the visual, keeping navigation and saved actor coordinates unchanged.
             int count=Physics.RaycastNonAlloc(transform.position+Vector3.up*.6f,Vector3.down,floorHits,1.3f,~0,QueryTriggerInteraction.Ignore);

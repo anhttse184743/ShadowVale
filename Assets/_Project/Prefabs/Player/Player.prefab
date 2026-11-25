@@ -486,7 +486,7 @@ SkinnedMeshRenderer:
   m_MaskInteraction: 0
   serializedVersion: 2
   m_Quality: 4
-  m_UpdateWhenOffscreen: 0
+  m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
   m_Mesh: {fileID: 4300000, guid: 044d8fb3d38f41f4292c4552e812cda9, type: 2}
   m_Bones:
@@ -2658,6 +2658,7 @@ GameObject:
   - component: {fileID: 7733266172810824063}
   - component: {fileID: 6270576372714494235}
   - component: {fileID: 3657525202697145501}
+  - component: {fileID: 6026976365623241036}
   m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
@@ -2799,6 +2800,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1b7344fef1945149a6633ebe2ebe7f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.T005fApprovedPose
+--- !u!114 &6026976365623241036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6141088195619451110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8af2ce478c699c46ac12f8c3e96f947, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Gameplay::ShadowVale.Gameplay.Combat.RifleLeftHandGrip
+  animator: {fileID: 4453975508673679039}
+  wristInRifle: {x: -0.022535, y: -0.060058, z: 0.346274}
+  fingerLocalRotations:
+  - {x: 0.4532607, y: 0.5416723, z: -0.4557748, w: 0.5416781}
+  - {x: -0.0000002, y: -0.0000005, z: 0.0000068, w: 1}
+  - {x: -0.000001, y: -0.0000022, z: -0.0000003, w: 1}
+  - {x: 0.4532613, y: 0.5416747, z: -0.4557724, w: 0.5416772}
+  - {x: 0.0000034, y: 0.0000035, z: -0.0000011, w: 1}
+  - {x: -0.0000018, y: 0.0000012, z: 0.0000047, w: 1}
+  - {x: 0.4044576, y: 0.5792252, z: -0.4066999, w: 0.5792301}
+  - {x: 0.1305246, y: -0.0000025, z: -0.0003543, w: 0.991445}
+  - {x: -0.0000018, y: 0.0000059, z: 0.0000005, w: 1}
+  - {x: 0.2697585, y: 0.6532425, z: -0.2714401, w: 0.6533184}
+  - {x: 0.3826746, y: 0.0001385, z: -0.0007122, w: 0.9238829}
+  - {x: 0.0000084, y: 0.0000049, z: -0.0002308, w: 1}
+  - {x: 0.129038, y: 0.688316, z: -0.273458, w: 0.6593868}
+  - {x: 0.0621281, y: 0.0000047, z: 0.1147956, w: 0.9914445}
+  - {x: 0.4357502, y: -0.0000129, z: 0.1527411, w: 0.887013}
+  weight: 0.75
+  maxJointCorrection: 10
 --- !u!1 &6520780965061521309
 GameObject:
   m_ObjectHideFlags: 0
@@ -3328,7 +3361,7 @@ SkinnedMeshRenderer:
   m_MaskInteraction: 0
   serializedVersion: 2
   m_Quality: 4
-  m_UpdateWhenOffscreen: 0
+  m_UpdateWhenOffscreen: 1
   m_SkinnedMotionVectors: 1
   m_Mesh: {fileID: 4300000, guid: f87b41fd67dd58f449ad1ab7190a7412, type: 2}
   m_Bones:

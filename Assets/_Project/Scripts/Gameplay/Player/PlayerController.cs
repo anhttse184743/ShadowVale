@@ -1,4 +1,4 @@
-﻿using ShadowVale.Gameplay.Combat;
+using ShadowVale.Gameplay.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -46,6 +46,8 @@ namespace ShadowVale.Gameplay.Player
         private float _faceYawOffset;
         private bool _sprintToggled;
         private bool _sneakToggled;
+        // T013 approved turn hook
+        private T013CrouchTurnRuntime _t013Turn;
         private RuntimeAnimatorController _paramsFor;
         private bool _hasMoveParams;
         private float _standingHeight, _standingStep;
@@ -104,6 +106,7 @@ namespace ShadowVale.Gameplay.Player
             {
                 animator.applyRootMotion = false;
             }
+            _t013Turn = new T013CrouchTurnRuntime(transform, animator, GetComponent<PlayerCombat>());
         }
 
         /// <summary>
@@ -121,12 +124,55 @@ namespace ShadowVale.Gameplay.Player
             _faceYawOffset = yawOffset;
         }
 
+        // Claude 14/11 (T012c, approved): releasing movement after a rifle sprint plays the braking clip
+        // instead of snapping to the idle. A no-op on controllers without the state.
+        static readonly int RifleStopState = Animator.StringToHash("Rifle_RunToStop");
+        static readonly int RifleLocomotionState = Animator.StringToHash("Locomotion_Rifle");
+        private void TryPlayRifleStop(Vector3 move)
+        {
+            if (animator == null) return;
+            if (move.sqrMagnitude > .01f)
+            {
+                // Moving again cancels the braking clip at once.
+                var now = animator.GetCurrentAnimatorStateInfo(0);
+                if (now.shortNameHash == RifleStopState && !animator.IsInTransition(0))
+                    animator.CrossFadeInFixedTime(RifleLocomotionState, .12f, 0);
+                return;
+            }
+            if (IsSneaking || IsProne || !_controller.isGrounded) return;
+            if (_planarVelocity.magnitude < sprintSpeed * .75f || animator.IsInTransition(0)) return;
+            if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash != RifleLocomotionState) return;
+            if (!animator.HasState(0, RifleStopState)) return;
+            animator.CrossFadeInFixedTime(RifleStopState, .1f, 0, 0f);
+            _brakeTime = 0f; _brakeSpeed = _planarVelocity.magnitude; _brakeDir = _planarVelocity / _brakeSpeed;
+        }
+
+        // Speed of the stop clip's source mocap (Run To Stop Fast, root before in-place), per frame at 30 fps,
+        // normalised to its first moving frame. The body slides out on this curve so the braking feet stay planted.
+        static readonly float[] BrakeCurve = { 1f, .98f, .95f, .90f, .81f, .68f, .55f, .43f, .34f, .28f, .23f, .18f, .15f, .13f, .11f, .09f, .08f, .07f, .05f, .04f, .03f, 0f };
+        float _brakeTime = -1f, _brakeSpeed; Vector3 _brakeDir;
+        bool ApplyBrake(Vector3 move)
+        {
+            if (_brakeTime < 0f) return false;
+            if (move.sqrMagnitude > .01f || animator == null) { _brakeTime = -1f; return false; }
+            _brakeTime += Time.deltaTime;
+            float f = _brakeTime * 30f; int i = Mathf.Min((int)f, BrakeCurve.Length - 1);
+            float k = i + 1 < BrakeCurve.Length ? Mathf.Lerp(BrakeCurve[i], BrakeCurve[i + 1], f - i) : 0f;
+            _planarVelocity = _brakeDir * (_brakeSpeed * k);
+            if (k <= 0f) _brakeTime = -1f;
+            return true;
+        }
+
+        private void OnDisable() { _t013Turn?.ResetImmediately(); }
+
         private void Update()
         {
             bool dead = _health != null && _health.IsDead;
+            if (dead) _t013Turn?.ResetImmediately();
             if (dead && IsProne) SetProne(false, true);
             if (InputAllowed != null && !InputAllowed())
             {
+                _t013Turn?.ResetImmediately();
                 _planarVelocity = Vector3.zero;
                 PlanarSpeed = 0f;
                 if (animator != null) animator.SetFloat(PlayerCombat.AnimatorParams.Speed, 0);
@@ -135,11 +181,11 @@ namespace ShadowVale.Gameplay.Player
             Keyboard kb = dead ? null : Keyboard.current;
             if(kb!=null&&(kb.leftCtrlKey.wasPressedThisFrame||kb.rightCtrlKey.wasPressedThisFrame)&&CrouchInteraction?.Invoke()==true)
             {
-                _planarVelocity=Vector3.zero;PlanarSpeed=0;return;
+                _t013Turn?.ResetImmediately();_planarVelocity=Vector3.zero;PlanarSpeed=0;return;
             }
             if(kb?.spaceKey.wasPressedThisFrame==true&&JumpInteraction?.Invoke()==true)
             {
-                _planarVelocity=Vector3.zero;PlanarSpeed=0;return;
+                _t013Turn?.ResetImmediately();_planarVelocity=Vector3.zero;PlanarSpeed=0;return;
             }
 
             Vector2 input = ReadMoveInput(kb);
@@ -155,13 +201,15 @@ namespace ShadowVale.Gameplay.Player
             }
 
             Vector3 move = ToCameraSpace(input);
+            TryPlayRifleStop(move);
 
             ApplyRotation(move);
 
             float targetSpeed = IsProne ? crawlSpeed : IsSneaking ? sneakSpeed : IsSprinting ? sprintSpeed : walkSpeed;
             Vector3 targetVelocity = move * (AssistedWalkSpeed??(targetSpeed * SurfaceSpeedMultiplier));
-            _planarVelocity = Vector3.MoveTowards(
-                _planarVelocity, targetVelocity, acceleration * Time.deltaTime);
+            if (!ApplyBrake(move))
+                _planarVelocity = Vector3.MoveTowards(
+                    _planarVelocity, targetVelocity, acceleration * Time.deltaTime);
 
             bool grounded = _controller.isGrounded;
             if (grounded && _verticalVelocity < 0f)
@@ -293,6 +341,8 @@ namespace ShadowVale.Gameplay.Player
 
         private void ApplyRotation(Vector3 move)
         {
+            if (_t013Turn != null && _t013Turn.Handle(IsSneaking && !IsProne && IsGrounded && (_health == null || !_health.IsDead) && !AssistedWalkSpeed.HasValue,
+                _faceCameraYaw, move, _planarVelocity.magnitude, cameraTransform, _faceYawOffset, Time.deltaTime)) return;
             Vector3 facing;
             if (_faceCameraYaw && cameraTransform != null)
             {

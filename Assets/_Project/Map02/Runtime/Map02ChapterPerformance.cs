@@ -16,12 +16,13 @@ namespace ShadowVale.Map01
             public readonly Animator actor;public readonly Map02ChapterActor role;
             readonly Map01CinematicPose pose;readonly bool ownsPose;readonly AnimationClip idle;
             readonly Vector3 local;readonly Quaternion rotation;readonly Vector3 position;readonly Quaternion facing;
+            readonly bool previousVisualPlacement;
             readonly HumanPoseHandler muscles;
             readonly Mesh groundMesh=new Mesh();readonly System.Collections.Generic.List<Vector3> groundVertices=new System.Collections.Generic.List<Vector3>();
-            public PerformanceActor(Animator actor,Map02ChapterActor role=null,Map01CinematicPose existing=null)
+            public PerformanceActor(Animator actor,Map02ChapterActor role=null,Map01CinematicPose existing=null,bool directVisualPlacement=false)
             {
                 this.actor=actor;this.role=role;local=actor.transform.localPosition;rotation=actor.transform.localRotation;
-                if(role!=null){position=role.transform.position;facing=role.transform.rotation;role.ConversationHeld=true;}
+                if(role!=null){position=role.transform.position;facing=role.transform.rotation;previousVisualPlacement=role.CinematicVisualPlacement;role.ConversationHeld=true;if(directVisualPlacement)role.CinematicVisualPlacement=true;}
                 idle=actor.runtimeAnimatorController!=null?actor.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.Contains("Idle")):null;
                 ownsPose=existing==null;pose=existing??new Map01CinematicPose(actor,skinGrounding:true);
                 if(actor.isHuman)muscles=new HumanPoseHandler(actor.avatar,actor.transform);
@@ -40,16 +41,19 @@ namespace ShadowVale.Map01
             public void Ground(float floor)
             {
                 float lowest=float.PositiveInfinity;
+                var replacement=actor.transform.Find("Nam_AoBaBa_Visual");
                 foreach(var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>())
-                {if(!skin.enabled)continue;skin.BakeMesh(groundMesh);groundMesh.GetVertices(groundVertices);foreach(var v in groundVertices)lowest=Mathf.Min(lowest,skin.transform.TransformPoint(v).y);}
+                {if(!skin.enabled||replacement!=null&&!skin.transform.IsChildOf(replacement))continue;if(replacement!=null)skin.BakeMesh(groundMesh,true);else skin.BakeMesh(groundMesh);groundMesh.GetVertices(groundVertices);foreach(var v in groundVertices)lowest=Mathf.Min(lowest,skin.transform.TransformPoint(v).y);}
                 if(!float.IsPositiveInfinity(lowest))actor.transform.position+=Vector3.up*Mathf.Clamp(floor-lowest,-1,1);
             }
             public void Dispose()
-            {muscles?.Dispose();UnityEngine.Object.Destroy(groundMesh);if(ownsPose)pose.Dispose();if(actor!=null)actor.transform.SetLocalPositionAndRotation(local,rotation);if(role!=null){role.StopAt(position);role.transform.rotation=facing;role.ConversationHeld=false;}}
+            {muscles?.Dispose();if(Application.isPlaying)UnityEngine.Object.Destroy(groundMesh);else UnityEngine.Object.DestroyImmediate(groundMesh);if(ownsPose)pose.Dispose();if(actor!=null)actor.transform.SetLocalPositionAndRotation(local,rotation);if(role!=null){role.StopAt(position);role.transform.rotation=facing;role.ConversationHeld=false;role.CinematicVisualPlacement=previousVisualPlacement;}}
         }
         PerformanceActor performanceHung,performanceNam;
         float nightRestAt=-1,nightOutroAt=-1;
         GameObject nightJacket;Mesh jacketMesh;Material jacketMaterial;AudioSource performanceSound,nightTheme;
+        Map02NightTwoA5Data nightA5;Map02NightTwoA5Coat nightA5Coat;
+        GameObject nightA5Mat,nightA5Light;Material nightA5MatMaterial,nightA5PillowMaterial;
         GameObject performanceAudioRoot;
         readonly System.Collections.Generic.Dictionary<Renderer,bool> quietFrameRenderers=new System.Collections.Generic.Dictionary<Renderer,bool>();
         bool jacketSoundPlayed;
@@ -63,9 +67,18 @@ namespace ShadowVale.Map01
             if(task.id=="N1_04")
             {EnsurePerformanceAudio();nightTheme.clip=Layout.hungTheme!=null?Layout.hungTheme:Resources.Load<AudioClip>("OperationsAudio/hung_theme_night1");if(nightTheme.clip!=null)nightTheme.Play();return;}
             if(task.id!="D2_01"&&task.id!="D2_06"&&task.id!="N2_05")return;
-            var hung=roles["Hùng"];if(hung.Animator!=null&&hung.Animator.isHuman)performanceHung=new PerformanceActor(hung.Animator,hung);
+            var hung=roles["Hùng"];if(hung.Animator!=null&&hung.Animator.isHuman)performanceHung=new PerformanceActor(hung.Animator,hung,directVisualPlacement:task.id=="N2_05");
             var nam=Mission.Player.GetComponentInChildren<Animator>();if(nam!=null&&nam.isHuman)performanceNam=new PerformanceActor(nam,existing:namPose);
-            if(task.id=="N2_05")BuildNightJacket();
+            if(task.id=="N2_05")
+            {
+                nightA5=Resources.Load<Map02NightTwoA5Data>("Story/NightTwoA5/A5Approved");
+                if(performanceHung!=null&&performanceNam!=null&&nightA5!=null&&nightA5.nam!=null&&nightA5.hung!=null&&nightA5.coat!=null&&nightA5.hips!=null)
+                {
+                    try {nightA5Coat=new Map02NightTwoA5Coat(nightA5,root.transform);nightJacket=nightA5Coat.obj;BuildA5Mat();EnsurePerformanceAudio();}
+                    catch(Exception e) {Debug.LogError("Night 2 A5 animation could not load; using the existing staging: "+e,this);nightA5=null;BuildNightJacket();}
+                }
+                else {nightA5=null;BuildNightJacket();}
+            }
         }
         void OnPerformanceLine()
         {if(sceneTask?.id=="N2_05"&&lineIndex>=5&&nightRestAt<0)nightRestAt=sceneClock;}
@@ -73,7 +86,7 @@ namespace ShadowVale.Map01
         {
             if(sceneTask?.id!="N2_05")return true;
             if(nightOutroAt<0){nightOutroAt=sceneClock;PerformanceBeat="Hùng thiếp ngủ";return false;}
-            return sceneClock-nightOutroAt>=12;
+            return sceneClock-nightOutroAt>=16;
         }
         void SamplePerformance()
         {
@@ -109,13 +122,34 @@ namespace ShadowVale.Map01
                 return;
             }
             PerformanceBeat=NightSilentOutro?"Ngủ và đắp áo":"Đổi ca tại chỗ nghỉ";
+            if(nightA5Mat!=null)nightA5Mat.SetActive(true);
+            if(nightA5Light!=null)nightA5Light.SetActive(true);
             // Tâm rests beside this spot in gameplay. Exclude the non-speaking
             // background actor from this close shot without changing his saved position.
             if(quietFrameRenderers.Count==0&&roles["Tâm"].visual!=null)
                 foreach(var renderer in roles["Tâm"].visual.GetComponentsInChildren<Renderer>(true)){quietFrameRenderers[renderer]=renderer.forceRenderingOff;renderer.forceRenderingOff=true;}
+            // Nam has set down his carried equipment for this intimate rest scene.
+            if(nightA5Coat!=null&&nam!=null)
+                foreach(var renderer in nam.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    if((renderer.name=="Nam_BaloRanRi"||renderer.name=="Nam_Gear")&&!quietFrameRenderers.ContainsKey(renderer))
+                    {quietFrameRenderers[renderer]=renderer.forceRenderingOff;renderer.forceRenderingOff=true;}
             var rest=sites["rest"].position;role.transform.SetPositionAndRotation(rest,Quaternion.Euler(0,180,0));
             lockedPosition=rest+Vector3.right*1.05f;lockedRotation=Quaternion.Euler(0,180,0);Mission.Player.SetPositionAndRotation(lockedPosition,lockedRotation);
             float outro=nightOutroAt<0?0:sceneClock-nightOutroAt;
+            if(nightA5Coat!=null&&outro>=3)
+            {
+                // The shared authoring origin keeps coat and actors on the same timeline.
+                float take=Mathf.Clamp(outro-3,0,13);
+                var origin=rest+Vector3.forward*.2f;
+                nightA5Coat.Sample(take,origin,Quaternion.identity,out var namHip,out var hungHip);
+                performanceHung.Sample(take%Mathf.Max(.001f,nightA5.hung.length),nightA5.hung);
+                performanceHung.PlaceHips(hungHip,Quaternion.identity);
+                performanceNam.Sample(take,nightA5.nam);
+                performanceNam.PlaceHips(namHip,Quaternion.identity);
+                if(outro>=6&&!jacketSoundPlayed)
+                {jacketSoundPlayed=true;performanceSound.Play();nightTheme.clip=Layout.hungThemeNightTwo!=null?Layout.hungThemeNightTwo:Resources.Load<AudioClip>("OperationsAudio/hung_theme_night2");if(nightTheme.clip!=null)nightTheme.Play();}
+                return;
+            }
             float lie=nightOutroAt<0?0:Mathf.SmoothStep(0,1,outro/3);
             performanceHung.Sample(sceneClock,lie>.5f?Layout.hungNightSleep:Layout.hungNightRest);
             if(Layout.hungNightSleep==null||lie<.5f)
@@ -179,9 +213,9 @@ namespace ShadowVale.Map01
         void SamplePerformanceCamera()
         {
             if(sceneTask?.id!="N2_05"||nightRestAt<0)return;
-            var rest=sites["rest"].position;var focus=rest+Vector3.up*.55f+Vector3.right*.5f;
-            var eye=rest+new Vector3(-3.2f,1.8f,-3.5f);
-            rig.SetCinematicView(eye,Quaternion.LookRotation(focus-eye),52,1);
+            var rest=sites["rest"].position;var focus=rest+new Vector3(-.15f,.55f,.3f);
+            var eye=rest+new Vector3(-2.6f,1.5f,-2.5f);
+            rig.SetCinematicView(eye,Quaternion.LookRotation(focus-eye),45,1);
         }
         void BuildNightJacket()
         {
@@ -194,6 +228,22 @@ namespace ShadowVale.Map01
             jacketMesh=new Mesh{name="Áo khoác mềm — dựng cảnh"};jacketMesh.vertices=vertices;jacketMesh.triangles=triangles;jacketMesh.RecalculateNormals();jacketMesh.RecalculateBounds();nightJacket.AddComponent<MeshFilter>().sharedMesh=jacketMesh;nightJacket.AddComponent<MeshRenderer>().sharedMaterial=jacketMaterial;nightJacket.SetActive(false);
             EnsurePerformanceAudio();
         }
+        void BuildA5Mat()
+        {
+            var shader=Shader.Find("Universal Render Pipeline/Lit");
+            nightA5MatMaterial=new Material(shader){name="Night 2 reed mat"};nightA5MatMaterial.SetColor("_BaseColor",new Color(.54f,.46f,.31f));nightA5MatMaterial.SetFloat("_Smoothness",.05f);
+            nightA5PillowMaterial=new Material(shader){name="Night 2 folded pillow"};nightA5PillowMaterial.SetColor("_BaseColor",new Color(.46f,.44f,.35f));nightA5PillowMaterial.SetFloat("_Smoothness",.05f);
+            nightA5Mat=new GameObject("Đêm 2 — chiếu và gối");nightA5Mat.transform.SetParent(root.transform,false);nightA5Mat.transform.position=sites["rest"].position;
+            void Part(string name,Vector3 pos,Vector3 scale,Material mat)
+            {
+                var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=name;part.transform.SetParent(nightA5Mat.transform,false);part.transform.localPosition=pos;part.transform.localScale=scale;
+                var collider=part.GetComponent<Collider>();if(collider!=null)Destroy(collider);part.GetComponent<Renderer>().sharedMaterial=mat;
+            }
+            Part("Chiếu",new Vector3(0,.035f,0),new Vector3(1.9f,.07f,.8f),nightA5MatMaterial);
+            Part("Gối",new Vector3(-.73f,.15f,0),new Vector3(.3f,.16f,.32f),nightA5PillowMaterial);nightA5Mat.SetActive(false);
+            nightA5Light=new GameObject("Đêm 2 — ánh đèn nghỉ");nightA5Light.transform.SetParent(root.transform,false);nightA5Light.transform.position=sites["rest"].position+new Vector3(0,1.4f,.35f);
+            var light=nightA5Light.AddComponent<Light>();light.type=LightType.Point;light.color=new Color(1,.72f,.42f);light.range=4;light.intensity=.65f;light.shadows=LightShadows.None;nightA5Light.SetActive(false);
+        }
         void EnsurePerformanceAudio()
         {
             if(performanceAudioRoot!=null)return;
@@ -204,6 +254,9 @@ namespace ShadowVale.Map01
         void ReleasePerformance()
         {
             performanceHung?.Dispose();performanceHung=null;performanceNam?.Dispose();performanceNam=null;
+            if(nightA5Coat!=null){nightA5Coat.Dispose();nightA5Coat=null;nightJacket=null;}nightA5=null;
+            if(nightA5Mat!=null)Destroy(nightA5Mat);if(nightA5MatMaterial!=null)Destroy(nightA5MatMaterial);if(nightA5PillowMaterial!=null)Destroy(nightA5PillowMaterial);nightA5Mat=null;nightA5MatMaterial=nightA5PillowMaterial=null;
+            if(nightA5Light!=null)Destroy(nightA5Light);nightA5Light=null;
             if(nightJacket!=null)Destroy(nightJacket);if(jacketMesh!=null)Destroy(jacketMesh);if(jacketMaterial!=null)Destroy(jacketMaterial);
             if(performanceAudioRoot!=null)Destroy(performanceAudioRoot);performanceAudioRoot=null;
             foreach(var pair in quietFrameRenderers)if(pair.Key!=null)pair.Key.forceRenderingOff=pair.Value;quietFrameRenderers.Clear();

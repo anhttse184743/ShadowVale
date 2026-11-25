@@ -109,11 +109,20 @@ namespace ShadowVale.Map01.Tests
         {
             yield return Open();
             Set("D3_01");yield return Frames(40);   // the feet settle over the first frames
-            float nam=HeadHeight(Skeleton(mission.Player));
-            foreach(var role in Adults)
+            var namSkeleton = Skeleton(mission.Player);
+            float nam = HeadHeight(namSkeleton);
+            foreach (var role in Adults)
             {
-                var a=Skeleton(chapter.Actor(role).visual);Assert.NotNull(a,role+" has a humanoid model");
-                Assert.AreEqual(1,HeadHeight(a)/nam,.05f,role+" stands as tall as Nam (toes to head).");
+                var actor = Skeleton(chapter.Actor(role).visual);
+                Assert.NotNull(actor, role + " has a humanoid model");
+                if (role == "Anh Thành")
+                {
+                    // T028 compares visible height because the imported head joints are at different levels.
+                    float ratio = VisibleHeight(actor) / VisibleHeight(namSkeleton);
+                    Assert.AreEqual(1.02f, ratio, .05f, "Anh Thành's visible height matches the T028 scale review.");
+                }
+                else
+                    Assert.AreEqual(1f, HeadHeight(actor) / nam, .05f, role + " stands as tall as Nam (toes to head).");
             }
             var child=Skeleton(chapter.Actor("Bé Tí").visual);Assert.AreEqual(.66f,HeadHeight(child)/nam,.06f,"Bé Tí is a seven-year-old beside Nam.");
             foreach(var role in Adults.Concat(new[]{"Hùng","Bé Tí"}))
@@ -124,6 +133,33 @@ namespace ShadowVale.Map01.Tests
                 Assert.Less(lowest,.035f,role+"'s planted foot is on the ground, not above it.");
                 Assert.Greater(lowest,-.05f,role+" does not sink into the ground.");
             }
+        }
+
+        static float VisibleHeight(Animator actor)
+        {
+            var heightMin = float.PositiveInfinity;
+            var heightMax = float.NegativeInfinity;
+            var mesh = new Mesh();
+            try
+            {
+                var replacement = actor.transform.Find("Nam_AoBaBa_Visual");
+                var body = replacement != null ? replacement : actor.transform;
+                foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (!skin.enabled || skin.forceRenderingOff || skin.sharedMesh == null) continue;
+                    skin.BakeMesh(mesh, replacement != null);
+                    foreach (var vertex in mesh.vertices)
+                    {
+                        float height = skin.transform.TransformPoint(vertex).y;
+                        heightMin = Mathf.Min(heightMin, height);
+                        heightMax = Mathf.Max(heightMax, height);
+                    }
+                }
+                var stature = heightMax - heightMin;
+                Assert.That(stature, Is.InRange(1f, 2.6f), actor.name + " visible meshes must yield an adult height.");
+                return stature;
+            }
+            finally { Object.Destroy(mesh); }
         }
 
         [UnityTest,Timeout(300000)]public IEnumerator HungWalksOngSauDownToTheDockStepsAfterTheFamilies()

@@ -189,8 +189,10 @@ namespace ShadowVale.Editor
         /// it is seated. The game reads them as fractions of the state, (frame - 1) / (frames - 1).
         /// </summary>
         private static readonly (string state, string clip, int frames, int grabbed, int putAway, int fresh, int seated)[] ReloadMagazineTakes = {
-            ("ReloadEmpty_Rifle", "Nam_Rifle_Reload", 100, 19, 30, 35, 52), ("Reload_Rifle", "Nam_Rifle_ReloadTactical", 78, 19, 30, 35, 52),
-            ("ReloadCrouch_Rifle", "Nam_Crouch_Reload", 207, 32, 61, 66, 80),
+            // Claude 17/11: putAway = fresh - 1 frame — the clips never reach the pouch before the fresh magazine is drawn in front of it,
+            // so hiding the old one earlier made it vanish in mid-air (T009 A3). See ReloadMagazineSwapAtPouch.
+            ("ReloadEmpty_Rifle", "Nam_Rifle_Reload", 100, 19, 34, 35, 52), ("Reload_Rifle", "Nam_Rifle_ReloadTactical", 78, 19, 34, 35, 52),
+            ("ReloadCrouch_Rifle", "Nam_Crouch_Reload", 207, 32, 65, 66, 80),
         };
 
         /// <summary>
