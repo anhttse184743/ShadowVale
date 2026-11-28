@@ -135,7 +135,8 @@ namespace ShadowVale.Map01.Tests
                         rig.RestoreLook(Quaternion.Euler(pitch,yaw+25f,0));
                         yield return WaitGameSeconds(.8f);yield return new WaitForEndOfFrame();
                         Assert.IsTrue(combat.IsAiming);
-                        Assert.AreEqual("pistol_aim",refresh.MotionId);
+                        // 29/11 (director-approved): crouched and still, the levelled K-54 is fired from one knee
+                        Assert.AreEqual(crouched?"pistol_kneel":"pistol_aim",refresh.MotionId);
                         Assert.AreSame(hand,pistol.transform.parent,"The authored K54 take must use the hand after gameplay is restored.");
                         float near=Vector3.Dot(pistol.Muzzle.position-view.position,view.forward)+2.5f;
                         float distance=Physics.Raycast(view.position,view.forward,out var hit,pistol.Range,hitMask,QueryTriggerInteraction.Ignore)?hit.distance:pistol.Range;

@@ -424,24 +424,24 @@ MonoBehaviour:
     putAway: 0.2929293
     fresh: 0.34343433
     seated: 0.5151515
-    inHandPosition: {x: 0.04376382, y: 0.005313112, z: -0.07559588}
-    inHandRotation: {x: -0.23962, y: -0.35793707, z: -0.5189825, w: 0.73832405}
+    inHandPosition: {x: 0.048216037, y: -0.019464081, z: -0.04475718}
+    inHandRotation: {x: -0.23962255, y: -0.35600832, z: -0.5206861, w: 0.7380555}
     seatEase: 0.02020202
   - state: Reload_Rifle
     leaves: 0.23376623
     putAway: 0.37662336
     fresh: 0.44155845
     seated: 0.66233766
-    inHandPosition: {x: 0.04376409, y: 0.005313755, z: -0.07559638}
-    inHandRotation: {x: -0.23962064, y: -0.35793713, z: -0.51898193, w: 0.7383244}
+    inHandPosition: {x: 0.04821617, y: -0.019463146, z: -0.044756968}
+    inHandRotation: {x: -0.23962277, y: -0.3560084, z: -0.5206873, w: 0.7380556}
     seatEase: 0.025974026
   - state: ReloadCrouch_Rifle
     leaves: 0.15048544
     putAway: 0.29126215
     fresh: 0.31553397
     seated: 0.38349515
-    inHandPosition: {x: 0.036926027, y: 0.00703392, z: -0.07440301}
-    inHandRotation: {x: -0.23503006, y: -0.34220195, z: -0.51007336, w: 0.7533163}
+    inHandPosition: {x: 0.040015653, y: -0.020526329, z: -0.043110266}
+    inHandRotation: {x: -0.23532896, y: -0.34069905, z: -0.507956, w: 0.7553316}
     seatEase: 0.009708738
 --- !u!1 &5964171358292349741
 GameObject:
