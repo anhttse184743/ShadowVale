@@ -25,6 +25,20 @@ namespace ShadowVale.Map01.Tests {
   [UnityTest,Timeout(3600000)] public IEnumerator DayOneAndNightOneAtRealPace(){
    EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 2.unity");SetPreviewResolution(1920,1080);yield return new EnterPlayMode();yield return new Driver{realPace=true}.Run();yield return new ExitPlayMode();
   }
+  internal static bool SolvePacking(Map02DayOneState state, int index = 0)
+  {
+   if (index == 3) return state.Packed;
+   for (int rotation = 0; rotation < 2; rotation++)
+    for (int x = 2; x < 6; x++)
+     for (int y = 0; y < 4; y++)
+     {
+      if (!state.PlaceCrate(index, x, y, rotation == 1, out _)) continue;
+      if (SolvePacking(state, index + 1)) return true;
+      state.crates[index] = new Map02DayOneState.Placement();
+     }
+   return false;
+  }
+
   sealed class Driver {
    Map02Mission m;Map02ChapterDirector c;Keyboard kb;Camera camera;int screenshot;public bool realPace;float started,lastMark;readonly List<string> marks=new();
    void Lap(string label){marks.Add($"{label}	{(Time.time-lastMark)/60:F2} min	(total {(Time.time-started)/60:F2} min)");lastMark=Time.time;}
@@ -54,7 +68,6 @@ namespace ShadowVale.Map01.Tests {
    IEnumerator Use(string id){c.Track(id);yield return Walk(Mark(id).transform.position);yield return Tap(Key.E);yield return WaitGameSeconds(.15f);Log(id+" E · scene="+c.CurrentScene?.id+" activity="+c.DayActivityName);}
    IEnumerator Escort(string id,Vector3 destination){yield return Use(id);Assert.True(c.Companion!=null||(id=="N1_02"||id=="N1_03")&&(c.State.dayOne.postsReached&(id=="N1_02"?1:2))!=0,id+" did not start escort with E");yield return Walk(destination,true);float end=Time.realtimeSinceStartup+35;while(c.CurrentScene==null&&Get<Map02ChapterActor>("escort")!=null){Keys();Assert.Less(Time.realtimeSinceStartup,end,id+" companion never reached destination: "+c.Companion?.transform.position);yield return null;}if(c.CurrentScene!=null)yield return Conversations();}
    IEnumerator DismissDayHelp(){yield return WaitGameSeconds(.2f);if(Get<bool>("dayHelpVisible"))yield return Tap(Key.Escape);yield return WaitGameSeconds(.15f);}
-   bool Solve(Map02DayOneState state,int i=0){if(i==3)return state.Packed;for(int r=0;r<2;r++)for(int x=2;x<6;x++)for(int y=0;y<4;y++){if(!state.PlaceCrate(i,x,y,r==1,out _))continue;if(Solve(state,i+1))return true;state.crates[i]=new Map02DayOneState.Placement();}return false;}
    static Key Digit(int i)=>new[]{Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5}[i];
    public IEnumerator Run(){
     Directory.CreateDirectory(Folder);File.WriteAllText(Folder+"/steps.txt","Fresh landing; all task progress comes from keyboard interactions and normal movement. No teleport, Complete, EndScene or Restore-prefix.\n");
@@ -67,7 +80,7 @@ namespace ShadowVale.Map01.Tests {
      yield return Use("D1_03");yield return Conversations();Assert.True(c.State.Done("D1_03"));Assert.AreEqual(1,c.State.dayOne.medicineMask&1);Lap("D1_03 trao thuốc");
      for(int i=0;i<3;i++){yield return Use("D1_04");Assert.AreEqual("D1_04",c.State.carry);yield return Walk(Mark("D1_04").transform.position);yield return Tap(Key.E);Assert.AreEqual(i+1,c.State.Count("D1_04"));Assert.IsNull(c.State.carry);}
      yield return Use("D1_04");Assert.AreEqual("Packing",c.DayActivityName);yield return DismissDayHelp();yield return Tap(Key.Enter);Assert.False(c.State.Done("D1_04"));
-     var plan=new Map02DayOneState();plan.Initialize(c.State.dayOne.seed);Assert.True(Solve(plan));
+     var plan=new Map02DayOneState();plan.Initialize(c.State.dayOne.seed);Assert.True(SolvePacking(plan));
      for(int i=0;i<3;i++){yield return Tap(Digit(i));if(plan.crates[i].rotated)yield return Tap(Key.R);var target=plan.crates[i];var cursor=Get<Vector2Int>("packingCursor");while(cursor.x!=target.x){yield return Tap(cursor.x<target.x?Key.RightArrow:Key.LeftArrow);cursor=Get<Vector2Int>("packingCursor");}while(cursor.y!=target.y){yield return Tap(cursor.y<target.y?Key.UpArrow:Key.DownArrow);cursor=Get<Vector2Int>("packingCursor");}yield return Tap(Key.E);Assert.AreEqual(target.x,c.State.dayOne.crates[i].x);}
      yield return Capture("packing");yield return Tap(Key.Enter);Assert.True(c.State.Done("D1_04"));yield return WaitGameSeconds(.3f);Lap("D1_04 khiêng 3 thùng, xếp kho");
      yield return Use("D1_05");yield return Conversations();Assert.AreEqual("Dock",c.DayActivityName);yield return DismissDayHelp();

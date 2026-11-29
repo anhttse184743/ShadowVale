@@ -70,12 +70,38 @@ namespace ShadowVale.Map01
             }
             var actor=mission.player.GetComponentInChildren<Animator>();
             var hand=actor!=null&&actor.isHuman?actor.GetBoneTransform(HumanBodyBones.RightHand):null;
-            if(hand!=null) {
-                var offset=hand.TransformPoint(Vector3.up*.06f)-path[0];
-                for(int i=0;i<path.Length;i++)path[i]+=offset*(1-i/(float)(path.Length-1));
+            var stone=Projectile(item);
+            // Express the flight path at the rendered object's centre, not at an arbitrary prefab pivot.
+            bool foundBounds=false;var visualBounds=new Bounds();
+            bool IsAccessory(Transform t) {
+                for(;t!=null&&t!=stone.transform;t=t.parent)
+                    if(t.name.StartsWith("ring",System.StringComparison.OrdinalIgnoreCase)||t.name.StartsWith("lever",System.StringComparison.OrdinalIgnoreCase))return true;
+                return false;
             }
-            var stone = Projectile(item);
-            stone.transform.position = path[0];
+            foreach(var renderer in stone.GetComponentsInChildren<Renderer>(true)) {
+                if(!renderer.enabled||IsAccessory(renderer.transform))continue;
+                if(!foundBounds){visualBounds=renderer.bounds;foundBounds=true;}else visualBounds.Encapsulate(renderer.bounds);
+            }
+            Vector3 visualOffset=foundBounds?stone.transform.position-visualBounds.center:Vector3.zero;
+            stone.SetActive(false);
+            bool placed=false;
+            System.Action<Vector3> placeAtRelease=(point)=>{
+                var offset=point-path[0];
+                for(int i=0;i<path.Length;i++)path[i]+=offset*(1-i/(float)(path.Length-1));
+                if(stone!=null) { stone.transform.position=path[0]+visualOffset; stone.SetActive(true); }
+                placed=true;
+            };
+            var v41=mission.player.GetComponent<NamMotionRefresh>();
+            bool defer=mission.Crouched&&v41!=null&&v41.ControlsThrowable;
+            if(defer) {
+                // NamMotionRefresh evaluates the 0.18 s hand pose in LateUpdate, then calls back
+                // in the same rendered frame; the projectile starts at the held mesh centre.
+                v41.V41QueueRelease(placeAtRelease);float wait=0;
+                while(!placed&&wait<.25f) { yield return null;if(!mission.Stopped)wait+=Time.deltaTime; }
+                if(!placed) { v41.V41CancelRelease(placeAtRelease);Debug.LogWarning("V41 release handoff timed out"); }
+            }
+            if(!placed)placeAtRelease(hand!=null?hand.TransformPoint(Vector3.up*.06f):path[0]);
+
             // The pin and its ring (the smoke bomb's pull cord) stayed in Nam's other hand; the F1's lever springs off
             // as it leaves his, and its fuse smokes in flight.
             var ring = FindPart(stone.transform, "ring");
@@ -93,12 +119,12 @@ namespace ShadowVale.Map01
             {
                 float along = elapsed / duration * (path.Length - 1);
                 int i = Mathf.Min(path.Length - 2, (int)along);
-                stone.transform.position = Vector3.Lerp(path[i], path[i + 1], along - i);
+                stone.transform.position = Vector3.Lerp(path[i], path[i + 1], along - i) + visualOffset;
                 yield return null;
                 if (mission.Stopped) continue; // A pause holds the stone in the air rather than dropping the noise early.
                 elapsed += Time.deltaTime;
             }
-            stone.transform.position = landing + Vector3.up * .06f;
+            stone.transform.position = landing + Vector3.up * .06f + visualOffset;
             if (item == "smoke_bomb")
             {
                 Map01Smoke.Spawn(landing, SmokeRadius, SmokeSeconds);

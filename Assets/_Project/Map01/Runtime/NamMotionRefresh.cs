@@ -20,6 +20,7 @@ namespace ShadowVale.Map01
         public NamMotionData Data { get; private set; }
         public string MotionId { get; private set; }
         public float SourceFrame { get; private set; }
+        public float CaptureBodyFrame { get; private set; }
         public bool ControlsPistol => Ready && !ControlsThrowable && combat.EquippedKind==WeaponKind.Pistol;
         public bool ControlsThrowable => Ready && (actions.StoneActionPlaying || inventory.ThrowableEquipped&&inventory.Count(inventory.Throwable)>0);
         public bool ControlsKnife => Ready && !ControlsThrowable && combat.EquippedKind==WeaponKind.Knife;
@@ -56,6 +57,8 @@ namespace ShadowVale.Map01
             mission=owner;Data=data;inventory=owner.GetComponent<Map01Inventory>();actions=Map01NamActions.For(owner);combat=owner.ModernCombat;motor=owner.ModernPlayer;actor=owner.player.GetComponentInChildren<Animator>();pistol=GetComponent<Map01Pistol>();
             var map=actor.GetComponentsInChildren<Transform>(true).GroupBy(t=>t.name).ToDictionary(g=>g.Key,g=>g.First());
             bones=data.bones.Select(t=>map[t.name]).ToArray();upper=data.bones.Select(t=>Upper(t.name)).ToArray();hand=map["RightHand"];
+            data=V29Bake(data,map.TryGetValue("Hips",out var v29Hips)?v29Hips:null);Data=data;
+            v41Layer=new V41ThrowLayer(actor);
             previous=new Map01PistolAnimationData.Pose[bones.Length];last=new Map01PistolAnimationData.Pose[bones.Length];
             for(int i=0;i<bones.Length;i++)last[i]=Map01PistolAnimationData.Pose.Read(bones[i]);
             clips=data.clips.ToDictionary(c=>c.id);twist=actor.GetComponent<ForearmTwist>();if(twist==null)twist=GetComponentInChildren<ForearmTwist>();
@@ -73,6 +76,159 @@ namespace ShadowVale.Map01
             }
             combat.Attacked+=Attacked;lastWeapon=combat.EquippedKind;jumpSequence=motor.JumpSequence;grounded=motor.IsGrounded;
         }
+        // Clone and bake once in Bind; neither the resource nor capture code is modified.
+        NamMotionData v29Copy;
+        NamMotionData V29Bake(NamMotionData source, Transform hips)
+        {
+            var clip=source.Find("pistol_crouch");
+            if(clip==null || clip.start!=741 || clip.end!=840 || hips==null || hips.parent==null)
+                throw new InvalidOperationException("V29: unexpected crouch range or missing Hips parent");
+            float[] metres = new float[] { -0.056413f, -0.053913f, -0.051413f, -0.048913f, -0.046413f, -0.043913f, -0.041413f, -0.038913f, -0.036413f, -0.033913f, -0.031413f, -0.028913f, -0.026413f, -0.023913f, -0.021413f, -0.018913f, -0.016413f, -0.013913f, -0.011413f, -0.008913f, -0.006413f, -0.003913f, -0.001413f, 0.001087f, 0.002344f, -0.000150f, -0.002650f, -0.005150f, -0.007650f, -0.010150f, -0.012650f, -0.015150f, -0.017650f, -0.020150f, -0.022650f, -0.025150f, -0.024316f, -0.021816f, -0.019316f, -0.017242f, -0.019742f, -0.022242f, -0.024742f, -0.027242f, -0.029742f, -0.032242f, -0.034742f, -0.037242f, -0.039742f, -0.042242f, -0.044742f, -0.043919f, -0.041419f, -0.038919f, -0.036419f, -0.033919f, -0.031419f, -0.028919f, -0.026419f, -0.023919f, -0.021419f, -0.018919f, -0.016419f, -0.013919f, -0.011419f, -0.008919f, -0.006419f, -0.003919f, -0.003214f, -0.003797f, -0.001475f, 0.001025f, 0.003525f, 0.003087f, 0.001414f, -0.001086f, -0.003586f, -0.006086f, -0.008586f, -0.011086f, -0.013586f, -0.016086f, -0.018586f, -0.021086f, -0.023586f, -0.026086f, -0.023913f, -0.026413f, -0.028913f, -0.031413f, -0.033913f, -0.036413f, -0.038913f, -0.041413f, -0.043913f, -0.046413f, -0.048913f, -0.051413f, -0.053913f, -0.056413f };
+            var copy=Instantiate(source); v29Copy=copy;
+            copy.bones=(Map01PistolAnimationData.Track[])source.bones.Clone();
+            int hi=Array.FindIndex(copy.bones,t=>t.name=="Hips");
+            if(hi<0 || copy.bones[hi].poses.Length<clip.end) throw new InvalidOperationException("V29: missing Hips samples");
+            var original=copy.bones[hi]; var track=new Map01PistolAnimationData.Track { name=original.name, poses=(Map01PistolAnimationData.Pose[])original.poses.Clone() };
+            for(int f=clip.start;f<=clip.end;f++) {
+                var p=track.poses[f-1]; p.position+=hips.parent.InverseTransformVector(Vector3.up*metres[f-clip.start]); track.poses[f-1]=p;
+            }
+            copy.bones[hi]=track;
+            copy.props=(NamMotionData.Prop[])source.props.Clone();
+            int si=Array.FindIndex(copy.props,p=>p.key=="Stone");
+            if(si<0) throw new InvalidOperationException("V29: missing Stone");
+            var old=copy.props[si]; var stone=new NamMotionData.Prop {key=old.key,prefab=old.prefab,root=old.root,parts=(NamMotionData.Part[])old.parts.Clone()};
+            var ranges=source.clips.Where(c=>c.id.StartsWith("stone_crouch_",StringComparison.Ordinal)).ToArray();
+            if(ranges.Length<4) throw new InvalidOperationException("V29: missing stone crouch clips");
+            var samples=new HashSet<int>(); foreach(var c in ranges) for(int f=c.start;f<=c.end;f++) samples.Add(f);
+            foreach(var c in source.clips.Where(c=>c.id.StartsWith("stone_",StringComparison.Ordinal) && !c.id.StartsWith("stone_crouch_",StringComparison.Ordinal)))
+                if(samples.Any(f=>f>=c.start && f<=c.end)) throw new InvalidOperationException("V29: stone crouch and standing samples overlap");
+            for(int i=0;i<stone.parts.Length;i++) {
+                var op=stone.parts[i]; var ot=op.track;
+                var nt=new Map01PistolAnimationData.Track {name=ot.name,poses=(Map01PistolAnimationData.Pose[])ot.poses.Clone()};
+                foreach(int f in samples) { if(f<1 || f>nt.poses.Length) throw new InvalidOperationException("V29: missing stone pose");
+                    var p=nt.poses[f-1]; p.position+=new Vector3(.049008f,-.049170f,-.000024f); nt.poses[f-1]=p; }
+                stone.parts[i]=new NamMotionData.Part {track=nt,visible=op.visible};
+            }
+            copy.props[si]=stone;
+            Debug.Log("V29 baked cloned crouch Hips and stone tracks, no capture-time adjustment");
+            return copy;
+        }
+
+        // Experimental upper-arm layer: retain V29 source fingers, props, torso and legs.
+        float v36Weight;
+        void V36Arms(bool enable)
+        {
+            v36Weight=Mathf.MoveTowards(v36Weight,enable?1f:0f,Time.deltaTime/.15f);
+            if(v36Weight<=0f || actor==null || motor==null) return;
+            var chest=actor.GetBoneTransform(HumanBodyBones.Chest);
+            if(!chest) chest=actor.GetBoneTransform(HumanBodyBones.UpperChest);
+            if(!chest) return;
+            Vector3 forward=Vector3.ProjectOnPlane(motor.transform.forward,Vector3.up).normalized;
+            Vector3 right=Vector3.ProjectOnPlane(motor.transform.right,Vector3.up).normalized;
+            foreach(bool isRight in new[]{true,false}) {
+                var clav=actor.GetBoneTransform(isRight?HumanBodyBones.RightShoulder:HumanBodyBones.LeftShoulder);
+                var u=actor.GetBoneTransform(isRight?HumanBodyBones.RightUpperArm:HumanBodyBones.LeftUpperArm);
+                var e=actor.GetBoneTransform(isRight?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);
+                var w=actor.GetBoneTransform(isRight?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
+                if(!clav||!u||!e||!w||!u.IsChildOf(clav)||!e.IsChildOf(u)||!w.IsChildOf(e)) continue;
+                Quaternion clav0=clav.localRotation, u0=u.localRotation, e0=e.localRotation;
+                Quaternion handWorld=w.rotation; Vector3 sourceHand=w.position;
+                Vector3 clavLine=u.position-clav.position;
+                if(clavLine.sqrMagnitude>1e-8f)
+                    clav.rotation=Quaternion.FromToRotation(clavLine,Vector3.RotateTowards(clavLine,Vector3.down,6f*Mathf.Deg2Rad,0))*clav.rotation;
+                Vector3 root=u.position;
+                float a=Vector3.Distance(root,e.position), b=Vector3.Distance(e.position,w.position);
+                if(a<.001f||b<.001f) {clav.localRotation=clav0;continue;}
+                // Keep the source trajectory while applying the correction throughout the throw.
+                Vector3 wanted=sourceHand+forward*.12f+right*(isRight?.035f:-.035f);
+                Vector3 reach=wanted-root;
+                if(reach.sqrMagnitude<1e-8f) {clav.localRotation=clav0;continue;}
+                float d=Mathf.Clamp(reach.magnitude,Mathf.Abs(a-b)+.001f,a+b-.003f);
+                Vector3 direction=reach.normalized, goal=root+direction*d;
+                float along=(a*a-b*b+d*d)/(2f*d), radius=Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
+                Vector3 pole=chest.position+right*(isRight?.38f:-.38f)-Vector3.up*.25f+forward*.12f;
+                Vector3 bend=Vector3.ProjectOnPlane(pole-root,direction);
+                if(bend.sqrMagnitude<1e-8f) {clav.localRotation=clav0;continue;}
+                Vector3 targetElbow=root+direction*along+bend.normalized*radius;
+                u.rotation=Quaternion.FromToRotation(e.position-root,targetElbow-root)*u.rotation;
+                e.rotation=Quaternion.FromToRotation(w.position-e.position,goal-e.position)*e.rotation;
+                Quaternion clav1=clav.localRotation, u1=u.localRotation, e1=e.localRotation;
+                clav.localRotation=Quaternion.Slerp(clav0,clav1,v36Weight);
+                u.localRotation=Quaternion.Slerp(u0,u1,v36Weight);
+                e.localRotation=Quaternion.Slerp(e0,e1,v36Weight);
+                w.rotation=handWorld;
+            }
+            // Preserve the actually displayed upper-body pose at state changes.
+            for(int i=0;i<bones.Length;i++) if(upper[i]) last[i]=Map01PistolAnimationData.Pose.Read(bones[i]);
+        }
+
+        // Experimental upper-arm layer: retain V29 source fingers, props, torso and legs.
+        float v38Weight;
+        void V38Arms(bool walking)
+        {
+            v38Weight=Mathf.MoveTowards(v38Weight,1f,Time.deltaTime/.15f);
+            if(v38Weight<=0f || actor==null || motor==null) return;
+            var chest=actor.GetBoneTransform(HumanBodyBones.Chest);
+            if(!chest) chest=actor.GetBoneTransform(HumanBodyBones.UpperChest);
+            if(!chest) return;
+            Vector3 forward=Vector3.ProjectOnPlane(motor.transform.forward,Vector3.up).normalized;
+            Vector3 right=Vector3.ProjectOnPlane(motor.transform.right,Vector3.up).normalized;
+            foreach(bool isRight in new[]{true,false}) {
+                var clav=actor.GetBoneTransform(isRight?HumanBodyBones.RightShoulder:HumanBodyBones.LeftShoulder);
+                var u=actor.GetBoneTransform(isRight?HumanBodyBones.RightUpperArm:HumanBodyBones.LeftUpperArm);
+                var e=actor.GetBoneTransform(isRight?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);
+                var w=actor.GetBoneTransform(isRight?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
+                if(!clav||!u||!e||!w||!u.IsChildOf(clav)||!e.IsChildOf(u)||!w.IsChildOf(e)) continue;
+                Quaternion clav0=clav.localRotation, u0=u.localRotation, e0=e.localRotation;
+                Quaternion handWorld=w.rotation; Vector3 sourceHand=w.position;
+                Vector3 clavLine=u.position-clav.position;
+                if(clavLine.sqrMagnitude>1e-8f)
+                    clav.rotation=Quaternion.FromToRotation(clavLine,Vector3.RotateTowards(clavLine,Vector3.down,6f*Mathf.Deg2Rad,0))*clav.rotation;
+                Vector3 root=u.position;
+                float a=Vector3.Distance(root,e.position), b=Vector3.Distance(e.position,w.position);
+                if(a<.001f||b<.001f) {clav.localRotation=clav0;continue;}
+                // Keep the source trajectory while applying the correction throughout the throw.
+                Vector3 wanted=sourceHand+forward*.12f+right*(isRight?(walking?.041f:.035f):-.035f);
+                Vector3 reach=wanted-root;
+                if(reach.sqrMagnitude<1e-8f) {clav.localRotation=clav0;continue;}
+                float d=Mathf.Clamp(reach.magnitude,Mathf.Abs(a-b)+.001f,a+b-.003f);
+                Vector3 direction=reach.normalized, goal=root+direction*d;
+                float along=(a*a-b*b+d*d)/(2f*d), radius=Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
+                Vector3 pole=chest.position+right*(isRight?.38f:-.38f)-Vector3.up*.25f+forward*.12f;
+                Vector3 bend=Vector3.ProjectOnPlane(pole-root,direction);
+                if(bend.sqrMagnitude<1e-8f) {clav.localRotation=clav0;continue;}
+                Vector3 targetElbow=root+direction*along+bend.normalized*radius;
+                u.rotation=Quaternion.FromToRotation(e.position-root,targetElbow-root)*u.rotation;
+                e.rotation=Quaternion.FromToRotation(w.position-e.position,goal-e.position)*e.rotation;
+                Quaternion clav1=clav.localRotation, u1=u.localRotation, e1=e.localRotation;
+                clav.localRotation=Quaternion.Slerp(clav0,clav1,v38Weight);
+                u.localRotation=Quaternion.Slerp(u0,u1,v38Weight);
+                e.localRotation=Quaternion.Slerp(e0,e1,v38Weight);
+                w.rotation=handWorld;
+            }
+            // Keep last[] as the unmodified source pose so a throw never inherits this layer.
+        }
+
+        V41ThrowLayer v41Layer;
+        Action<Vector3> v41ReleaseCallback;
+        public void V41QueueRelease(Action<Vector3> callback) { v41ReleaseCallback=callback; }
+        public void V41CancelRelease(Action<Vector3> callback) { if(v41ReleaseCallback==callback)v41ReleaseCallback=null; }
+        void V41FlushRelease(PropPlayer held)
+        {
+            if(v41ReleaseCallback==null)return;
+            bool any=false;var bounds=new Bounds();
+            foreach(var mesh in held.root.GetComponentsInChildren<MeshFilter>(true)) {
+                if(mesh.sharedMesh==null || mesh.name.StartsWith("ring",StringComparison.OrdinalIgnoreCase) || mesh.name.StartsWith("lever",StringComparison.OrdinalIgnoreCase))continue;
+                var b=mesh.sharedMesh.bounds;var m=mesh.transform.localToWorldMatrix;
+                for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)for(int z=-1;z<=1;z+=2) {
+                    var point=m.MultiplyPoint3x4(b.center+Vector3.Scale(b.extents,new Vector3(x,y,z)));
+                    if(!any){bounds=new Bounds(point,Vector3.zero);any=true;}else bounds.Encapsulate(point);
+                }
+            }
+            if(!any)return;
+            var callback=v41ReleaseCallback;v41ReleaseCallback=null;callback(bounds.center);
+        }
+
         static bool Upper(string n)=>n.StartsWith("Spine")||n.StartsWith("Neck")||n.StartsWith("Head")||new[]{"Left","Right"}.Any(s=>n.StartsWith(s+"Shoulder")||n.StartsWith(s+"Arm")||n.StartsWith(s+"ForeArm")||n.StartsWith(s+"Hand"));
         void Attacked(WeaponKind kind,Vector3 at){if(kind==WeaponKind.Pistol)lastShot=Time.time;if(kind==WeaponKind.Knife)lastKnife=Time.time;else holsterAt=-100;}
         NamMotionData.Clip Clip(string id)=>clips[id];
@@ -162,7 +318,8 @@ namespace ShadowVale.Map01
                     else{id=prefix+"aim";frame=Clip(id).At(t-prep.Seconds-wind.Seconds,true);}
                 }
                 else{id=prefix+"prepare";frame=Clip(id).start;}
-                if(motor.PlanarSpeed>.05f)bodyFrame=-2;else if(motor.IsSneaking)bodyFrame=CrouchLegs();
+                if(motor.IsSneaking)bodyFrame=MotionFrame(Locomotion("pistol"));
+                else if(motor.PlanarSpeed>.05f)bodyFrame=-2;
             }
             else if(pistolOn)
             {
@@ -195,24 +352,31 @@ namespace ShadowVale.Map01
                 Array.Copy(last,previous,last.Length);transitionAt=Time.time;MotionId=id;
                 blendSeconds=BlendSeconds(id,frame,bodyWeight);
             }
-            float blend=Mathf.SmoothStep(0,1,(Time.time-transitionAt)/blendSeconds);SourceFrame=frame;AppliedWeight=blend;
+            float blend=Mathf.SmoothStep(0,1,(Time.time-transitionAt)/blendSeconds);SourceFrame=frame;CaptureBodyFrame=bodyFrame;AppliedWeight=blend;
             if(bodyWeight>0&&!ownsTwist&&twist!=null){twist.BeginAuthoredPose();ownsTwist=true;}
             else if(bodyWeight==0&&ownsTwist&&twist!=null){twist.EndAuthoredPose();ownsTwist=false;}
             for(int i=0;i<bones.Length;i++)
             {
                 if(bodyFrame==-2&&!upper[i]||bodyWeight==0&&upper[i]){last[i]=Map01PistolAnimationData.Pose.Read(bones[i]);continue;}
                 float f=!upper[i]&&bodyFrame>=0?bodyFrame:frame;
+                if(throwable && motor.IsSneaking && (holding || actions.ThrowableReleasing) && Data.bones[i].name.StartsWith("RightHand",StringComparison.Ordinal) && Data.bones[i].name!="RightHand") f=Clip(ThrowableKey()+"_crouch_prepare").start;
                 var pose=Data.bones[i].At(f);
                 if(landing&&!upper[i])pose=Map01PistolAnimationData.Pose.Mix(pose,Map01PistolAnimationData.Pose.Read(bones[i]),Mathf.SmoothStep(0,1,(Time.time-landedAt-.18f)/.28f));
                 pose=Map01PistolAnimationData.Pose.Mix(previous[i],pose,blend);pose.Apply(bones[i]);last[i]=pose;
             }
+            if(throwable && motor.IsSneaking && !jumping && !landing && (holding || actions.ThrowableReleasing)) {
+                v38Weight=0f;float elapsed=actions.ThrowableReleasing?actions.ThrowableElapsed:0f;
+                float enter=Mathf.SmoothStep(0f,1f,(Time.time-heldAt)/.35f);
+                float weight=holding?enter:enter*(1f-Mathf.SmoothStep(0f,1f,(elapsed-.50f)/.15f));
+                v41Layer.Apply(1f+elapsed*30f,weight);
+            } else if(throwable && motor.IsSneaking && !jumping && !landing) V38Arms(motor.PlanarSpeed>.05f); else v38Weight=0f;
             ActiveProp=prop;
             foreach(var entry in props)
             {
                 bool on=entry.Key==prop;
                 bool released=on&&throwable&&actions.ThrowableReleasing&&actions.ThrowableElapsed>=Map01NamActions.StoneReleaseDelay;
                 entry.Value.root.SetActive(on&&!released);entry.Value.detached.SetActive(on);
-                if(on)ApplyProp(entry.Value,frame,released);
+                if(on) { float pf=throwable && motor.IsSneaking && (holding || actions.ThrowableReleasing)?Clip(ThrowableKey()+"_crouch_prepare").start:frame; ApplyProp(entry.Value,pf,released); if(released)V41FlushRelease(entry.Value); }
             }
             SetKnifeHidden(prop=="Knife");
             bool holstering=id=="knife_holster"||id=="pistol_holster";
@@ -360,6 +524,7 @@ namespace ShadowVale.Map01
         void OnDestroy()
         {
             if(combat!=null)combat.Attacked-=Attacked;
+            if(v29Copy!=null)Destroy(v29Copy);
             if(pistolVisual!=null)Destroy(pistolVisual);
             foreach(var p in props.Values){if(p.root!=null)Destroy(p.root);if(p.detached!=null)Destroy(p.detached);}
         }

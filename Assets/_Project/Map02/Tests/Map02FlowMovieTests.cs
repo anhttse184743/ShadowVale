@@ -60,6 +60,13 @@ namespace ShadowVale.Map01.Tests
                     Assert.IsTrue(chapter.State.Available(task),task.id);
                     movie.Section(task.id+" · "+task.title,"ĐIỀU HƯỚNG TỰ ĐỘNG · Lược quãng đi lặp bằng chuyển cảnh; giao tranh mô phỏng.");
                     File.WriteAllText(Folder+"/progress.txt",task.id+" "+task.title);
+                    if (task.id == "D3_05")
+                    {
+                        float stepsDeadline = Time.time + 60;
+                        while (chapter.StepsRehearsal && Time.time < stepsDeadline)
+                            yield return null;
+                        Assert.IsFalse(chapter.StepsRehearsal, "Hùng must finish escorting Ông Sáu down the dock steps before supper.");
+                    }
                     if(chapter.CurrentScene!=null){yield return Dialogue();}
                     if(chapter.State.Done(task.id))continue;
                     if(task.kind=="binocular")
@@ -82,7 +89,7 @@ namespace ShadowVale.Map01.Tests
                         Assert.NotNull(chapter.CurrentScene,task.id+" starts on its own");yield return Dialogue();yield return WaitDone(task.id,12);continue;
                     }
                     // A lane hold starts on entering the lane; there is nothing to press.
-                    if(task.kind!="defend"){Assert.IsTrue(mission.Interact(Mark(task.id)),task.id+" interaction");yield return WaitGameSeconds(.7f);}
+                    if(task.kind!="defend"&&task.kind!="crawl"){Assert.IsTrue(mission.Interact(Mark(task.id)),task.id+" interaction");yield return WaitGameSeconds(.7f);}
                     if(task.kind=="demolition"&&chapter.State.carry==task.id)
                     {yield return Cut(Mark(task.id).transform.position);Assert.IsTrue(mission.Interact(Mark(task.id)),"set the crate down at the bank");yield return WaitGameSeconds(.7f);}
                     if(task.kind=="carry")
@@ -92,12 +99,20 @@ namespace ShadowVale.Map01.Tests
                             if(trip>0){yield return Cut(Mark(task.id).transform.position);Assert.IsTrue(mission.Interact(Mark(task.id)));yield return WaitGameSeconds(.7f);}
                             yield return Cut(Mark(task.id).transform.position);Assert.IsTrue(mission.Interact(Mark(task.id)));yield return WaitGameSeconds(1.2f);
                         }
+                        if (task.id == "D1_04")
+                            yield return PackDayOneSupplies(task.id);
                     }
                     else if(task.kind=="escortHung"||task.kind=="escortScout"||task.kind=="patrolHung"||task.kind.StartsWith("rescue"))
                     {
                         yield return Dialogue();var who=Field<Map02ChapterActor>("escort");Assert.NotNull(who,task.id);
-                        Vector3 destination=task.kind.StartsWith("rescue")?chapter.Sites["southStore"].position:chapter.Sites[task.site].position;
-                        yield return Cut(destination);who.StopAt(destination+Vector3.right*1.5f);Field<Map02ChapterActor>("secondaryEscort")?.StopAt(destination+Vector3.left*1.5f);yield return WaitGameSeconds(1);   // both of the family, not only the first
+                        // Once the escort starts, UpdateMarkers puts this marker at the authored destination.
+                        var destination = Mark(task.id).transform.position;
+                        yield return Cut(destination);
+                        who.StopAt(destination + Vector3.right * 1.5f);
+                        Field<Map02ChapterActor>("secondaryEscort")?.StopAt(destination + Vector3.left * 1.5f);
+                        yield return WaitGameSeconds(1);
+                        if (task.id == "D1_02")
+                            yield return WaitDoneOrScene(task.id, 12);
                         yield return Dialogue();
                     }
                     else if(task.kind=="families")
@@ -157,6 +172,37 @@ namespace ShadowVale.Map01.Tests
             {SessionState.EraseBool("Codex.Map02FlowMovie.Autostart");SessionState.EraseString("Codex.Map02FlowMovie.Resume");Key();if(movie!=null)movie.End();if(keyboard!=null)InputSystem.RemoveDevice(keyboard);RestoreInputRouting(input);Time.captureFramerate=0;}
             yield return new ExitPlayMode();
         }
+        IEnumerator PackDayOneSupplies(string id)
+        {
+            yield return Cut(Mark(id).transform.position);
+            Assert.IsTrue(mission.Interact(Mark(id)));
+            Assert.AreEqual("Packing", chapter.DayActivityName);
+            yield return WaitGameSeconds(.3f);
+            if (Field<bool>("dayHelpVisible"))
+            {
+                Key(UnityEngine.InputSystem.Key.Escape);
+                yield return null;
+                Key();
+                yield return WaitGameSeconds(.3f);
+            }
+
+            var storage = chapter.State.dayOne;
+            var plan = new Map02DayOneState();
+            plan.Initialize(storage.seed);
+            Assert.IsTrue(Map02DayOnePlayableFlowTests.SolvePacking(plan), "The authored cargo layout must have a packing solution.");
+            movie.note = "XẾP KHO THEO PHƯƠNG ÁN KIỂM THỬ";
+            for (int index = 0; index < plan.crates.Length; index++)
+            {
+                var placement = plan.crates[index];
+                Assert.IsTrue(storage.PlaceCrate(index, placement.x, placement.y, placement.rotated, out var error), error);
+                yield return WaitGameSeconds(.4f);
+            }
+            Key(UnityEngine.InputSystem.Key.Enter);
+            yield return null;
+            Key();
+            yield return WaitGameSeconds(.3f);
+        }
+
         IEnumerator Cut(Vector3 p)
         {
             movie.cut=true;yield return WaitGameSeconds(.25f);
