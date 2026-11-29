@@ -93,6 +93,9 @@ namespace ShadowVale.Map01.Tests
         }
         static void Floor()
         {
+            // 29/11: since Map01BunkerHold (26/11) Nam is held under the bunker roof until he takes the rescue order; the
+            // platform is out in the open, so the order is taken first (else every frame pulls him back and a jump never leaves).
+            M.GetComponent<Map01Quest>().RestoreStoryStage(Map01Quest.RescueStage,RescueOrdered());
             var at=M.player.position;platform=GameObject.CreatePrimitive(PrimitiveType.Cube);platform.name="Nam v3 isolated motion platform";
             platform.transform.position=at+Vector3.up*11.9f;platform.transform.localScale=new Vector3(16,.2f,16);
             var m=new Material(Shader.Find("Universal Render Pipeline/Lit")){color=new Color(.24f,.28f,.25f)};platform.GetComponent<Renderer>().material=m;

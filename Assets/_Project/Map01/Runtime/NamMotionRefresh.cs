@@ -41,7 +41,9 @@ namespace ShadowVale.Map01
         uint jumpSequence;
         WeaponKind lastWeapon;
         bool Ready => Data!=null&&actor!=null&&actor.isActiveAndEnabled&&mission!=null&&mission.IsInitialized
-            && !mission.Cinematic&&!combat.HandsOccupied&&(!mission.Stopped||mission.Paused)&&!(mission.ModernHealth?.IsDead??false)
+            // Hands busy (Map 2 carry, leading, day work) hands Nam back; a selected throwable also marks the hands busy (so the
+            // guns cannot fire) but its throw IS this motion's, so that one case keeps it (29/11: F1/smoke/stone had no motion).
+            && !mission.Cinematic&&(!combat.HandsOccupied||inventory!=null&&inventory.ThrowableEquipped)&&(!mission.Stopped||mission.Paused)&&!(mission.ModernHealth?.IsDead??false)
             && actions!=null&&!actions.Busy&&!(mission.Binoculars?.Binoculars??false)&&!actions.NonThrowableUpperAction;
 
         public static NamMotionRefresh Install(Map01Mission owner)
@@ -81,18 +83,23 @@ namespace ShadowVale.Map01
         NamMotionData V29Bake(NamMotionData source, Transform hips)
         {
             var clip=source.Find("pistol_crouch");
-            if(clip==null || clip.start!=741 || clip.end!=840 || hips==null || hips.parent==null)
-                throw new InvalidOperationException("V29: unexpected crouch range or missing Hips parent");
+            if(hips==null || hips.parent==null) throw new InvalidOperationException("V29: missing Hips parent");
+            // 29/11: the director-approved Blender K-54 set moved pistol_crouch (now its own approved height, 199 frames); the
+            // V29 hips lowering belongs to the old 741-840 take only, so it is skipped for any other range (stone part still baked).
+            bool oldCrouch=clip!=null && clip.start==741 && clip.end==840;
             float[] metres = new float[] { -0.056413f, -0.053913f, -0.051413f, -0.048913f, -0.046413f, -0.043913f, -0.041413f, -0.038913f, -0.036413f, -0.033913f, -0.031413f, -0.028913f, -0.026413f, -0.023913f, -0.021413f, -0.018913f, -0.016413f, -0.013913f, -0.011413f, -0.008913f, -0.006413f, -0.003913f, -0.001413f, 0.001087f, 0.002344f, -0.000150f, -0.002650f, -0.005150f, -0.007650f, -0.010150f, -0.012650f, -0.015150f, -0.017650f, -0.020150f, -0.022650f, -0.025150f, -0.024316f, -0.021816f, -0.019316f, -0.017242f, -0.019742f, -0.022242f, -0.024742f, -0.027242f, -0.029742f, -0.032242f, -0.034742f, -0.037242f, -0.039742f, -0.042242f, -0.044742f, -0.043919f, -0.041419f, -0.038919f, -0.036419f, -0.033919f, -0.031419f, -0.028919f, -0.026419f, -0.023919f, -0.021419f, -0.018919f, -0.016419f, -0.013919f, -0.011419f, -0.008919f, -0.006419f, -0.003919f, -0.003214f, -0.003797f, -0.001475f, 0.001025f, 0.003525f, 0.003087f, 0.001414f, -0.001086f, -0.003586f, -0.006086f, -0.008586f, -0.011086f, -0.013586f, -0.016086f, -0.018586f, -0.021086f, -0.023586f, -0.026086f, -0.023913f, -0.026413f, -0.028913f, -0.031413f, -0.033913f, -0.036413f, -0.038913f, -0.041413f, -0.043913f, -0.046413f, -0.048913f, -0.051413f, -0.053913f, -0.056413f };
             var copy=Instantiate(source); v29Copy=copy;
             copy.bones=(Map01PistolAnimationData.Track[])source.bones.Clone();
-            int hi=Array.FindIndex(copy.bones,t=>t.name=="Hips");
-            if(hi<0 || copy.bones[hi].poses.Length<clip.end) throw new InvalidOperationException("V29: missing Hips samples");
-            var original=copy.bones[hi]; var track=new Map01PistolAnimationData.Track { name=original.name, poses=(Map01PistolAnimationData.Pose[])original.poses.Clone() };
-            for(int f=clip.start;f<=clip.end;f++) {
-                var p=track.poses[f-1]; p.position+=hips.parent.InverseTransformVector(Vector3.up*metres[f-clip.start]); track.poses[f-1]=p;
+            if(oldCrouch)
+            {
+                int hi=Array.FindIndex(copy.bones,t=>t.name=="Hips");
+                if(hi<0 || copy.bones[hi].poses.Length<clip.end) throw new InvalidOperationException("V29: missing Hips samples");
+                var original=copy.bones[hi]; var track=new Map01PistolAnimationData.Track { name=original.name, poses=(Map01PistolAnimationData.Pose[])original.poses.Clone() };
+                for(int f=clip.start;f<=clip.end;f++) {
+                    var p=track.poses[f-1]; p.position+=hips.parent.InverseTransformVector(Vector3.up*metres[f-clip.start]); track.poses[f-1]=p;
+                }
+                copy.bones[hi]=track;
             }
-            copy.bones[hi]=track;
             copy.props=(NamMotionData.Prop[])source.props.Clone();
             int si=Array.FindIndex(copy.props,p=>p.key=="Stone");
             if(si<0) throw new InvalidOperationException("V29: missing Stone");

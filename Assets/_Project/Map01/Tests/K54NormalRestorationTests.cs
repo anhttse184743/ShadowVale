@@ -73,7 +73,7 @@ namespace ShadowVale.Map01.Tests
             camera.transform.position=M.player.position+M.player.forward*1.8f+M.player.right*.8f+Vector3.up*1.55f;
             camera.transform.LookAt(M.player.position+Vector3.up*1.28f);camera.fieldOfView=38;camera.nearClipPlane=.03f;
             var rt=RenderTexture.GetTemporary(1920,1080,24);var previous=RenderTexture.active;var tex=new Texture2D(1920,1080,TextureFormat.RGB24,false);
-            try{camera.targetTexture=rt;camera.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1920,1080),0,0);tex.Apply();File.WriteAllBytes(Work+"/Unity_K54_Normal.png",tex.EncodeToPNG());}
+            try{camera.targetTexture=rt;camera.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1920,1080),0,0);tex.Apply();Directory.CreateDirectory(Work);File.WriteAllBytes(Work+"/Unity_K54_Normal.png",tex.EncodeToPNG());}
             finally{RenderTexture.active=previous;camera.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Object.Destroy(tex);Object.Destroy(camera.gameObject);}
             yield return new ExitPlayMode();
         }
