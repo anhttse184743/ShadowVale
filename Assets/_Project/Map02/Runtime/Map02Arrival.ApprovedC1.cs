@@ -11,6 +11,7 @@ namespace ShadowVale.Map01
         void StartApprovedPose(int index)
         {
             if(approvedC1==null||c1Poses[index]!=null)return;
+            if(index==2&&approvedC1.hungCurrentMotion!=null||index==0&&approvedC1.namCurrentMotion!=null){c1Poses[index]=new LandingPose(actors[index]);return;}
             var source=Instantiate(index==0?approvedC1.nam:approvedC1.hung,Passengers[index],false);
             foreach(var renderer in source.GetComponentsInChildren<Renderer>(true))renderer.enabled=false;
             c1Poses[index]=new LandingPose(source,actors[index]);
@@ -34,8 +35,19 @@ namespace ShadowVale.Map01
             readonly Animator source,target;
             readonly HumanPoseHandler sourceHandler,targetHandler;
             readonly Transform sourceHips,targetHips;
+            readonly Quaternion injuredWristRest;
+            readonly ShadowVale.Gameplay.Player.ForearmTwist[] authoredTwists;
+            readonly Transform[] directBones;
+            readonly Vector3[] directPositions,directScales;
+            readonly Quaternion[] directRotations;
             HumanPose pose;
 
+            public LandingPose(Animator target){this.target=target;
+                var names=new System.Collections.Generic.HashSet<string>();foreach(var bone in target.avatar.humanDescription.skeleton)names.Add(bone.name);
+                var bones=new System.Collections.Generic.List<Transform>();foreach(var bone in target.GetComponentsInChildren<Transform>(true))if(bone!=target.transform&&names.Contains(bone.name))bones.Add(bone);
+                directBones=bones.ToArray();directPositions=new Vector3[directBones.Length];directScales=new Vector3[directBones.Length];directRotations=new Quaternion[directBones.Length];
+                for(int i=0;i<directBones.Length;i++){directPositions[i]=directBones[i].localPosition;directScales[i]=directBones[i].localScale;directRotations[i]=directBones[i].localRotation;}
+                authoredTwists=target.GetComponentsInChildren<ShadowVale.Gameplay.Player.ForearmTwist>(true);foreach(var twist in authoredTwists)twist.BeginAuthoredPose();}
             public LandingPose(GameObject sourceRoot,Animator target)
             {
                 this.sourceRoot=sourceRoot;
@@ -46,9 +58,12 @@ namespace ShadowVale.Map01
                 targetHandler=new HumanPoseHandler(target.avatar,target.transform);
                 sourceHips=source.GetBoneTransform(HumanBodyBones.Hips);
                 targetHips=target.GetBoneTransform(HumanBodyBones.Hips);
+                var wrist=target.GetBoneTransform(HumanBodyBones.RightHand);injuredWristRest=wrist.localRotation;
+                foreach(var bone in target.avatar.humanDescription.skeleton)if(bone.name==wrist.name){injuredWristRest=bone.rotation;break;}
             }
             public void Sample(AnimationClip clip,float time,float? floor=null)
             {
+                if(sourceRoot==null){clip.SampleAnimation(target.gameObject,time);return;}
                 clip.SampleAnimation(source.gameObject,time);
                 if(floor.HasValue)GroundApprovedKnee(source,time,floor.Value);
 
@@ -68,7 +83,7 @@ namespace ShadowVale.Map01
                 }
                 KeepContacts(true,brace);
                 KeepContacts(false);
-                if(floor.HasValue)GroundApprovedKnee(target,time,floor.Value);
+                if(floor.HasValue){GroundApprovedKnee(target,time,floor.Value);SupportMisstepInjuredArm(target,injuredWristRest);}
             }
             void KeepContacts(bool left,float brace=0)
             {
@@ -99,9 +114,13 @@ namespace ShadowVale.Map01
             }
             public void Dispose()
             {
-                sourceHandler.Dispose();
-                targetHandler.Dispose();
-                Destroy(sourceRoot);
+                // Direct skeletal clips also author joint positions. Restore the incoming skeleton before
+                // the Humanoid walk resumes, so a kneeling offset cannot leak into the next animation.
+                if(directBones!=null)for(int i=0;i<directBones.Length;i++)if(directBones[i]!=null){directBones[i].localPosition=directPositions[i];directBones[i].localRotation=directRotations[i];directBones[i].localScale=directScales[i];}
+                if(authoredTwists!=null)foreach(var twist in authoredTwists)if(twist!=null)twist.EndAuthoredPose();
+                sourceHandler?.Dispose();
+                targetHandler?.Dispose();
+                if(sourceRoot!=null)Destroy(sourceRoot);
             }
         }
         // The reviewed take includes the lower stair. On the game's solid top landing only the

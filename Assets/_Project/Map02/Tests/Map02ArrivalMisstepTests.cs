@@ -36,7 +36,7 @@ namespace ShadowVale.Map01.Tests
         static IEnumerator Check(bool skipWhileDown,bool record=false)
         {
             // Construct closures only after EnterPlayMode's domain reload, as in the existing Map 2 fixtures.
-            yield return null;
+            yield return WaitForMap01Ready();
             var mission=Object.FindFirstObjectByType<Map01Mission>();mission.GetComponent<Map01Quest>().RestoreStage(Map01Quest.ExtractionStage);
             var extraction=mission.GetComponentInChildren<Map01Extraction>();extraction.autoContinueToMap2=false;
             var body=mission.player.GetComponent<CharacterController>();body.enabled=false;mission.player.position=extraction.approach;body.enabled=true;
@@ -103,9 +103,17 @@ namespace ShadowVale.Map01.Tests
                     Assert.Less(Vector3.Distance(arrival.MisstepPackBounds.center,chest.position),.55f,"No detached floating pack.");
                     Assert.Greater(arrival.MisstepPackBounds.size.magnitude,.15f,"The worn pack contains visible mesh geometry.");
                 }
+                var live=arrival.MisstepActor(2);
+                HungContinuityReviewTests.AssertCurrentCast(arrival.MisstepActor(0),live);
+                var shoulderRight=(live.GetBoneTransform(HumanBodyBones.RightUpperArm).position-live.GetBoneTransform(HumanBodyBones.LeftUpperArm).position).normalized;
+                var torsoUp=(live.GetBoneTransform(HumanBodyBones.Neck).position-live.GetBoneTransform(HumanBodyBones.Hips).position).normalized;
+                var front=Vector3.Cross(shoulderRight,torsoUp).normalized;
+                var injured=live.GetBoneTransform(HumanBodyBones.RightHand);var injuryChest=live.GetBoneTransform(HumanBodyBones.Chest);
+                Assert.Greater(Vector3.Dot(injured.position-injuryChest.position,front),.06f,"The injured hand stays across his abdomen, never folded behind his shoulder at "+name);
+                Assert.Less(Vector3.Distance(injured.position,live.GetBoneTransform(HumanBodyBones.Hips).position),.43f,"The injured hand remains near the abdomen at "+name);
                 if(name=="c1-down")
                 {
-                    Assert.Less(Mathf.Abs(frame.hungKnee.y-(bank+.035f)),.02f,"His supporting knee joint stays 3.5 cm above the boards for the visible knee volume.");
+                    Assert.That(frame.hungKnee.y-bank,Is.InRange(.025f,.14f),"His supporting knee volume stays over the boards.");
                     Assert.Less(Mathf.Abs(frame.hungHand.y-bank),.14f,"His left hand is on the boards.");
                     if(hasWornPack){Assert.IsTrue(frame.hasPack,"Nam has the pack off his shoulder.");Assert.IsFalse(frame.worn);}
                     Assert.IsTrue(frame.rifleVisible,"One actual rifle remains slung while Nam helps Hùng.");

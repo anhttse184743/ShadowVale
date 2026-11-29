@@ -137,7 +137,7 @@ namespace ShadowVale.Map01.Tests
             M.Cinematic = false;
         }
 
-        [UnityTest] public IEnumerator FieldSuppliesCanBeCollectedBeforeTheBossAndPersistWithoutRefills()
+        [UnityTest] public IEnumerator RemovedC3CachesStayAbsentAcrossSaveAndLoad()
         {
             K54IntegrationTests.OpenSandbox(); SetPreviewResolution(1600, 900);
             yield return new EnterPlayMode(); yield return WaitForMap01Ready();
@@ -146,53 +146,22 @@ namespace ShadowVale.Map01.Tests
         }
         static IEnumerator ReviewFieldSupplies()
         {
-            Quiet(); yield return null;
-            var caches = M.GetComponent<Map01FieldSupplies>(); Assert.NotNull(caches); Assert.NotNull(caches.ApproachPoint); Assert.NotNull(caches.MedicPoint);
-            Assert.IsFalse(caches.ApproachPoint.gameObject.activeSelf);
-            var q = M.GetComponent<Map01Quest>(); q.RestoreStage(Map01Quest.BossStage); yield return null;
-            var approach = caches.ApproachPoint; var medic = caches.MedicPoint;
-            Assert.IsTrue(approach.gameObject.activeSelf); Assert.IsTrue(medic.gameObject.activeSelf);
-            Assert.IsTrue(M.GetComponent<Map01C3Mission>().Commander.Alive);
-            foreach (var point in new[] { approach, medic })
-            {
-                Assert.IsTrue(NavMesh.SamplePosition(point.transform.position, out var onNav, .5f, NavMesh.AllAreas), point.id + " must be reachable.");
-                Assert.Less(Vector3.Distance(point.transform.position, onNav.position), .2f);
-            }
-            var route = new NavMeshPath(); var c3 = M.GetComponent<Map01C3Mission>();
-            Assert.IsTrue(NavMesh.SamplePosition(c3.CachePoint.transform.position, out var nest, 3f, NavMesh.AllAreas));
-            Assert.IsTrue(NavMesh.CalculatePath(nest.position, approach.transform.position, NavMesh.AllAreas, route));
-            Assert.AreEqual(NavMeshPathStatus.PathComplete, route.status);
-            Assert.IsTrue(NavMesh.SamplePosition(c3.At(68, 44), out var gate, 2f, NavMesh.AllAreas));
-            Assert.IsTrue(NavMesh.CalculatePath(gate.position, medic.transform.position, NavMesh.AllAreas, route));
-            Assert.AreEqual(NavMeshPathStatus.PathComplete, route.status);
-            var bag = M.GetComponent<Map01Inventory>(); var interact = M.GetComponent<Map01PlayerInteraction>();
-            int med = bag.Count("medkit_small"), smoke = bag.Count("smoke_bomb"), f1 = bag.Count("grenade_f1");
-            PlaceNam(M, approach.transform.position + Vector3.back * 1.2f);
-            interact.Interact(approach); Map01NamActions.For(M).CancelAction();
-            Assert.AreEqual(med + 3, bag.Count("medkit_small")); Assert.AreEqual(smoke + 2, bag.Count("smoke_bomb")); Assert.AreEqual(f1 + 1, bag.Count("grenade_f1"));
-            Assert.IsTrue(approach.used); interact.Interact(approach); Assert.AreEqual(med + 3, bag.Count("medkit_small"), "Used caches cannot be collected twice.");
-            // A legacy run may have taken the Mosin already; the new caches have their own IDs.
-            c3.CachePoint.MarkLooted();
-            Assert.IsTrue(M.GetComponent<Map01SaveSystem>().SaveSlot(0, out var error, true), error);
-            M.GetComponent<Map01SaveSystem>().Load(); yield return null; yield return WaitForMap01CheckpointRestore(); Quiet();
-            caches = M.GetComponent<Map01FieldSupplies>(); bag = M.GetComponent<Map01Inventory>();
-            Assert.IsTrue(caches.ApproachPoint.used); Assert.IsFalse(caches.MedicPoint.used);
-            Assert.IsTrue(M.GetComponent<Map01C3Mission>().CachePoint.used);
-            Assert.AreEqual(med + 3, bag.Count("medkit_small")); Assert.AreEqual(smoke + 2, bag.Count("smoke_bomb")); Assert.AreEqual(f1 + 1, bag.Count("grenade_f1"));
-            M.RestoreHealthFromSave(20); Assert.IsTrue(bag.UseItem("medkit_small")); Assert.AreEqual(65, M.PlayerHealth, .01f);
-            // When medicine is scarce, three dry packs cannot continue withholding it. Cached packs stay cached.
-            bag.Spend("medkit_small", bag.Count("medkit_small"));
-            var logistics = Map01Logistics.For(M); var state = logistics.Capture(); state.medkitDry = 2; logistics.Restore(state);
-            var guard = M.Enemies.First(g => !g.IsBoss); var pack = logistics.GuardPack(guard, "supply_flow_pity_probe");
-            Assert.IsTrue(pack.Any(i => i.item_id == "medkit_small"));
-            Assert.AreEqual(JsonUtility.ToJson(new Pack { items = pack }), JsonUtility.ToJson(new Pack { items = logistics.GuardPack(guard, "supply_flow_pity_probe") }));
-            // Photograph the actual world cache, rather than a diagram or recreated model.
-            M.gameCamera.GetComponent<ShadowVale.Gameplay.Player.ThirdPersonCamera>().enabled = false;
-            var focus = caches.MedicPoint.transform.position;
-            M.gameCamera.transform.SetPositionAndRotation(focus + new Vector3(1.2f, 1.8f, -2f), Quaternion.LookRotation(focus + Vector3.up * .12f - (focus + new Vector3(1.2f, 1.8f, -2f))));
-            yield return null; yield return null;
-            Directory.CreateDirectory(Work); ScreenCapture.CaptureScreenshot(Work + "/c3-medic-cache.png"); for (int i = 0; i < 4; i++) yield return null;
-            File.WriteAllText(Work + "/field-supply-evidence.txt", "Approach cache: 3 medkits + 2 smoke + 1 F1 before commander death. Western medical cache reachable by complete NavMesh path from gate.\nApproach=" + caches.ApproachPoint.transform.position + "; medic=" + caches.MedicPoint.transform.position + "\nSaved/load retains separate Mosin/approach/medic used states; no duplicate items. One dressing heals 20 -> 65 HP. Three dry packs with low medicine guarantee a dressing.\n");
+            Quiet();yield return null;var q=M.GetComponent<Map01Quest>();q.RestoreStage(Map01Quest.BossStage);yield return null;
+            Assert.IsNull(M.GetComponent<Map01C3Mission>().CachePoint);var caches=M.GetComponent<Map01FieldSupplies>();
+            Assert.IsNull(caches.ApproachPoint);Assert.IsNull(caches.MedicPoint);
+            Assert.IsFalse(M.Points.Any(p=>p!=null&&(p.id==Map01C3Mission.CacheId||p.id!=null&&p.id.StartsWith(Map01FieldSupplies.IdPrefix))));
+            // Earned gear in an existing save is independent of retired world pickups.
+            var bag=M.GetComponent<Map01Inventory>();bag.Add("rifle_mosin",1);bag.Add("ammo_sniper",5);bag.Add("medkit_small",3);
+            int rifles=bag.Count("rifle_mosin"),rounds=bag.Count("ammo_sniper"),medicine=bag.Count("medkit_small");
+            Assert.IsTrue(M.GetComponent<Map01SaveSystem>().SaveSlot(0,out var error,true),error);
+            M.GetComponent<Map01SaveSystem>().Load();yield return null;yield return WaitForMap01CheckpointRestore();Quiet();bag=M.GetComponent<Map01Inventory>();
+            Assert.IsNull(M.GetComponent<Map01C3Mission>().CachePoint);Assert.IsNull(M.GetComponent<Map01FieldSupplies>().ApproachPoint);
+            Assert.IsFalse(M.Points.Any(p=>p!=null&&p.id!=null&&(p.id==Map01C3Mission.CacheId||p.id.StartsWith(Map01FieldSupplies.IdPrefix))));
+            Assert.AreEqual(rifles,bag.Count("rifle_mosin"));Assert.AreEqual(rounds,bag.Count("ammo_sniper"));Assert.AreEqual(medicine,bag.Count("medkit_small"));
+            M.RestoreHealthFromSave(20);Assert.IsTrue(bag.UseItem("medkit_small"));Assert.AreEqual(65,M.PlayerHealth,.01f);
+            bag.Spend("medkit_small",bag.Count("medkit_small"));var logistics=Map01Logistics.For(M);var state=logistics.Capture();state.medkitDry=2;logistics.Restore(state);
+            var guard=M.Enemies.First(g=>!g.IsBoss);var pack=logistics.GuardPack(guard,"supply_flow_pity_probe");Assert.IsTrue(pack.Any(i=>i.item_id=="medkit_small"));
+            Assert.AreEqual(JsonUtility.ToJson(new Pack{items=pack}),JsonUtility.ToJson(new Pack{items=logistics.GuardPack(guard,"supply_flow_pity_probe")}));
         }
         [Serializable] sealed class Pack { public ForestIngredient[] items; }
 

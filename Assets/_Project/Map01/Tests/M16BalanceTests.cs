@@ -146,7 +146,7 @@ namespace ShadowVale.Map01.Tests
         {
             K54IntegrationTests.OpenSandbox(); yield return new EnterPlayMode(); yield return WaitForMap01Ready();
             var mission = Object.FindFirstObjectByType<Map01Mission>();
-            Assert.NotNull(mission.GetComponent<Map01C3Mission>().CachePoint);
+            Assert.IsNull(mission.GetComponent<Map01C3Mission>().CachePoint,"Mosin is supplied by camp trade, not a ground cache at C3");
             var audit = new LayoutAudit
             {
                 points = Object.FindObjectsByType<ForestPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None)

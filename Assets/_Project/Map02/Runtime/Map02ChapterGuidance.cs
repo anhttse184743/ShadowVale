@@ -16,8 +16,9 @@ namespace ShadowVale.Map01
         {
             var text=RequiredObservationReminder;
             if(string.IsNullOrEmpty(text)||binocular||Busy||Mission.Panel!=0||ForestMenu.Visible)return;
-            var rect=new Rect(410,145,780,88);GUI.Box(rect,GUIContent.none);
-            GUI.Label(new Rect(rect.x+15,rect.y+9,rect.width-30,rect.height-18),text,new GUIStyle(GUI.skin.label){fontSize=20,wordWrap=true,normal={textColor=new Color(1,.87f,.55f)}});
+            int split=text.IndexOf(" · ");if(split>=0)text=text.Substring(split+3);
+            float h=HudNotice.Height(720,text);int depth=GUI.depth;GUI.depth=-20;
+            HudNotice.Card(new Rect(440,116,720,h),HudNotice.Tone.Info,"QUAN SÁT TỔ TUẦN TRA",text,"GIỮ F");GUI.depth=depth;
         }
         public string Purpose=>TrackedTask?.purpose??"";
         public string Instruction

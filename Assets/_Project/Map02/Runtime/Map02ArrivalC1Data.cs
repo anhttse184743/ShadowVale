@@ -10,5 +10,8 @@ namespace ShadowVale.Map01
         public Mesh backpackMesh;
         public TextAsset pack,travel,reviewPoses;
         public string sourceSha256;
+        public AnimationClip hungCurrentMotion,namCurrentMotion;
+        public TextAsset hungCurrentTravel,namCurrentTravel;
+        public string hungCurrentSourceSha256;
     }
 }

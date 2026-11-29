@@ -30,12 +30,44 @@ namespace ShadowVale.Map01
             hung.SamplePerformance(DayClip("HungDoiCa"),t,false);namPose?.Sample(DayClip("NamDoiCa"),t,false);
             AlignBody(hung.transform,hung.Animator.transform,ShiftMat+porchAlong*ShiftHungAlong,Quaternion.LookRotation(-porchAlong),out var hp,out var hr);hung.transform.SetPositionAndRotation(hp,hr);
             if(dayNamAnimator!=null)AlignBody(Mission.Player,dayNamAnimator.transform,shiftNamAt,Quaternion.LookRotation(porchOut),out lockedPosition,out lockedRotation);
+            AlignShiftHeadWithPillow(hung);
             CorrectShiftArms();
+        }
+        // Align the sampled live body, rather than an origin offset measured on the retired character.
+        void AlignShiftHeadWithPillow(Map02ChapterActor hung)
+        {
+            var pillow=restMat!=null?restMat.Find("Folded pillow"):null;
+            var body=hung.Animator;if(pillow==null||body==null)return;
+            var head=body.GetBoneTransform(HumanBodyBones.Head);var hips=body.GetBoneTransform(HumanBodyBones.Hips);
+            var along=head.position-hips.position;
+            var bodyRight=body.GetBoneTransform(HumanBodyBones.RightUpperArm).position-body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;
+            var bodyFront=Vector3.Cross(bodyRight,along).normalized;
+            if(along.sqrMagnitude>.001f){
+                var resting=restMat.forward*Mathf.Sqrt(Mathf.Max(.01f,along.sqrMagnitude-.06f*.06f))+Vector3.up*.06f;
+                hips.rotation=Quaternion.LookRotation(resting,Vector3.up)*Quaternion.Inverse(Quaternion.LookRotation(along,bodyFront))*hips.rotation;
+            }
+            // The head joint is inside the skull; leave its back resting on the cushion, not buried in it.
+            var skullCentre=pillow.position+Vector3.up*(pillow.lossyScale.y*.5f+.075f);
+            hung.transform.position+=skullCentre-head.position;
+            SettleShiftLeg(body,true);SettleShiftLeg(body,false);
+        }
+        void SettleShiftLeg(Animator body,bool left)
+        {
+            var thigh=body.GetBoneTransform(left?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg);
+            var knee=body.GetBoneTransform(left?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg);
+            var foot=body.GetBoneTransform(left?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot);
+            float reach=Vector3.Distance(thigh.position,knee.position)+Vector3.Distance(knee.position,foot.position);
+            var side=(body.GetBoneTransform(HumanBodyBones.RightUpperArm).position-body.GetBoneTransform(HumanBodyBones.LeftUpperArm).position).normalized*(left?-1:1);
+            var at=thigh.position-restMat.forward*(reach*.94f);at.y=restMat.position.y+.115f;
+            var hint=thigh.position-restMat.forward*(reach*.45f)+Vector3.up*.16f+side*.035f;
+            var facing=foot.rotation;
+            Map01ArmContact.ReachLimb(thigh,knee,foot,at,hint,-restMat.forward,Vector3.up,1);
+            foot.rotation=facing;
         }
         void ShiftShot(out Vector3 eye,out Vector3 focus)
         {
-            eye=porchDoor-porchOut*2.2f+porchAlong*.35f+Vector3.up*1.0f;   // from inside the house, low, out through the doorway
-            focus=ShiftMat+porchOut*.9f+porchAlong*.4f+Vector3.up*.45f;
+            eye=porchDoor-porchOut*1.2f+porchAlong*.25f+Vector3.up*1.3f;   // from inside the house, low, out through the doorway
+            focus=ShiftMat+porchOut*.65f+porchAlong*.2f+Vector3.up*.3f;
         }
         /// <summary>A fade up from black: it is later in the night.</summary>
         float ShiftFade=>sceneTask?.id=="N1_04"&&ShiftMocap?Mathf.Clamp01(1-sceneClock/.8f):0;

@@ -21,3 +21,8 @@ MonoBehaviour:
   travel: {fileID: 4900000, guid: 5ed79af08abdd2d448ec489637c9ad73, type: 3}
   reviewPoses: {fileID: 4900000, guid: 808c52a929395ca4ca34f2892f683ffa, type: 3}
   sourceSha256: 15723d4da3281b245f401c11446c7ee006ec79889436096adf5fc9b7a8234ae0
+  hungCurrentMotion: {fileID: 7400000, guid: e4ac1c7a56f7ad346a95cc7c30431969, type: 2}
+  namCurrentMotion: {fileID: 7400000, guid: f7f0bd7811dfb3942b405c6e8d33a535, type: 2}
+  hungCurrentTravel: {fileID: 4900000, guid: 734f0c16e939da94d8ed19a009f1b621, type: 3}
+  namCurrentTravel: {fileID: 4900000, guid: 7ca1daab68c1f3a45b1a9ed0f5cdfc3c, type: 3}
+  hungCurrentSourceSha256: df4d75bc4a1766bd43efe14bca684a7e74e42728fe0c80fee39e519e3626a79a

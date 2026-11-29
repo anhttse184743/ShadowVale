@@ -88,15 +88,15 @@ namespace ShadowVale.Map01
         public IReadOnlyList<Map01EnemyController> RunnerGuards => runners;
         public ForestPoint KiengPoint => kiengPoint;
         public ForestPoint PhonePoint => phonePoint;
-        public ForestPoint CachePoint => cachePoint;
+        public ForestPoint CachePoint => null; // Retired ground pickup; retained for old save/tool callers.
 
         private Map01Mission mission;
         private Map01Quest quest;
         private readonly Dictionary<string, Map01EnemyController> guards = new Dictionary<string, Map01EnemyController>();
         private readonly List<Map01EnemyController> sleepers = new List<Map01EnemyController>(), runners = new List<Map01EnemyController>();
         private readonly List<Vector3> cover = new List<Vector3>();
-        private ForestPoint kiengPoint, phonePoint, cachePoint;
-        private GameObject striker, cacheRoot;
+        private ForestPoint kiengPoint, phonePoint;
+        private GameObject striker;
         private Transform kiengSoundOrigin;
         private LineRenderer hqWire;
         private Vector3 poleTop;
@@ -124,7 +124,7 @@ namespace ShadowVale.Map01
             MakeReserve();
             BuildKieng();
             BuildPhone();
-            BuildCache();
+            BuildNestCover();
             for (int i = 0; i + 1 < Data.cover.Length; i += 2) cover.Add(At(Data.cover[i], Data.cover[i + 1]));
             mission.NoiseEmitted += OnNoise;
             ready = true;
@@ -252,7 +252,6 @@ namespace ShadowVale.Map01
         private void Update()
         {
             if (!ready || !mission.IsInitialized || Map01SaveSystem.IsRestoring || mission.Cinematic) return;
-            if (cacheRoot != null && !cacheRoot.activeSelf && !cachePoint.used && quest.Stage >= Map01Quest.BossStage) cacheRoot.SetActive(true);
             if (mission.Stopped) return;
 
             bool alarmed = Garrison().Any(g => g != null && g.Alive && g.Engaged);
