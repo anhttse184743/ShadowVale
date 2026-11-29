@@ -1,9 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ShadowVale.AI.Contracts;
+using ShadowVale.AI.Coordination;
+using ShadowVale.AI.Perception;
+using ShadowVale.AI.Tactical;
+using ShadowVale.Core.Events;
+using ShadowVale.Core.Services;
 using ShadowVale.Gameplay.Audio;
 using ShadowVale.Gameplay.Combat;
 using ShadowVale.Gameplay.Player;
+using ShadowVale.Telemetry;
 using UnityEngine;
 
 namespace ShadowVale.Map01
@@ -18,6 +25,9 @@ namespace ShadowVale.Map01
     /// </summary>
     public sealed class Map01Mission : MonoBehaviour
     {
+        /// <summary>The map's id in telemetry and research logs.</summary>
+        public const string MapId = "map01";
+
         public Transform player, hung;
         public Camera gameCamera;
         public Vector2 mapMin = new Vector2(-45, -60), mapMax = new Vector2(45, 88);
@@ -38,15 +48,24 @@ namespace ShadowVale.Map01
         public float DialogueUntil { get; private set; }
         public bool Cinematic { get; set; }
         public bool Paused => paused;
-        public void SetPaused(bool value) { paused = value; Time.timeScale = value ? 0 : 1; }
+        public void SetPaused(bool value) { paused = value; RefreshTimeScale(); }
+        public void RefreshTimeScale() { var clock = GetComponent<TutorialTimeControl>(); if (clock != null) clock.Apply(); else Time.timeScale = paused ? 0 : 1; }
+        public IMapObjectives Objectives { get; private set; }
+        public IBinoculars Binoculars { get; private set; }
+        public System.Action RetryRequested { get; set; }
+        public Func<bool> StopRequested { get; set; }
         public PlayerController ModernPlayer { get; private set; }
         public PlayerCombat ModernCombat { get; private set; }
         public Health ModernHealth { get; private set; }
         public ShadowVale.Gameplay.Skills.PlayerSkills Skills { get; private set; }
         public Map01EnemyController[] Enemies { get; private set; } = Array.Empty<Map01EnemyController>();
+        /// <summary>Every guard registers here when bound; noises reach them through it, not through <see cref="Enemies"/>.</summary>
+        public NoiseSystem Noise { get; } = new NoiseSystem();
+        /// <summary>The player as the guards' sensors see him: crouch and hiding come from this mission.</summary>
+        public PlayerStealthAdapter Stealth { get; private set; }
         /// <summary>Foliage the guards cannot see through.</summary>
         public Map01SightCover SightCover { get; private set; }
-        public bool Stopped => (ModernHealth != null ? ModernHealth.IsDead : hp <= 0) || Stage == Map01Quest.CompleteStage || paused || Cinematic || Map01SaveSystem.IsRestoring
+        public bool Stopped => (ModernHealth != null ? ModernHealth.IsDead : hp <= 0) || (Objectives != null && Objectives.IsComplete) || (StopRequested?.Invoke() ?? false) || paused || Cinematic || Map01SaveSystem.IsRestoring
             || (rescue != null && rescue.HungDown) || (scouting != null && scouting.FailedRun);
         /// <summary>What blocks sight. Cached: guards ask for it every frame, and GetMask allocates.</summary>
         public int ObstructionMask => obstructionMask != 0 ? obstructionMask
@@ -60,6 +79,9 @@ namespace ShadowVale.Map01
         private readonly List<ForestPoint> hideSpots = new List<ForestPoint>();
         private const float HideCell=4;
         private readonly Dictionary<Vector2Int,List<ForestPoint>> hideGrid=new();
+        private readonly List<ForestPoint> coverPoints = new List<ForestPoint>();
+        /// <summary>Placed cover positions a guard can run to on first contact.</summary>
+        public IReadOnlyList<ForestPoint> CoverPoints => coverPoints;
         private float hp, stamina;
         private bool paused;
         private Map01Quest quest;
@@ -84,6 +106,7 @@ namespace ShadowVale.Map01
         {
             quest = GetComponent<Map01Quest>();
             inventory = GetComponent<Map01Inventory>();
+            Objectives = GetComponents<MonoBehaviour>().OfType<IMapObjectives>().FirstOrDefault();
             if (player == null)
                 player = FindFirstObjectByType<PlayerController>()?.transform;
             // Unity objects can retain a managed wrapper after the asset was deleted.
@@ -110,11 +133,17 @@ namespace ShadowVale.Map01
                 FailInitialization("Mission JSON must contain settings, rifle_standard and grunt.");
                 return;
             }
-            if (player == null || hung == null || gameCamera == null)
+            if (player == null || (quest != null && hung == null) || gameCamera == null)
             {
                 FailInitialization("Assign player, hung and gameCamera in the Inspector.");
                 return;
             }
+            Stealth = PlayerStealthAdapter.For(player.gameObject);
+            Stealth.CrouchProbe = () => Crouched;
+            Stealth.HiddenProbe = () => Hidden;
+            // Shared services the map-agnostic AI tools (debug console, coordinator) resolve.
+            ServiceLocator.Register(Noise);
+            ServiceLocator.Register<IPlayerObservable>(Stealth);
             foreach (var point in FindObjectsByType<ForestPoint>(FindObjectsSortMode.None)) RegisterPoint(point);
             // Laid out now, not baked into Map 1.unity: a save restored a moment later finds them among the points.
             Map01StoneSites.Attach(this);
@@ -126,9 +155,18 @@ namespace ShadowVale.Map01
             if (Skills == null) Skills = player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             Skills.LevelChanged += OnSkillLevelChanged;
             inventory.SeedStartingLoadout(Settings.startingStones);
+            foreach (var item in Settings.startingItems ?? Array.Empty<ForestIngredient>()) inventory.Add(item.item_id, item.count);
             // Added at runtime like the scouting order; guards ask it from their first Update.
             SightCover = GetComponent<Map01SightCover>();
             if (SightCover == null) SightCover = gameObject.AddComponent<Map01SightCover>();
+            // The squad coordinator's map: loads Resources/TacticalGraphs/Map 1, visibility through the same foliage.
+            TacticalGraphHost.Attach(gameObject, ObstructionMask, SightCover);
+            // Squad coordination (QUBO over that graph), configured by the content bundle's ai_settings
+            // and this map's own coordination entry, if it has one.
+            SquadCoordinator.Attach(gameObject, CoordinationSettings.ForScene(gameObject.scene.name));
+            // Anonymous session telemetry: listens to the shared events, ends when this map unloads.
+            // A sandbox copy (Test Map 1 AI) reports apart, so test sessions never mix with Map 1's numbers.
+            TelemetryService.Attach(gameObject, gameObject.scene.name == TutorialDirector.SceneName ? "map00_tutorial" : gameObject.scene.name == Map01SaveSystem.MainScene ? MapId : MapId + "_test");
             IsInitialized = true;
         }
 
@@ -137,6 +175,7 @@ namespace ShadowVale.Map01
             if (!IsInitialized) return;
             rescue = GetComponent<Map01Rescue>(); // Added by Map01Quest.Awake, like the scouting order.
             scouting = GetComponent<Map01Scouting>();
+            Binoculars = GetComponents<MonoBehaviour>().OfType<IBinoculars>().FirstOrDefault();
             ModernPlayer = player.GetComponent<PlayerController>();
             ModernCombat = player.GetComponent<PlayerCombat>();
             ModernHealth = player.GetComponent<Health>();
@@ -144,23 +183,28 @@ namespace ShadowVale.Map01
             if (ModernPlayer != null)
             {
                 // The bench works on through its queue while Nam walks off, so crafting does not hold him.
-                ModernPlayer.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible;
+                ModernPlayer.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
                 ModernPlayer.SprintAllowed = () => stamina > 2;
             }
-            if (ModernHealth != null) ModernHealth.KeepCheckpointCorpse();
+            if (ModernHealth != null)
+            {
+                ModernHealth.KeepCheckpointCorpse();
+                ModernHealth.onDied.RemoveListener(OnPlayerDied);
+                ModernHealth.onDied.AddListener(OnPlayerDied);
+            }
             if (ModernCombat != null)
             {
                 ModernCombat.DrawsOwnWeaponHud = true; // Map01Hud.Combat shows the slots on keys 1-4.
                 ModernCombat.SlotPressed = inventory.OnSlotKey; // 1 long gun, 2 pistol, 3 knife, 4 next throwable (Map01Inventory.Bag).
                 ModernCombat.GunKilled += OnGunKilled;
                 var stones = GetComponent<Map01StoneThrow>(); // Added by Map01PlayerInteraction.Awake.
-                ModernCombat.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !inventory.SuppressFire
-                    && !scouting.Binoculars && !stones.Aiming; // Hands are on the binoculars or a stone, not the rifle.
+                ModernCombat.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !inventory.SuppressFire && !InputFocus.OverlayOpen
+                    && !(Binoculars?.Binoculars ?? false) && (stones == null || !stones.Aiming); // Hands are on the binoculars or a stone, not the rifle.
                 ModernCombat.TryConsumeRound = () =>
                 {
                     if (inventory.Count("ammo_rifle") <= 0) { Say("Hết đạn — nhặt đạn ở thùng vật tư gần điểm xuất phát hoặc lục xác lính [E]. Đổi sang dao: phím 3.", 3); return false; }
                     inventory.Spend("ammo_rifle", 1);
-                    EmitNoise(player.position, Weapon.noise_radius, Map01NoiseKind.Gunshot);
+                    EmitNoise(player.position, Weapon.noise_radius, NoiseKind.Gunshot);
                     return true;
                 };
                 // With a magazine in the weapon the pack is a reserve, drawn once per reload
@@ -193,7 +237,7 @@ namespace ShadowVale.Map01
             }
             if (gameCamera != null && gameCamera.TryGetComponent<ThirdPersonCamera>(out var cameraRig))
                 {
-                cameraRig.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible;
+                cameraRig.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
                 var riverSurface = GameObject.Find("Winding river")?.GetComponent<Renderer>();
                 float waterHeight = riverSurface != null ? riverSurface.bounds.max.y : wadeBelowY;
                 cameraRig.SurfaceCameraFloor = () => IsWading ? waterHeight + .35f : (float?)null;
@@ -207,10 +251,12 @@ namespace ShadowVale.Map01
                 footsteps.Stepped += NotifyFootstep;
             }
             foreach (var enemy in Enemies) enemy.BindMission(this);
-            Map01OpeningCutscene.Attach(this);
+            // The tutorial runs on this mission without Hùng's rescue and without Map01Quest.
+            bool map1 = hung != null && quest != null;
+            if (map1) Map01OpeningCutscene.Attach(this);
             GetComponent<Map01Story>()?.Initialize();
             GetComponent<Map01Quest>()?.EnsureCommander();
-            Map01HungVisual.Attach(this);
+            if (map1) Map01HungVisual.Attach(this);
             if(GetComponent<Map01FoliageReveal>()==null)gameObject.AddComponent<Map01FoliageReveal>();
             if(GetComponent<Map01BushTakedown>()==null)gameObject.AddComponent<Map01BushTakedown>();
         }
@@ -233,11 +279,12 @@ namespace ShadowVale.Map01
                     var key=new Vector2Int(x,z);if(!hideGrid.TryGetValue(key,out var list))hideGrid[key]=list=new();list.Add(point);
                 }
             }
-            else if (point.kind != ForestPointKind.Cover) Interactables.Add(point);
+            else if (point.kind == ForestPointKind.Cover) coverPoints.Add(point);
+            else Interactables.Add(point);
         }
         public void UnregisterPoint(ForestPoint point)
         {
-            Points.Remove(point); hideSpots.Remove(point); Interactables.Remove(point);
+            Points.Remove(point); hideSpots.Remove(point); coverPoints.Remove(point); Interactables.Remove(point);
             if(point.kind==ForestPointKind.Hide)foreach(var list in hideGrid.Values)list.Remove(point);
         }
         public void AddEnemy(Map01EnemyController enemy) { if (enemy != null && !Enemies.Contains(enemy)) Enemies = Enemies.Append(enemy).ToArray(); }
@@ -284,8 +331,9 @@ namespace ShadowVale.Map01
         }
         private void OnPlayerAttacked(WeaponKind kind, Vector3 position)
         {
+            if (kind == WeaponKind.Rifle) EmitNoise(position, Weapon.noise_radius, NoiseKind.Gunshot);
+            EventBus.Publish(new PlayerAttackEvent(kind.ToString().ToLowerInvariant(), position));
             if (kind != WeaponKind.Rifle) return;
-            EmitNoise(position, Weapon.noise_radius, Map01NoiseKind.Gunshot);
             // Every shot wears the gun in hand by its content's durability_per_shot.
             var held = inventory.HeldGun();
             if (held != null) inventory.Wear(held.Value, inventory.WearPerShot(inventory.SlotItem(held.Value)));
@@ -298,15 +346,15 @@ namespace ShadowVale.Map01
             Say(ForestInventory.Name(id) + " vừa hỏng hẳn (0%) — kẹt cò. Sửa bằng bộ sửa chữa hoặc về bàn chế tạo; đổi sang dao: phím 3.", 5);
         }
 
+        private void OnPlayerDied() => EventBus.Publish(new PlayerDiedEvent(player != null ? player.position : Vector3.zero));
+
         /// <summary>A noise every guard within <paramref name="radius"/> goes to check; returns how many heard it.</summary>
-        /// <summary>Every noise made, for those who listen beyond the guards in <see cref="Enemies"/> (the C3 sleepers).</summary>
-        public event Action<Vector3, float, Map01NoiseKind> NoiseEmitted;
-        public int EmitNoise(Vector3 position, float radius, Map01NoiseKind kind = Map01NoiseKind.Other)
+        /// <summary>Every noise made, for those who listen beyond the guards the noise system reaches (the C3 sleepers).</summary>
+        public event Action<Vector3, float, NoiseKind> NoiseEmitted;
+        public int EmitNoise(Vector3 position, float radius, NoiseKind kind = NoiseKind.Other)
         {
             NoiseEmitted?.Invoke(position, radius, kind);
-            int heard = 0;
-            foreach (var enemy in Enemies) if (enemy != null && enemy.Hear(position, radius, kind)) heard++;
-            return heard;
+            return Noise.Emit(position, radius, kind);
         }
         public void Damage(float amount)
         {
@@ -373,7 +421,8 @@ namespace ShadowVale.Map01
 
             float radius = step.Landing ? LandingNoiseRadius : FootstepNoiseRadius(step.Stance);
             if (step.Surface == FootSurface.Water) radius *= WadingNoiseScale;
-            EmitNoise(step.Position, radius, step.Landing ? Map01NoiseKind.Landing : Map01NoiseKind.Footstep);
+            if (Stealth != null) radius *= Stealth.NoiseScale;
+            EmitNoise(step.Position, radius, step.Landing ? NoiseKind.Landing : NoiseKind.Footstep);
         }
         public void AdvancePlaySeconds() { if (!Stopped) PlaySeconds += Time.deltaTime; }
         public void SetPlaySeconds(float value) => PlaySeconds = value;
@@ -387,8 +436,66 @@ namespace ShadowVale.Map01
 
         private void Restart()
         {
-            if (GetComponent<Map01SaveSystem>().RestartCurrentMission()) return;
-            Time.timeScale = 1; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            if (RetryRequested != null) { RetryRequested(); return; } // the tutorial retries its own step
+            var save = GetComponent<Map01SaveSystem>();
+            if (save != null && save.RestartCurrentMission()) return;
+            Time.timeScale = 1; ReloadScene(gameObject.scene);
+        }
+
+        // Reused by the takedown hint, which the HUD asks for every frame.
+        private readonly List<(Map01EnemyController guard, int priority, float distance)> hintOrder = new();
+        /// <summary>The guard the knife would go for, nearest first, a bush pull before a rear knife kill
+        /// (Map01BushTakedown) and that before a plain approach; ready when the strike can start now.</summary>
+        public bool GetTakedownHint(float range, out Map01EnemyController target, out bool ready)
+        {
+            target = null; ready = false;
+            if (!IsInitialized || Stopped || InventoryOpen || MapOpen || ModernCombat == null || ModernCombat.EquippedKind != WeaponKind.Knife
+                || (ModernCombat.InputAllowed != null && !ModernCombat.InputAllowed())) return false;
+            var bush = GetComponent<Map01BushTakedown>();
+            hintOrder.Clear();
+            foreach (var enemy in Enemies)
+            {
+                if (enemy == null || !enemy.Alive || enemy.IsBoss) continue;
+                float distance = (enemy.transform.position - player.position).sqrMagnitude;
+                if (distance > range * range) continue;
+                int priority = bush != null && bush.Qualifies(enemy, out _) ? 2 : enemy.CanSilentTakedown() ? 1 : 0;
+                int at = hintOrder.Count;
+                while (at > 0 && (priority > hintOrder[at - 1].priority || priority == hintOrder[at - 1].priority && distance < hintOrder[at - 1].distance)) at--;
+                hintOrder.Insert(at, (enemy, priority, distance));
+            }
+            foreach (var (guard, priority, _) in hintOrder)
+            {
+                var origin = player.position + Vector3.up;
+                if (Physics.Linecast(origin, guard.transform.position + Vector3.up, out var hit, ObstructionMask, QueryTriggerInteraction.Ignore)
+                    && hit.transform != guard.transform && !hit.transform.IsChildOf(guard.transform)) continue;
+                target = guard; ready = priority > 0 && ModernCombat.AttackCooldownRemaining <= .01f && !ModernCombat.IsReloading;
+                return true;
+            }
+            return false;
+        }
+
+        public void RegisterEnemy(Map01EnemyController enemy)
+        {
+            if (enemy == null) return;
+            if (!Enemies.Contains(enemy)) Enemies = Enemies.Where(e => e != null).Append(enemy).ToArray();
+            enemy.BindMission(this);
+        }
+
+        /// <summary>
+        /// Starts <paramref name="scene"/> over. In the editor a scene outside Build Settings (the
+        /// "Test Map 1 AI" sandbox, kept local) is loaded by path; everything else by name as before.
+        /// </summary>
+        public static void ReloadScene(UnityEngine.SceneManagement.Scene scene)
+        {
+#if UNITY_EDITOR
+            if (UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(scene.path) < 0)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
+                    new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+                return;
+            }
+#endif
+            UnityEngine.SceneManagement.SceneManager.LoadScene(scene.name);
         }
 
         private void Update()
@@ -428,6 +535,8 @@ namespace ShadowVale.Map01
                 ModernCombat.GunKilled -= OnGunKilled;
                 if (ModernCombat.SlotPressed?.Target is Map01Inventory) ModernCombat.SlotPressed = null;
             }
+            if (ServiceLocator.TryResolve<NoiseSystem>(out var noise) && noise == Noise) ServiceLocator.Unregister<NoiseSystem>();
+            if (ServiceLocator.TryResolve<IPlayerObservable>(out var stealth) && ReferenceEquals(stealth, Stealth)) ServiceLocator.Unregister<IPlayerObservable>();
         }
         private void OnDisable() { Time.timeScale = 1; }
     }

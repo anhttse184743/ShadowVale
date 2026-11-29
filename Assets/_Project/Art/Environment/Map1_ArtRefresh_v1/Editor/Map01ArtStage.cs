@@ -334,7 +334,7 @@ namespace ShadowVale.EnvironmentReview
         const string Request=Map01ArtStage.Work+"/build_stage.request";
         const string Status=Map01ArtStage.Work+"/Audit/build_stage_status.txt";
         static double next;
-        static Map01ArtStageRequest(){EditorApplication.update+=Check;File.WriteAllText(Map01ArtStage.Work+"/Audit/stage_tool_version.txt","28");}
+        static Map01ArtStageRequest(){EditorApplication.update+=Check;var audit=Map01ArtStage.Work+"/Audit";if(Directory.Exists(audit))File.WriteAllText(audit+"/stage_tool_version.txt","28");} // SourceArt is not in git: a clone without it has no audit folder.
         static void Check()
         {
             if(EditorApplication.timeSinceStartup<next)return;next=EditorApplication.timeSinceStartup+2;

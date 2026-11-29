@@ -48,8 +48,6 @@ namespace ShadowVale.Map01
         private Map01Quest quest;
         private Map01SaveSystem saves;
         private Map01SaveSystem Saves=>saves!=null?saves:saves=GetComponent<Map01SaveSystem>();
-        // Reused by the takedown hint, which the HUD asks for every frame.
-        private readonly List<(Map01EnemyController guard,int priority,float distance)> hintOrder=new();
         private PlayerCombat boundCombat;
         private float nextChatter,nextWaveCheck,nextHitLine,calmUntil,nextRally;
         private int chatterIndex;
@@ -59,7 +57,7 @@ namespace ShadowVale.Map01
         private Coroutine release;
         private bool protectedRelease,releaseInvulnerability;
         private static readonly string[] Chatter={
-            "Lính địch: Tên này mang hàng tiếp tế. Ta nghi nó là lính thông tin của bọn nó. Phải giữ lại tra hỏi.",
+            "Lính địch: Tên này rình kiện hàng trên cầu. Chắc là trinh sát của bọn nó. Phải giữ lại tra hỏi.",
             "Lính địch: Trói chặt vào! Sáng mai giải nó về đồn chỉ huy khai thác.",
             "Lính địch: Canh cho kỹ — đồng bọn nó thế nào cũng mò tới cứu.",
             "Lính địch: Để xổng tù binh ở cái bến này thì cả tổ ăn đòn."
@@ -71,7 +69,7 @@ namespace ShadowVale.Map01
             CaptivePost=mission.hung.position;HungHealth=HungMaxHealth;
             Layout=FindFirstObjectByType<Map01RescueLayout>();
             if(Layout==null){var prefab=Resources.Load<Map01RescueLayout>("Rescue/Map01RescueLayout");if(prefab!=null)Layout=Instantiate(prefab);}
-            foreach(var name in SquadNames){var go=GameObject.Find(name);if(go!=null&&go.TryGetComponent<Map01EnemyController>(out var guard))squad.Add(guard);}
+            foreach(var name in SquadNames){var go=GameObject.Find(name);if(go!=null&&go.TryGetComponent<Map01EnemyController>(out var guard)){squad.Add(guard);guard.SquadId="B";}}
             if(Layout==null||squad.Count!=4){Debug.LogError("Rescue layout or one of four original guards is missing.",this);enabled=false;return;}
             for(int i=0;i<4;i++){
                 var route=Layout.patrolRoutes[i];
@@ -138,30 +136,7 @@ namespace ShadowVale.Map01
         public bool GetTakedownHint(out Map01EnemyController target,out bool ready)
         {
             target=null;ready=false;
-            if(mission==null||!mission.IsInitialized||mission.Stopped||mission.InventoryOpen||mission.MapOpen
-                ||mission.ModernCombat==null||mission.ModernCombat.EquippedKind!=WeaponKind.Knife
-                ||(mission.ModernCombat.InputAllowed!=null&&!mission.ModernCombat.InputAllowed()))return false;
-            float range=Layout!=null?Layout.takedownHintRange:3.2f;
-            // Reuse the sorted buffer while preserving bush-pull priority over rear knife kills.
-            var bush=GetComponent<Map01BushTakedown>();
-            hintOrder.Clear();
-            foreach(var enemy in mission.Enemies){
-                if(enemy==null||!enemy.Alive||enemy.IsBoss)continue;
-                float distance=(enemy.transform.position-mission.player.position).sqrMagnitude;
-                if(distance>range*range)continue;
-                int priority=bush!=null&&bush.Qualifies(enemy,out _)?2:enemy.CanSilentTakedown()?1:0;
-                int at=hintOrder.Count;
-                while(at>0&&(priority>hintOrder[at-1].priority||priority==hintOrder[at-1].priority&&distance<hintOrder[at-1].distance))at--;
-                hintOrder.Insert(at,(enemy,priority,distance));
-            }
-            foreach(var (guard,priority,_) in hintOrder){
-                bool open=priority>0;
-                var origin=mission.player.position+Vector3.up;
-                if(Physics.Linecast(origin,guard.transform.position+Vector3.up,out var hit,mission.ObstructionMask,QueryTriggerInteraction.Ignore)
-                    &&hit.transform!=guard.transform&&!hit.transform.IsChildOf(guard.transform))continue;
-                target=guard;ready=open&&mission.ModernCombat.AttackCooldownRemaining<=.01f&&!mission.ModernCombat.IsReloading;return true;
-            }
-            return false;
+            return mission!=null&&mission.GetTakedownHint(Layout!=null?Layout.takedownHintRange:3.2f,out target,out ready);
         }
         public bool BeginFree()
         {
@@ -184,7 +159,7 @@ namespace ShadowVale.Map01
             EscortDistance=RemainingHomeDistance();WaveMask=0;SafeReached=false;release=null;mission.Cinematic=false;
             mission.ModernHealth.CinematicInvulnerable=releaseInvulnerability;protectedRelease=false;
             mission.ModernCombat?.RestoreAfterCinematic();
-            mission.Say("Hùng: Cảm ơn Nam. Tôi đang đưa hàng tiếp tế thì bị bắt. Chúng tưởng tôi là lính thông tin. Đưa tôi về căn cứ nhé.",9);
+            mission.Say("Hùng: Cảm ơn Nam. Tôi trinh sát kiện hàng trên cầu thì bị lộ, trúng đạn tay phải rồi bị đánh ngất. Đưa tôi về căn cứ nhé.",9);
             Saves.MarkRescueCheckpoint(true);
         }
         private void Update()
@@ -278,7 +253,7 @@ namespace ShadowVale.Map01
             var supplies=mission.Interactables.FirstOrDefault(p=>p.kind==ForestPointKind.Supplies);var inventory=GetComponent<Map01Inventory>();
             inventory.Add("supplies",1);
             if(supplies!=null&&!supplies.used){foreach(var item in supplies.items)inventory.Add(item.item_id,item.count);supplies.MarkLooted();}
-            mission.Say("Hùng: Về tới căn cứ rồi. Cảm ơn Nam! Hàng tiếp tế đã bàn giao. Gặp chỉ huy để nhận nhiệm vụ tiếp theo.",9);return true;
+            mission.Say("Hùng: Về tới căn cứ rồi. Cảm ơn Nam! Tôi sẽ báo chỉ huy về kiện hàng trên cầu. Cậu gặp chỉ huy để nhận nhiệm vụ tiếp theo.",9);return true;
         }
         public void Retry(){if(!Failed&&mission.PlayerHealth>0)return;Saves.RestartRescue(quest.Stage==Map01Quest.EscortStage);}
         public void ResetSquad(){foreach(var guard in squad)if(guard!=null)guard.ReturnToPost();}

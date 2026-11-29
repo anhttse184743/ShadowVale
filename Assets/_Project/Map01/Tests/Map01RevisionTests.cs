@@ -86,11 +86,13 @@ namespace ShadowVale.Map01.Tests
                     Assert.Less(grip.PalmError,.035f,name);Assert.Less(grip.WristBend,1,name);
                 }
             }
+            At(guard.transform.position+guard.transform.forward*8);yield return null; // his report carries 65 m (EnemyFeedback)
             int before=guard.AudibleShots;
             typeof(Map01EnemyController).GetField("_nextShot",Hidden).SetValue(guard,0f);
-            typeof(Map01EnemyController).GetMethod("Shoot",Hidden).Invoke(guard,null);
+            guard.FireAtPlayer();
             Assert.AreEqual(before+1,guard.AudibleShots);
-            Assert.IsTrue(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(a=>a.isPlaying&&a.clip==Resources.Load<Map01Extraction>("Cutscenes/Map01Extraction").rifleAudio));
+            Assert.IsTrue(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(a=>a.isPlaying&&a.clip==Resources.Load<Map01Extraction>("Cutscenes/Map01Extraction").rifleAudio),"The guards' own rifle report, not Nam's gunshot.");
+            Assert.IsTrue(guard.GetComponentsInChildren<Light>().Any(l=>l.name=="Rifle muzzle flash"&&l.enabled),"Muzzle flash at his rifle.");
             yield return null;
         }
         static IEnumerator CheckCamera()

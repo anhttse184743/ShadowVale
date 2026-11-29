@@ -1,12 +1,16 @@
 using System.Linq;
+using ShadowVale.AI.Boss;
+using ShadowVale.Core.Events;
+using ShadowVale.Data.Content;
 using ShadowVale.Gameplay.Combat;
+using ShadowVale.Gameplay.Enemies.Boss;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace ShadowVale.Map01
 {
     /// <summary>Commander-led rescue, supply recovery, communications disruption and extraction.</summary>
-    public sealed class Map01Quest : MonoBehaviour
+    public sealed class Map01Quest : MonoBehaviour, IMapObjectives
     {
         // Save-format IDs. The former scouting/camp/report IDs now carry distinct operations.
         public const int RescueStage=0, EscortStage=1, BriefingStage=2, ScoutStage=3, ReportScoutStage=4,
@@ -30,9 +34,34 @@ namespace ShadowVale.Map01
             "Giải cứu Hùng ở bến tàu", "Hộ tống về hầm", "Báo cáo chỉ huy", "Điểm 1 — tiếp tế", "Mang tiếp tế về hầm",
             "Điểm 2 — đài liên lạc", "Báo cáo qua bộ đàm", "Điểm 3 — chỉ huy địch", "Lệnh rút lui", "Đã rời bến", "Bến phía bắc", "Lên thuyền"
         };
+        /// <summary>Stable ids of the stages, for telemetry's progression funnel (index = stage number). They name the
+        /// commander-led operations the stage numbers carry now (the save format keeps the old numbers).</summary>
+        public static readonly string[] StageIds = {
+            "rescue_hung", "escort_hung", "briefing", "op1_supplies", "report_supplies",
+            "op2_radio", "report_radio", "op3_commander", "report_retreat", "complete",
+            "extraction", "boarding"
+        };
+        /// <summary>Where a stage falls in play: the extraction and the boarding (appended to the
+        /// checkpoint format as 10 and 11) come after the commander and before Complete (9).</summary>
+        public static int PlayOrder(int stage) => stage == CompleteStage ? int.MaxValue : stage;
         // Kept for old menu/test callers; binoculars are now a tool, not a forced perfect-stealth mission.
         public const string ScoutOrder="Chỉ huy: Hạ nhóm bảo vệ điểm một, lấy lại thuốc rồi mang về hầm.";
-        public int Stage { get; private set; }
+        /// <summary>Moving forward completes the stage left behind (telemetry <c>objective_completed</c>);
+        /// restoring a checkpoint does not.</summary>
+        public int Stage
+        {
+            get => stage;
+            private set
+            {
+                int from = stage;
+                stage = value;
+                if (PlayOrder(value) <= PlayOrder(from) || Map01SaveSystem.IsRestoring) return;
+                EventBus.Publish(new ObjectiveCompletedEvent(Map01Mission.MapId, StageIds[Mathf.Clamp(from, 0, LastStage)], from));
+                if (value == CompleteStage) EventBus.Publish(new MissionEndedEvent(Map01Mission.MapId, "completed"));
+            }
+        }
+        private int stage;
+        public bool IsComplete => Stage == CompleteStage;
         public bool RescueOrderAccepted => story != null && story.Progress.rescueAccepted;
         public bool AwaitingReport => Stage == BriefingStage;
         public bool HungInRange { get; private set; }
@@ -51,6 +80,49 @@ namespace ShadowVale.Map01
                 return Objectives[Mathf.Clamp(Stage,0,LastStage)];
             }
         }
+
+        /// <summary>Where the objective guide points (IMapObjectives): the commander's operations first (Map01Story),
+        /// then the rescue, the escort, the commander's fight and the extraction.</summary>
+        public bool TryGetObjectiveTarget(out Vector3 target, out string label)
+        {
+            target = default; label = null;
+            if (story != null && story.Target(out target, out label)) return true;
+            switch (Stage)
+            {
+                case ExtractionStage:
+                    var extraction = mission.GetComponentInChildren<Map01Extraction>();
+                    if (extraction == null) return false;
+                    target = extraction.ObjectivePosition; label = "NORTHERN JETTY"; return true;
+                case RescueStage:
+                    target = mission.hung.position; label = "BẾN TÀU — CỨU HÙNG";
+                    return true;
+                case ScoutStage:
+                    // Only the rough area of the nearest camp not yet logged — never the camp itself.
+                    var zone = GetComponent<Map01Scouting>().Camps.Where(c => !c.Found)
+                        .OrderBy(c => (c.ZoneCenter - mission.player.position).sqrMagnitude).FirstOrDefault();
+                    if (zone == null) return false;
+                    target = zone.ZoneCenter; label = "KHU VỰC NGHI NGỜ";
+                    return true;
+                case EscortStage:
+                    if (rescue.Layout == null) return false;
+                    target = rescue.Layout.shelterDoor.position; label = "HẦM TRÚ ẨN — ĐƯA HÙNG VỀ";
+                    return true;
+                case CampsStage:
+                    var guard = mission.Enemies.Where(e => e.Alive && e.name.StartsWith("Outpost guard "))
+                        .OrderBy(e => (e.transform.position - mission.player.position).sqrMagnitude).FirstOrDefault();
+                    if (guard == null) return false;
+                    target = guard.transform.position; label = "DOANH TRẠI ĐỊCH";
+                    return true;
+                case BossStage:
+                    var commander = mission.Enemies.FirstOrDefault(e => e.IsBoss && e.Alive);
+                    if (commander == null) return false;
+                    target = commander.transform.position; label = "CHỈ HUY ĐỊCH";
+                    return true;
+                default:
+                    return false; // The complete stage has nowhere left to go.
+            }
+        }
+
         Map01Mission mission;
         Map01Rescue rescue;
         Map01Story story;
@@ -100,13 +172,19 @@ namespace ShadowVale.Map01
         public void RestoreStoryStage(int value,Map01Story.Snapshot snapshot)
         {
             story.Restore(snapshot,value);
-            Stage=snapshot==null&&value==ReportBossStage?CompleteStage:value==BoardingStage?ExtractionStage:Mathf.Clamp(value,0,LastStage);
+            // The field, not the setter: restoring is not progress (no objective_completed events).
+            stage=snapshot==null&&value==ReportBossStage?CompleteStage:value==BoardingStage?ExtractionStage:Mathf.Clamp(value,0,LastStage);
             rescue?.SyncRestoredStage(Stage);
             EnsureCommander();
             if(Stage==ExtractionStage)Map01Extraction.Get(mission)?.Begin(false);
             if(Stage==ReportBossStage&&story.Progress.retreatReported)CompleteBossDefeat(false);
         }
-        /// <summary>Exists at the third outpost from map start, never materializes beside a corpse.</summary>
+        /// <summary>
+        /// Exists at the third outpost from map start, never materializes beside a corpse. He fights as the
+        /// boss_commander archetype of Map01Content.json (its health and boss profile) with BossBehaviour:
+        /// relocation between cover, grenades at a player who camps, and his call for men — answered at C3 by the
+        /// command post's own garrison (Map01C3Reinforcements: the kẻng's sleepers, the runners down the phone line).
+        /// </summary>
         public void EnsureCommander()
         {
             if(boss!=null||story.Layout==null||story.Layout.commanderPost==null||mission.Enemies.Length==0)return;
@@ -118,10 +196,28 @@ namespace ShadowVale.Map01
             instance.name="Chỉ huy địch";
             boss=instance.GetComponent<Map01EnemyController>();boss.Configure(System.Array.Empty<Vector3>());
             boss.operationIndex=3;boss.carriesSupplyKey=false;boss.suppressOperationLoot=false;
-            boss.BindMission(mission);boss.ConfigureAsBoss(3f,1.6f);
+            boss.BindMission(mission); // Before ConfigureAsBoss: binding resets damage to the balance baseline.
+            var archetype=BossArchetype();
+            var profile=archetype?.boss!=null?archetype.boss.ToProfile():new BossProfile();
+            boss.ConfigureAsBoss(profile);
+            var bossHealth=instance.GetComponent<Health>();
+            if(bossHealth!=null&&archetype!=null&&archetype.max_hp>0)bossHealth.SetMaxHealth(archetype.max_hp);
             mission.AddEnemy(boss);
-            instance.GetComponent<Health>().onDied.AddListener(OnBossDown);
+            var c3=GetComponent<Map01C3Mission>();
+            IReinforcementProvider men=c3!=null?new Map01C3Reinforcements(c3):new Map01Reinforcements(mission,template);
+            var behaviour=BossBehaviour.Attach(instance,boss,profile,men,seed:1);
+            behaviour.Suspended=()=>mission.Stopped;
+            if(c3!=null){
+                c3.AutoCallAtHalfHealth=false; // BossBehaviour makes the call now (reinforce_hp_threshold).
+                // He fights from the command post's cover, never off into the forest (the camp's leash leaves him out).
+                behaviour.AllowedPosition=p=>c3.Data==null||c3.InsideFence(p);
+                boss.ConfineMoves=c3.ClampIntoFence; // Without cover in reach the FSM closes in on Nam: up to the fence.
+            }
+            if(bossHealth!=null)bossHealth.onDied.AddListener(OnBossDown);
         }
+        /// <summary>The commander's archetype in Map01Content.json (boss_commander): health and boss profile.</summary>
+        private ForestArchetype BossArchetype()
+            => mission.Bundle?.enemy_archetypes?.FirstOrDefault(a => a != null && a.is_boss);
         public void CompleteBossDefeat(bool showRadio=true)
         {
             if(!story.Progress.retreatReported)return;
