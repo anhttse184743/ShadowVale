@@ -1,1 +1,1 @@
-motion=pistol_carry frame=51,9783 root=(-67.50, 12.22, -66.50) hand=(-67.35, 13.40, -66.78) foot=(-67.60, 12.36, -66.61) modelLocal=(0.00, 0.00, 0.00) grounded=True
+motion=pistol_draw frame=3283,365 root=(-67.50, 12.22, -66.50) hand=(-67.53, 13.28, -66.80) foot=(-67.51, 12.33, -66.74) modelLocal=(0.00, 0.00, 0.00) grounded=True

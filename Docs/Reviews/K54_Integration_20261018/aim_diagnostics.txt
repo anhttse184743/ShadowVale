@@ -1,0 +1,1 @@
+combat=True kind=Pistol aim=True input=True stopped=False cinematic=False paused=False menu=False suppress=False mouse=Mouse1 right=False sourceFrame=166,5035
