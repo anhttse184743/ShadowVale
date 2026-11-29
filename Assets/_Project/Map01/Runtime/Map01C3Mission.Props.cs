@@ -102,45 +102,17 @@ namespace ShadowVale.Map01
             for (int i = 0; i < n; i++) { float t = i / (n - 1f); line.SetPosition(i, Vector3.Lerp(a, b, t) + Vector3.down * sag * 4f * t * (1 - t)); }
         }
 
-        /// <summary>The scouts' Mosin and five rounds on a canvas sheet behind a rock at the south-east shoulder of the
-        /// hill (nest A), shown from the commander order on.</summary>
-        private void BuildCache()
+        /// <summary>Keep the existing observation rock as cover; C3 has no free rifle, ammunition or supply canvas.</summary>
+        private void BuildNestCover()
         {
-            cacheRoot = new GameObject("C3 scouts' Mosin cache");
-            var spot = At(Data.mosinCache[0], Data.mosinCache[1]);
-            cacheRoot.transform.position = spot;
-            var nest = At(Data.nestA[0], Data.nestA[1]);
-            var tower = Guard("tower");
-            var facing = Vector3.ProjectOnPlane((tower != null ? tower.transform.position : At(Data.anchor[0], Data.anchor[1])) - nest, Vector3.up);
-            if (facing.sqrMagnitude > .01f) cacheRoot.transform.rotation = Quaternion.LookRotation(facing);
-            // A rock to rest the rifle on, copied from the map's own boulders.
-            var boulder = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
-                .FirstOrDefault(t => t.name.StartsWith("05_MossBoulder", StringComparison.Ordinal) || t.name.StartsWith("01_BroadBoulder", StringComparison.Ordinal));
-            if (boulder != null)
-            {
-                var rock = Instantiate(boulder.gameObject, nest + facing.normalized * .9f, Quaternion.Euler(0, 37f, 0), cacheRoot.transform);
-                rock.name = "Nest rock";
-                var bounds = Bounds(rock);
-                if (bounds.size.y > .01f) rock.transform.localScale *= .75f / bounds.size.y;
-            }
-            var canvas = Mat("OliveCanvas", new Color(.33f, .35f, .22f));
-            Part(PrimitiveType.Cube, "Canvas sheet", cacheRoot.transform, new Vector3(0, .01f, 0), new Vector3(1.35f, .02f, .62f), canvas);
-            var catalog = Map01ItemCatalog.Load();
-            Lay(catalog, "rifle_mosin", new Vector3(0, .03f, -.08f));
-            Lay(catalog, "ammo_sniper", new Vector3(.45f, .03f, .2f));
-            cachePoint = Point(cacheRoot, CacheId, ForestPointKind.Loot, "Mosin trinh sát giấu — 5 viên", 1.6f);
-            cachePoint.items = Map01Logistics.For(mission).ContainerLoot(CacheId);
-            cacheRoot.SetActive(false);
-        }
-        private void Lay(Map01ItemCatalog catalog, string id, Vector3 local)
-        {
-            var model = catalog != null ? catalog.Model(id) : null;
-            if (model == null) return;
-            var shown = Instantiate(model, cacheRoot.transform, false);
-            shown.name = id;
-            shown.transform.localScale *= catalog.Scale(id);
-            foreach (var c in shown.GetComponentsInChildren<Collider>()) Destroy(c);
-            Map01Drops.LayFlat(shown, cacheRoot.transform.TransformPoint(local));
+            var nest=At(Data.nestA[0],Data.nestA[1]);var tower=Guard("tower");
+            var facing=Vector3.ProjectOnPlane((tower!=null?tower.transform.position:At(Data.anchor[0],Data.anchor[1]))-nest,Vector3.up);
+            var boulder=FindObjectsByType<Transform>(FindObjectsInactive.Exclude,FindObjectsSortMode.None)
+                .FirstOrDefault(t=>t.name.StartsWith("05_MossBoulder",StringComparison.Ordinal)||t.name.StartsWith("01_BroadBoulder",StringComparison.Ordinal));
+            if(boulder==null)return;
+            var coverRoot=new GameObject("C3 observation rock").transform;
+            var rock=Instantiate(boulder.gameObject,nest+facing.normalized*.9f,Quaternion.Euler(0,37f,0),coverRoot);rock.name="Nest rock";
+            var bounds=Bounds(rock);if(bounds.size.y>.01f)rock.transform.localScale*=.75f/bounds.size.y;
         }
         private static Bounds Bounds(GameObject go)
         {

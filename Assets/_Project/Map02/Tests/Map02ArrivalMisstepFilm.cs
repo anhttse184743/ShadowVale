@@ -9,17 +9,21 @@ namespace ShadowVale.Map01.Tests
     /// <summary>Opt-in evidence only. Renders the actual arrival camera after pose contacts; no scene or retail save edits.</summary>
     internal sealed class Map02ArrivalMisstepFilm:IDisposable
     {
-        const int Width=1920,Height=1080,Fps=60;
-        const string Path="Docs/Reviews/C1_Unity_20261026/C1_v4_Unity_1080p60.mp4";
-        readonly RenderTexture target=new RenderTexture(Width,Height,24,RenderTextureFormat.ARGB32);
-        readonly Texture2D image=new Texture2D(Width,Height,TextureFormat.RGBA32,false);
+        readonly int Width,Height,Fps;
+        const string DefaultPath="Docs/Reviews/C1_Unity_20261026/C1_v4_Unity_1080p60.mp4";
+        readonly string Path;
+        readonly RenderTexture target;
+        readonly Texture2D image;
+        int stillIndex;
+        readonly float[] stills={1.6f,3.5f,4.2f,5.3f,8.4f,9.2f,10.5f};
         readonly MediaEncoder encoder;
         readonly List<string> samples=new(){"time;hungHipX;hungHipY;hungHipZ;hungHeadX;hungHeadY;hungHeadZ;hungSpineX;hungSpineY;hungSpineZ;hungSpineW;namHipX;namHipY;namHipZ;namSpineX;namSpineY;namSpineZ;namSpineW"};
         int frames,poseFrames;bool disposed;
-        public Map02ArrivalMisstepFilm()
+        public Map02ArrivalMisstepFilm(string path=DefaultPath,int width=1920,int height=1080,int fps=60)
         {
+            Path=path;Width=width;Height=height;Fps=fps;target=new RenderTexture(Width,Height,24,RenderTextureFormat.ARGB32);image=new Texture2D(Width,Height,TextureFormat.RGBA32,false);
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
-            encoder=new MediaEncoder(Path,new VideoTrackAttributes{width=Width,height=Height,frameRate=new MediaRational(Fps),includeAlpha=false});
+            encoder=new MediaEncoder(Path,new VideoTrackAttributes{width=(uint)Width,height=(uint)Height,frameRate=new MediaRational(Fps),includeAlpha=false});
         }
         public bool Shoot(Map02Arrival arrival)
         {
@@ -31,6 +35,7 @@ namespace ShadowVale.Map01.Tests
             try
             {
                 camera.targetTexture=target;camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,Width,Height),0,0);image.Apply();poseFrames++;
+                if(stillIndex<stills.Length&&arrival.MisstepClock>=stills[stillIndex]){File.WriteAllBytes(Path+".still-"+stillIndex+".png",image.EncodeToPNG());stillIndex++;}
                 var hung=arrival.MisstepActor(2);var nam=arrival.MisstepActor(0);
                 var hip=hung.GetBoneTransform(HumanBodyBones.Hips).position;var head=hung.GetBoneTransform(HumanBodyBones.Head).position;var spine=hung.GetBoneTransform(HumanBodyBones.Spine).localRotation;
                 var nh=nam.GetBoneTransform(HumanBodyBones.Hips).position;var ns=nam.GetBoneTransform(HumanBodyBones.Spine).localRotation;

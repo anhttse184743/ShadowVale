@@ -93,6 +93,7 @@ namespace ShadowVale.Map01
         private void OnScene(Scene scene, LoadSceneMode mode) => BindScene();
         private void BindScene()
         {
+            StopTitleMusic();
             intro?.Cancel();
             CancelInvoke(nameof(GoToTitle)); // A Boot timer must not redirect a scene explicitly loaded afterwards.
             map2Owner=MapTwoBridge.FindMission?.Invoke();
@@ -143,6 +144,7 @@ namespace ShadowVale.Map01
         }
         private void Update()
         {
+            TickTitleMusic();
             if (exploringMap2 || intro!=null&&intro.Active || GameCredits.Rolling) return;   // Esc skips the credits, not pause
             float now = Time.realtimeSinceStartup;
             if (settleFrames > 0) { settleFrames--; if (now - lastFrameAt > .2f) ignoreKeysUntil = Mathf.Max(ignoreKeysUntil, now + .5f); }
@@ -462,6 +464,7 @@ namespace ShadowVale.Map01
         }
         private void OnDestroy()
         {
+            StopTitleMusic();
             intro?.Cancel();
             SceneManager.sceneLoaded -= OnScene;
             Application.wantsToQuit -= WantsToQuit;

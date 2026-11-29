@@ -49,26 +49,28 @@ namespace ShadowVale.Map01
             if (pickupCount == null)
             {
                 pickupCount = new GUIStyle(hudKey) { fontSize = 22, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { textColor = HudGold } };
-                pickupName = new GUIStyle(hudSmall) { fontSize = 18, alignment = TextAnchor.MiddleLeft, wordWrap = false };
+                pickupName = new GUIStyle(hudSmall) { fontSize = 16, alignment = TextAnchor.MiddleLeft, wordWrap = true };
             }
             foreach (var p in pickups)
             {
                 float age = Age(p);
                 float alpha = age < PickupShown ? 1 : Mathf.Clamp01(1 - (age - PickupShown) / PickupFade);
                 float slide = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / .2f));           // slides in from the edge
-                var row = new Rect(width - 372 + (1 - slide) * 60, y, 340, 50);
+                var row = new Rect(width - 372 + (1 - slide) * 60, y, 340, 56);
                 var old = GUI.color;
-                HudFill(row, new Color(.035f, .045f, .03f, .82f * alpha));
-                HudFill(new Rect(row.x, row.y, 3, row.height), new Color(HudGold.r, HudGold.g, HudGold.b, alpha));
+                GUI.color=new Color(1,1,1,alpha);
+                HudNotice.Surface(row,new Color(.045f,.062f,.052f,.95f));
+                HudFill(new Rect(row.x, row.y, 3, row.height), new Color(HudNotice.Accent(HudNotice.Tone.Success).r,HudNotice.Accent(HudNotice.Tone.Success).g,HudNotice.Accent(HudNotice.Tone.Success).b,alpha));
                 GUI.color = new Color(1, 1, 1, alpha);
                 HudIcon(new Rect(row.x + 9, row.y + 3, 44, 44), p.id);
                 GUI.color = new Color(1, 1, 1, alpha);
                 string plus = "+" + p.count;
                 float countWidth = Mathf.Max(50f, pickupCount.CalcSize(new GUIContent(plus)).x + 8f);   // a big haul (+1315) pushes the name over
-                GUI.Label(new Rect(row.x + 62, row.y + 3, countWidth, 44), plus, pickupCount);
-                GUI.Label(new Rect(row.x + 62 + countWidth, row.y + 3, row.width - 70 - countWidth, 44), ForestInventory.Name(p.id), pickupName);
+                GUI.Label(new Rect(row.xMax-countWidth-10,row.y+6,countWidth,44),plus,pickupCount);
+                GUI.Label(new Rect(row.x+62,row.y+4,160,18),"ĐÃ NHẬN",new GUIStyle(pickupName){fontSize=11,fontStyle=FontStyle.Bold,normal={textColor=HudNotice.Accent(HudNotice.Tone.Success)}});
+                GUI.Label(new Rect(row.x+62,row.y+21,row.width-82-countWidth,34),ForestInventory.Name(p.id),pickupName);
                 GUI.color = old;
-                y += 56;
+                y += 62;
             }
         }
 
@@ -85,7 +87,7 @@ namespace ShadowVale.Map01
             }
             var job = inventory.Queue[0];
             var row = new Rect(width - 372, 120, 340, 54);
-            HudFill(row, new Color(.035f, .045f, .03f, .82f));
+            HudNotice.Surface(row,new Color(.045f,.062f,.052f,.95f));
             HudFill(new Rect(row.x, row.y, 3, row.height), HudGold);
             HudIcon(new Rect(row.x + 9, row.y + 5, 44, 44), job.recipe.output_item_id);
             GUI.Label(new Rect(row.x + 62, row.y + 5, 270, 22), "Đang chế tạo: " + ForestInventory.Name(job.recipe.output_item_id), chipTitle);

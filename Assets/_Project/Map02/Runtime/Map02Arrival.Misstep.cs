@@ -43,7 +43,7 @@ namespace ShadowVale.Map01
         {
             c1PackSuppressed=false;
             approvedC1=Resources.Load<Map02ArrivalC1Data>("Map02ArrivalC1/Approved");
-            if(approvedC1!=null){c1Hung=approvedC1.hungMotion;c1Nam=approvedC1.namMotion;c1Track=JsonUtility.FromJson<C1Track>(approvedC1.pack.text);var t=JsonUtility.FromJson<C1TravelData>(approvedC1.travel.text);c1HungTravel=t.hung;c1NamTravel=t.nam;return;}
+            if(approvedC1!=null){c1Hung=approvedC1.hungCurrentMotion!=null?approvedC1.hungCurrentMotion:approvedC1.hungMotion;c1Nam=approvedC1.namCurrentMotion!=null?approvedC1.namCurrentMotion:approvedC1.namMotion;c1Track=JsonUtility.FromJson<C1Track>(approvedC1.pack.text);var t=JsonUtility.FromJson<C1TravelData>(approvedC1.travel.text);c1HungTravel=approvedC1.hungCurrentTravel!=null?JsonUtility.FromJson<C1TravelData>(approvedC1.hungCurrentTravel.text).hung:t.hung;c1NamTravel=approvedC1.namCurrentTravel!=null?JsonUtility.FromJson<C1TravelData>(approvedC1.namCurrentTravel.text).hung:t.nam;return;}
             var art=Resources.Load<Map02DayOneArt>("Story/Map02DayOneArt");c1Hung=art?.Find("HungHutChan");c1Nam=art?.Find("NamDoHung");
             var pack=Resources.Load<TextAsset>("Map02DayOne/C1Pack");if(pack!=null)c1Track=JsonUtility.FromJson<C1Track>(pack.text);
             var travel=Resources.Load<TextAsset>("Map02DayOne/C1Travel");if(travel!=null){var t=JsonUtility.FromJson<C1TravelData>(travel.text);c1HungTravel=t.hung;c1NamTravel=t.nam;}
@@ -79,7 +79,7 @@ namespace ShadowVale.Map01
                 {
                     var root=C1Point(C1Hung0+C1Travel(c1HungTravel,c));
                     passenger.SetPositionAndRotation(Vector3.Lerp(c1HungFrom,root,Mathf.SmoothStep(0,1,c/.3f)),HungFacing);
-                    if(!c1Thud&&c>=.85f){c1Thud=true;Thud(actors[2].GetBoneTransform(HumanBodyBones.RightLowerLeg).position,.55f);}
+                    if(!c1Thud&&c>=(approvedC1?.hungCurrentMotion!=null?1.02f:.85f)){c1Thud=true;Thud(actors[2].GetBoneTransform(HumanBodyBones.RightLowerLeg).position,.55f);}
                     return true;
                 }
                 WalkOn(2,C1Point(C1Hung0+C1Travel(c1HungTravel,c1Hung.length)),c-c1Hung.length,C1HungWalk);return true;

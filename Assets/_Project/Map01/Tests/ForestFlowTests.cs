@@ -599,18 +599,9 @@ namespace ShadowVale.Map01.Tests
             yield return WaitGameSeconds(.6f);
             Assert.AreEqual("TÌM CHỖ KÍN — BÁO CÁO [E]", guide.Label);
 
-            // Point 3: the scouts' Mosin first, then the observation, then the officer himself.
-            quest.RestoreStage(Map01Quest.BossStage);
-            yield return WaitGameSeconds(.6f);
-            Assert.AreEqual("ĐỒI ĐÔNG NAM — MOSIN TRINH SÁT", guide.Label, "The order points out the scouts' rifle first.");
-            Assert.Less(Vector3.Distance(guide.Target, c3.CachePoint.transform.position), .5f);
-            interaction.Interact(c3.CachePoint);
-            yield return WaitGameSeconds(.6f);
-            var field = mission.GetComponent<Map01FieldSupplies>().ApproachPoint;
-            Assert.AreEqual("ĐỒI ĐÔNG NAM — BĂNG, KHÓI, LỰU ĐẠN", guide.Label);
-            Assert.Less(Vector3.Distance(guide.Target, field.transform.position), .5f);
-            interaction.Interact(field); Map01NamActions.For(mission).CancelAction();
-            yield return WaitGameSeconds(.6f);
+            // Point 3 guides directly to observation; no retired loot detour.
+            quest.RestoreStage(Map01Quest.BossStage);yield return WaitGameSeconds(.6f);
+            Assert.IsNull(c3.CachePoint);Assert.IsNull(mission.GetComponent<Map01FieldSupplies>().ApproachPoint);
             Assert.AreEqual("ĐIỂM 3 — QUAN SÁT DOANH TRẠI [F]", guide.Label);
             Assert.Less(Vector3.Distance(guide.Target, story.Layout.commanderPost.position), .5f);
             quest.RestoreStoryStage(Map01Quest.BossStage, OfficerReported());
@@ -635,7 +626,7 @@ namespace ShadowVale.Map01.Tests
             }
             // Earlier guide probes only selected distant targets; Nam is still at the jetty.
             // Report from C3 so extraction does not immediately advance into auto-boarding.
-            PlaceNam(mission, field.transform.position);
+            PlaceNam(mission,c3.At(c3.Data.mosinCache[0],c3.Data.mosinCache[1]));
             Assert.IsTrue(story.SafeToReport);
             Assert.IsTrue(story.TryInteract());
             yield return ConfirmConversation(mission);
