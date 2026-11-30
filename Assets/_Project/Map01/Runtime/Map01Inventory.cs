@@ -217,10 +217,12 @@ namespace ShadowVale.Map01
                 var actions=mission.MapTwo?.ScoutEscortActive==true?null:Map01NamActions.For(mission);
                 if(actions?.Busy==true)return false;
                 Spend(id, 1);
-                mission.RestoreHealthFromSave(Mathf.Min(mission.Settings.playerHP, mission.PlayerHealth + mission.Settings.medkitHeal));
+                mission.RestoreHealthFromSave(Mathf.Min(mission.Settings.playerHP, mission.PlayerHealth + PublishedContent.HealAmount(id, mission.Settings.medkitHeal)));
                 mission.Say("Đã dùng băng cứu thương.", 3);
                 // Down on one knee winding the bandage on (Blender); walking off cuts it short.
-                actions?.Play(Map01NamActions.Bandage, 141f / 30f / 1.4f, true);
+                float useSeconds = PublishedContent.UseSeconds(id, 141f / 30f / 1.4f);
+                actions?.Play(Map01NamActions.Bandage, useSeconds, true);
+                nextQuickUse = Time.time + useSeconds;
             }
             else
             {
@@ -231,7 +233,7 @@ namespace ShadowVale.Map01
                 Spend(id, 1);
             }
             ItemUsed?.Invoke(id);
-            nextQuickUse = Time.time + .25f;
+            nextQuickUse = Mathf.Max(nextQuickUse, Time.time + .25f);
             return true;
         }
         public bool NearWorkbench() => mission.Interactables.Any(p => p.kind == ForestPointKind.Workbench

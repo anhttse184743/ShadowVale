@@ -18,6 +18,26 @@ namespace ShadowVale.Map01
     /// </summary>
     public static class PublishedContent
     {
+        // Chon dung khau dang cam, dac biet khi doi AK sang M16 trong cung slot.
+        public static float WeaponNoise(ForestBundle bundle, string itemId, float fallback)
+            => bundle?.weapons?.FirstOrDefault(w => w != null && w.id == itemId)?.noise_radius ?? fallback;
+
+        // Bundle cu khong co consumable tiep tuc dung gia tri local.
+        public static float HealAmount(string itemId, float fallback)
+        {
+            if (!ContentService.TryGetPublished(out var published)) return fallback;
+            var profile = published.Consumables.FirstOrDefault(c => c.Id == itemId);
+            return profile != null ? profile.HealHp : fallback;
+        }
+
+        // Gia tri 0 trong bundle nhap cu chua dinh nghia thoi gian, nen giu do dai animation.
+        public static float UseSeconds(string itemId, float fallback)
+        {
+            if (!ContentService.TryGetPublished(out var published)) return fallback;
+            var seconds = published.Consumables.FirstOrDefault(c => c.Id == itemId)?.UseSeconds ?? 0f;
+            return seconds > 0f ? seconds : fallback;
+        }
+
         public static ForestBundle Apply(ForestBundle local)
         {
             if (local == null || !ContentService.TryGetPublished(out var published)) return local;

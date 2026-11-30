@@ -56,6 +56,11 @@ namespace ShadowVale.Content
                     NoiseRadius = w.NoiseRadius,
                     Suppressed = w.IsSuppressed,
                 }).ToList(),
+                Consumables = v1.Consumables.Select(c => new ConsumableDefinition
+                {
+                    Id = c.ItemCode, HealHp = c.HealHp, RestoreStamina = c.RestoreStamina,
+                    UseSeconds = c.UseTimeS, Cures = c.Cures, ExtraEffects = c.ExtraEffects,
+                }).ToList(),
                 EnemyArchetypes = v1.EnemyTypes.Select(e => new EnemyArchetype
                 {
                     Id = e.Code,
