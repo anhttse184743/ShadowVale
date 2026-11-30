@@ -64,6 +64,8 @@ namespace ShadowVale.Gameplay.Player
         /// standing still — which is what a weapon judging how steady its shooter is needs.
         /// </summary>
         public bool IsMoving => PlanarSpeed > 0.2f;
+        /// <summary>A move key (or stick) is held this frame; PlanarSpeed still falls for a moment after it is let go.</summary>
+        public bool MoveHeld { get; private set; }
 
         /// <summary>Metres per second on the ground plane.</summary>
         public float PlanarSpeed { get; private set; }
@@ -180,7 +182,7 @@ namespace ShadowVale.Gameplay.Player
             {
                 _t013Turn?.ResetImmediately();
                 _planarVelocity = Vector3.zero;
-                PlanarSpeed = 0f;
+                PlanarSpeed = 0f; MoveHeld = false;
                 if (animator != null) animator.SetFloat(PlayerCombat.AnimatorParams.Speed, 0);
                 return;
             }
@@ -195,6 +197,7 @@ namespace ShadowVale.Gameplay.Player
             }
 
             Vector2 input = ReadMoveInput(kb);
+            MoveHeld = input.sqrMagnitude > .01f;
             bool stoodFromProne = IsProne && kb != null && (kb.zKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
             if (stoodFromProne) TrySetProne(false);
             else if (kb != null && kb.zKey.wasPressedThisFrame) TrySetProne(true);

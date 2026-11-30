@@ -41,6 +41,9 @@ namespace ShadowVale.Map01
         NamProneMotion proneMotion;float proneShow;
         // 29/11: the Blender throwables (nem_dung.py) carry their own grips, crouch and release; the old crouch overlays are only for the old takes.
         bool newThrows;float throwWalk,throwBusy;bool[] rightArm;int hipsAt=-1,spineAt=-1;bool stepIn;
+        // 30/11: jumps on the move (nhay_di): one foot pushes off, the other lands, and the walk / the run goes on from that very step.
+        NamLandingSteps steps;
+        string moveJump;bool movedJump,stepSynced,animatorSynced;int[] legAt;Quaternion hipsTurn=Quaternion.identity;
         bool stabAgain,wasHolding,wasReloading,jumping,landing,grounded=true;
         uint jumpSequence;
         WeaponKind lastWeapon;
@@ -60,14 +63,14 @@ namespace ShadowVale.Map01
         }
         void Bind(Map01Mission owner,NamMotionData data)
         {
-            mission=owner;Data=data;inventory=owner.GetComponent<Map01Inventory>();actions=Map01NamActions.For(owner);combat=owner.ModernCombat;motor=owner.ModernPlayer;actor=owner.player.GetComponentInChildren<Animator>();pistol=GetComponent<Map01Pistol>();
+            mission=owner;Data=data;inventory=owner.GetComponent<Map01Inventory>();actions=Map01NamActions.For(owner);combat=owner.ModernCombat;motor=owner.ModernPlayer;actor=owner.player.GetComponentInChildren<Animator>();pistol=GetComponent<Map01Pistol>();steps=new NamLandingSteps(actor,motor.transform);
             var map=actor.GetComponentsInChildren<Transform>(true).GroupBy(t=>t.name).ToDictionary(g=>g.Key,g=>g.First());
             bones=data.bones.Select(t=>map[t.name]).ToArray();upper=data.bones.Select(t=>Upper(t.name)).ToArray();hand=map["RightHand"];
             data=V29Bake(data,map.TryGetValue("Hips",out var v29Hips)?v29Hips:null);Data=data;
             v41Layer=new V41ThrowLayer(actor);
             previous=new Map01PistolAnimationData.Pose[bones.Length];last=new Map01PistolAnimationData.Pose[bones.Length];
             for(int i=0;i<bones.Length;i++)last[i]=Map01PistolAnimationData.Pose.Read(bones[i]);
-            clips=data.clips.ToDictionary(c=>c.id);newThrows=clips.ContainsKey("f1_carry");hipsAt=Array.FindIndex(data.bones,t=>t.name=="Hips");spineAt=Array.FindIndex(data.bones,t=>t.name=="Spine");rightArm=data.bones.Select(t=>t.name.StartsWith("RightShoulder")||t.name.StartsWith("RightArm")||t.name.StartsWith("RightForeArm")||t.name.StartsWith("RightHand")).ToArray();twist=actor.GetComponent<ForearmTwist>();if(twist==null)twist=GetComponentInChildren<ForearmTwist>();
+            clips=data.clips.ToDictionary(c=>c.id);newThrows=clips.ContainsKey("f1_carry");hipsAt=Array.FindIndex(data.bones,t=>t.name=="Hips");spineAt=Array.FindIndex(data.bones,t=>t.name=="Spine");legAt=new[]{"LeftUpLeg","RightUpLeg","LeftLeg","RightLeg"}.Select(n=>Array.FindIndex(data.bones,t=>t.name==n)).ToArray();rightArm=data.bones.Select(t=>t.name.StartsWith("RightShoulder")||t.name.StartsWith("RightArm")||t.name.StartsWith("RightForeArm")||t.name.StartsWith("RightHand")).ToArray();twist=actor.GetComponent<ForearmTwist>();if(twist==null)twist=GetComponentInChildren<ForearmTwist>();
             foreach(var spec in data.props.Where(p=>p.key!="Pistol"))
             {
                 var go=Instantiate(spec.prefab,hand,false);go.transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);go.transform.localScale=Vector3.one;
@@ -249,6 +252,17 @@ namespace ShadowVale.Map01
         static string PropKey(string key)=>key=="f1"?"F1":key=="smoke"?"Smoke":key=="stone"?"Stone":key=="knife"?"Knife":key=="pistol"?"Pistol":null;
         void LateUpdate()
         {
+            steps?.ReadAnimator();Drive();
+            if(Data==null||steps==null)return;
+            if(!Ready||proneMotion!=null&&proneMotion.PoseWeight>0)steps.Cancel();
+            steps.Apply(motor.MoveHeld&&motor.PlanarSpeed>.3f||jumping,AnimatorStands);
+        }
+        bool AnimatorStands=>!ControlsThrowable&&!ControlsPistol&&!ControlsKnife;
+        // Keys let go (or walked into something): he is coming to a stop within a stride, and lands to stand. Faster than that he runs it off.
+        bool Stopping=>motor.PlanarSpeed<.6f||!motor.MoveHeld&&motor.PlanarSpeed<2.6f;
+        const float AirBrake=14; // PlayerController's acceleration: what the speed loses each second
+        void Drive()
+        {
             if(Data==null)return;
             clock+=Time.deltaTime;
             if(!Ready){Release();wasHolding=false;jumping=landing=false;return;}
@@ -279,18 +293,33 @@ namespace ShadowVale.Map01
             // and a teleport (further than any run moves in a frame) drops a jump that was under way.
             Vector3 root=motor.transform.position;
             if(rootKnown&&(root-lastRoot).sqrMagnitude>TeleportMetres*TeleportMetres&&motor.JumpSequence==jumpSequence){airborneFor=0;jumping=landing=false;}
+            Vector3 travel=rootKnown?root-lastRoot:Vector3.zero;travel.y=0;
             lastRoot=root;rootKnown=true;
             airborneFor=nowGrounded?0:airborneFor+Time.deltaTime;
             bool fell=!jumping&&airborneFor>=FallGraceSeconds&&airborneFor-Time.deltaTime<FallGraceSeconds;
             if(motor.JumpSequence!=jumpSequence||fell)
             {
-                jumping=true;landing=false;jumpElapsed=0;jumpSequence=motor.JumpSequence;
+                jumping=true;landing=false;jumpElapsed=0;jumpSequence=motor.JumpSequence;stepSynced=animatorSynced=false;
+                moveJump=MoveGait(travel);movedJump=moveJump!=null;
             }
             if(jumping)
             {
                 jumpElapsed+=Time.deltaTime;
-                if(nowGrounded&&jumpElapsed>.04f){jumping=false;landing=true;landedAt=Time.time;}
+                // Let go of the keys high up: time to bring the legs together for a landing on both feet. Near the ground the leading foot goes on reaching.
+                float left=2*Mathf.Sqrt(2*motor.JumpHeight/Mathf.Max(.01f,-motor.Gravity))-jumpElapsed;
+                if(moveJump!=null&&left>.2f&&(motor.PlanarSpeed<.6f||!motor.MoveHeld&&motor.PlanarSpeed-AirBrake*left<.6f))moveJump=null;
+                if(nowGrounded&&jumpElapsed>.04f)
+                {
+                    jumping=false;landing=true;landedAt=Time.time;
+                    // He comes down at the speed he has now: stopped in the air, on both feet; off and running, on the leading one.
+                    string gait=MoveGait(travel);
+                    if(Stopping){if(moveJump!=null||AnimatorStands&&!motor.MoveHeld)steps.Begin(moveJump==null?-1:moveJump[^1]=='L'?0:1);gait=null;}
+                    if(gait==null)moveJump=null;else if(moveJump==null)moveJump=gait;else if(!moveJump.StartsWith(gait,StringComparison.Ordinal))moveJump=gait+moveJump[^1];
+                    movedJump|=moveJump!=null;
+                    if(MotionId!=null&&SourceFrame<Clip(MotionId).start+48){Array.Copy(last,previous,last.Length);transitionAt=Time.time;blendSeconds=MinBlend;} // down early (a step up): no jump in the pose
+                }
             }
+            else if(landing&&moveJump!=null&&Stopping){moveJump=null;steps.Begin(-1);} // let go just after touching down
             if(landing&&Time.time-landedAt>=28f/60)landing=false;
             if(throwable||jumping||landing||combat.IsAiming||combat.IsReloading)holsterAt=-100;
             grounded=nowGrounded;
@@ -308,10 +337,13 @@ namespace ShadowVale.Map01
             fadeOutAt=-1;
             if(jumping||landing)
             {
-                string key=throwable?ThrowableKey():pistolOn?"pistol":knife?"knife":combat.EquippedIsGun&&clips.ContainsKey("jump_longgun")?"longgun":"unarmed";id="jump_"+key;var c=Clip(id);
+                string key=throwable?ThrowableKey():pistolOn?"pistol":knife?"knife":combat.EquippedIsGun&&clips.ContainsKey("jump_longgun")&&moveJump==null?"longgun":"unarmed";
+                if(moveJump!=null&&moveJump[^1]!='L'&&moveJump[^1]!='R')moveJump+=LeadSide("jump_"+key+moveJump,landing?54:11);
+                id="jump_"+key+moveJump;if(!clips.ContainsKey(id))id="jump_"+key;var c=Clip(id);
                 float nominalFlight=2*Mathf.Sqrt(2*motor.JumpHeight/Mathf.Max(.01f,-motor.Gravity));
                 float phase=jumping?8+45*Mathf.Clamp01(jumpElapsed/nominalFlight):54+(Time.time-landedAt)*60;
                 frame=Mathf.Min(c.end,c.start+phase);prop=PropKey(key);
+                if(landing&&moveJump!=null)SyncStep(id,knife&&!throwable?"knife":"pistol");
                 if(combat.EquippedIsGun&&!pistolOn&&!throwable)bodyWeight=0; // Existing long-gun IK keeps its upper-body authority.
             }
             else if(Time.time-holsterAt<1)
@@ -395,7 +427,7 @@ namespace ShadowVale.Map01
                     &&MotionId.Substring(0,MotionId.LastIndexOf('_'))==id.Substring(0,id.LastIndexOf('_'))&&Time.time-transitionAt>=blendSeconds;
                 Array.Copy(last,previous,last.Length);transitionAt=Time.time;MotionId=id;
                 stabAgain=false;
-                blendSeconds=BlendSeconds(id,frame,bodyWeight);
+                blendSeconds=BlendSeconds(id,frame,bodyWeight);if(landing||jumping&&jumpElapsed>.1f&&id.StartsWith("jump_",StringComparison.Ordinal))blendSeconds=.16f;
                 if(Kneels(id)!=kneelWas)blendSeconds=Mathf.Max(blendSeconds,KneelBlendSeconds);
                 if(chained){blendSeconds=.01f;transitionAt=Time.time-1;}
                 // A quick throw straight from the crouch: the hand goes at once, the feet take the time of a step to get into the throwing stance.
@@ -404,7 +436,7 @@ namespace ShadowVale.Map01
             // Walking with a throwable: the legs, the trunk and the free arm are the Blender one-handed walk's (K-54 set), the throwing arm keeps the
             // thing; on the Animator's legs the trunk leaned back. A wind-up or a throw on the move takes the whole upper body.
             bool throwPose=newThrows&&throwable&&!jumping&&!landing;
-            throwWalk=Mathf.MoveTowards(throwWalk,throwPose&&motor.PlanarSpeed>.05f?1:0,Time.deltaTime/.2f);
+            throwWalk=Mathf.MoveTowards(throwWalk,throwPose&&motor.PlanarSpeed>.05f?1:0,Time.deltaTime/.2f);if(throwable&&landing&&moveJump!=null&&motor.PlanarSpeed>.05f)throwWalk=1; // he lands in the walk
             throwBusy=Mathf.MoveTowards(throwBusy,throwPose&&(holding||actions.ThrowableReleasing)?1:0,Time.deltaTime/.2f);
             float walkFrame=throwPose&&throwWalk>0?MotionFrame(Locomotion(motor.IsSneaking&&combat.EquippedKind==WeaponKind.Knife?"knife":"pistol")):-1,walkBody=Mathf.SmoothStep(0,1,throwWalk),walkUpper=walkBody*(1-Mathf.SmoothStep(0,1,throwBusy));
             // A throw's chest keeps its own lean whatever the hips under it do (the walk's and the crouch's hips tip differently from the throw's):
@@ -416,6 +448,9 @@ namespace ShadowVale.Map01
                 if(walkFrame>=0)under=Quaternion.Slerp(under,Data.bones[hipsAt].At(walkFrame).rotation,walkBody);
                 spineFix=Quaternion.Inverse(under)*Data.bones[hipsAt].At(frame).rotation;
             }
+            // A long gun keeps the Animator's pelvis heading under its chest and arms; the legs go where the take has them.
+            bool ownHips=bodyWeight==0&&movedJump&&hipsAt>=0;
+            if(ownHips)hipsTurn=Quaternion.Inverse(bones[hipsAt].localRotation)*Data.bones[hipsAt].At(frame).rotation;
             float blend=Mathf.SmoothStep(0,1,(Time.time-transitionAt)/blendSeconds);SourceFrame=frame;CaptureBodyFrame=bodyFrame;AppliedWeight=blend;
             if(bodyWeight>0&&!ownsTwist&&twist!=null){twist.BeginAuthoredPose();ownsTwist=true;}
             else if(bodyWeight==0&&ownsTwist&&twist!=null){twist.EndAuthoredPose();ownsTwist=false;}
@@ -427,8 +462,9 @@ namespace ShadowVale.Map01
                 var pose=Data.bones[i].At(f);
                 if(fixSpine&&i==spineAt)pose.rotation=spineFix*pose.rotation;
                 if(walkFrame>=0&&!rightArm[i]){float ww=upper[i]?walkUpper:walkBody;if(ww>0)pose=Map01PistolAnimationData.Pose.Mix(pose,Data.bones[i].At(walkFrame),ww);}
+                if(ownHips){if(i==hipsAt)pose.rotation=bones[i].localRotation;else if(i==legAt[0]||i==legAt[1])pose.rotation=hipsTurn*pose.rotation;}
                 // 29/11: with the knife the landing settles into the knife's own stance; settling into the Animator's turned the chest ~70 deg away.
-                if(landing&&!upper[i])pose=Map01PistolAnimationData.Pose.Mix(pose,knife&&!throwable&&clips.ContainsKey("knife_attack_move")?Data.bones[i].At(MotionFrame(Locomotion("knife"))):pistolOn&&!throwable&&clips.ContainsKey("jump_longgun")?Data.bones[i].At(MotionFrame(Locomotion("pistol"))):Map01PistolAnimationData.Pose.Read(bones[i]),Mathf.SmoothStep(0,1,(Time.time-landedAt-.18f)/.28f));
+                if(landing&&!upper[i])pose=Map01PistolAnimationData.Pose.Mix(pose,knife&&!throwable&&clips.ContainsKey("knife_attack_move")?Data.bones[i].At(MotionFrame(Locomotion("knife"))):throwable&&newThrows&&moveJump==null&&motor.PlanarSpeed<=.05f?Data.bones[i].At(Clip(ThrowableKey()+"_carry").At(clock,true)):(pistolOn&&!throwable||throwable&&moveJump!=null)&&clips.ContainsKey("jump_longgun")?Data.bones[i].At(MotionFrame(Locomotion("pistol"))):Map01PistolAnimationData.Pose.Read(bones[i]),moveJump!=null?Mathf.SmoothStep(0,1,(Time.time-landedAt-(motor.PlanarSpeed>.05f&&bodyWeight>0?.18f:.06f))/.28f):Mathf.SmoothStep(0,1,(Time.time-landedAt-.18f)/.28f));
                 pose=Map01PistolAnimationData.Pose.Mix(previous[i],pose,stepIn&&!upper[i]?Mathf.SmoothStep(0,1,(Time.time-transitionAt)/.3f):blend);last[i]=pose;
                 if(pw>=1)continue;
                 if(pw>0)pose=Map01PistolAnimationData.Pose.Mix(pose,Map01PistolAnimationData.Pose.Read(bones[i]),pw);
@@ -467,6 +503,28 @@ namespace ShadowVale.Map01
         string Crouched(string id)=>motor.IsSneaking&&clips.ContainsKey(id+"_crouch")?id+"_crouch":id;
         string Locomotion(string kind)=>motor.IsSneaking?kind+"_crouch":motor.PlanarSpeed>.05f?kind+(motor.IsSprinting?"_run":"_walk"):kind+(kind=="knife"?"_idle":"_carry");
         float MotionSeconds()=>gaitClock;
+        string MoveGait(Vector3 travel)=>clips.ContainsKey("jump_unarmed_walkL")&&motor.PlanarSpeed>.6f&&Vector3.Dot(travel.normalized,motor.transform.forward)>.7f?motor.PlanarSpeed>4?"_run":"_walk":null;
+        // The knee that drives up (and the foot that will land): the take whose legs are nearer to the ones he has now, so neither leg swings through.
+        string LeadSide(string id,int at)
+        {
+            if(!clips.ContainsKey(id+"L")||!clips.ContainsKey(id+"R"))return "L";
+            float Far(string side){float sum=0,f=Clip(id+side).start+at;foreach(int i in legAt)if(i>=0)sum+=Quaternion.Angle(MotionId!=null?last[i].rotation:bones[i].localRotation,Data.bones[i].At(f).rotation);return sum;}
+            return Far("L")<=Far("R")?"L":"R";
+        }
+        // Touch-down is a step of the gait ("|event=" = that frame of the walk / run the take was built on): the step clock goes there, and the
+        // Animator's locomotion (long gun, bare hands) is entered at the same foot.
+        void SyncStep(string id,string kind)
+        {
+            float at=ClipEvent(id);
+            if(!stepSynced&&at<float.MaxValue&&motor.PlanarSpeed>.05f&&!motor.IsSneaking)
+            {
+                stepSynced=true;var from=Clip(kind+moveJump.Substring(0,moveJump.Length-1));var to=Clip(Locomotion(kind));
+                gaitClock=(at+1)/(from.end-from.start)*(to.end-to.start)/60;
+            }
+            if(animatorSynced||Time.time-landedAt>.2f||!actor.IsInTransition(0))return;
+            var next=actor.GetNextAnimatorStateInfo(0);if(!next.loop)return;
+            animatorSynced=true;actor.CrossFadeInFixedTime(next.fullPathHash,.08f,0,((moveJump.StartsWith("_run",StringComparison.Ordinal)?moveJump[^1]=='L'?.355f:.84f:moveJump[^1]=='L'?.39f:.9f)+(Time.time-landedAt)/Mathf.Max(.1f,next.length))*next.length);
+        }
         float MotionFrame(string id)=>Clip(id).At(motor.PlanarSpeed>.05f?MotionSeconds():id.EndsWith("_crouch")?0:clock,true);
         void ApplyProp(PropPlayer prop,float frame,bool released)
         {
