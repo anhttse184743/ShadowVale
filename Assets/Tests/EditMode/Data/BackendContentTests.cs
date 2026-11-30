@@ -30,6 +30,46 @@ namespace ShadowVale.Tests.EditMode.Data
         private static string FallbackJson => File.ReadAllText(FallbackBundleProvider.AbsolutePath);
 
         [Test]
+        public void FailedRefreshKeepsCachedOrFallbackGameplayAvailable()
+        {
+            var host = new UnityEngine.GameObject("QA bootstrap");
+            try
+            {
+                var bootstrap = host.AddComponent<ShadowVale.Bootstrap.GameBootstrap>();
+                var content = new ContentService();
+                Assert.IsTrue(content.Load(new IBundleSource[] { new FallbackBundleProvider() }, out var error), error);
+                typeof(ShadowVale.Bootstrap.GameBootstrap).GetProperty("Content").SetValue(bootstrap, content);
+                Assert.IsTrue(bootstrap.Content.IsLoaded);
+                UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning, "[Bootstrap] content refresh: QA checksum mismatch");
+                typeof(ShadowVale.Bootstrap.GameBootstrap).GetMethod("RefreshFailed", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(bootstrap, new object[] { "QA checksum mismatch" });
+                Assert.IsFalse(bootstrap.MenuPlayBlocked, "Bundle local hop le phai cho phep choi khi cap nhat loi.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void ConsumableValuesSurviveTheWebBundleMapper()
+        {
+            var json = Newtonsoft.Json.Linq.JObject.Parse(FallbackJson);
+            json["consumables"] = Newtonsoft.Json.Linq.JArray.Parse(@"[{
+                'item_code':'medkit_small','heal_hp':46,'restore_stamina':7,
+                'use_time_s':3.2,'cures':['bleeding'],'extra_effects':{'qa':true}
+            }]");
+            Assert.IsTrue(FallbackBundleProvider.TryParse(json.ToString(), out var bundle, out var error), error);
+            var profile = bundle.Consumables.Single();
+            Assert.AreEqual("medkit_small", profile.Id);
+            Assert.AreEqual(46, profile.HealHp);
+            Assert.AreEqual(7, profile.RestoreStamina);
+            Assert.AreEqual(3.2f, profile.UseSeconds);
+            CollectionAssert.AreEqual(new[] { "bleeding" }, profile.Cures);
+            Assert.IsTrue(profile.ExtraEffects.Value<bool>("qa"));
+        }
+
+        [Test]
         public void FlatRowsAreJoinedByCode()
         {
             Assert.IsTrue(FallbackBundleProvider.TryParse(FallbackJson, out var b, out var error), error);
@@ -135,7 +175,7 @@ namespace ShadowVale.Tests.EditMode.Data
         }
 
         [TestCase(200, BackendOutcome.Ok)]
-        [TestCase(409, BackendOutcome.Ok)]
+        [TestCase(409, BackendOutcome.Rejected)]
         [TestCase(304, BackendOutcome.NotModified)]
         [TestCase(400, BackendOutcome.Rejected)]
         [TestCase(413, BackendOutcome.Rejected)]

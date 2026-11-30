@@ -366,8 +366,7 @@ namespace ShadowVale.Map01
         {
             EventBus.Publish(new PlayerAttackEvent(WeaponCode(kind.ToString().ToLowerInvariant()), position));
             if (kind != WeaponKind.Rifle && kind != WeaponKind.Pistol && kind != WeaponKind.Sniper) return;
-            var profile = kind == WeaponKind.Pistol ? Bundle.weapons.FirstOrDefault(w => w.id == "pistol_k54") : kind==WeaponKind.Sniper ? Bundle.weapons.FirstOrDefault(w=>w.id=="rifle_mosin") : Weapon;
-            float loud = profile != null ? profile.noise_radius : Weapon.noise_radius;
+            float loud = PublishedContent.WeaponNoise(Bundle, WeaponCode(kind.ToString().ToLowerInvariant()), Weapon.noise_radius);
             if (kind == WeaponKind.Sniper)
             {
                 // Heard to noise_radius, placed only from close by: within ShotPinpointMeters it is a gunshot like any
