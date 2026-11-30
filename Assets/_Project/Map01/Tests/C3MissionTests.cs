@@ -90,16 +90,11 @@ namespace ShadowVale.Map01.Tests
             Assert.IsTrue(mission.Points.Contains(c3.KiengPoint) && mission.Points.Contains(c3.PhonePoint));
             Assert.GreaterOrEqual(c3.CoverPoints.Count, 12, "Cover positions for the commander's fight.");
 
-            // The scouts' Mosin: hidden until the order, then a pick-up of the rifle and five rounds.
-            Assert.IsFalse(c3.CachePoint.isActiveAndEnabled, "No cache before the commander order.");
-            quest.RestoreStage(Map01Quest.BossStage);
-            yield return null; yield return null;
-            Assert.IsTrue(c3.CachePoint.isActiveAndEnabled);
-            CollectionAssert.AreEquivalent(new[] { "rifle_mosin1", "ammo_sniper5" }, c3.CachePoint.items.Select(i => i.item_id + i.count));
-            int rifles = inventory.Count("rifle_mosin"), rounds = inventory.Count("ammo_sniper");
-            mission.GetComponent<Map01PlayerInteraction>().Interact(c3.CachePoint);
-            Assert.AreEqual(rifles + 1, inventory.Count("rifle_mosin"));
-            Assert.AreEqual(rounds + 5, inventory.Count("ammo_sniper"));
+            Assert.IsNull(c3.CachePoint,"C3 has no free Mosin pickup before or after the order");
+            int rifles=inventory.Count("rifle_mosin"),rounds=inventory.Count("ammo_sniper");
+            quest.RestoreStage(Map01Quest.BossStage);yield return null;yield return null;
+            Assert.IsNull(c3.CachePoint);Assert.IsFalse(mission.Points.Any(p=>p!=null&&p.id==Map01C3Mission.CacheId));
+            Assert.AreEqual(rifles,inventory.Count("rifle_mosin"));Assert.AreEqual(rounds,inventory.Count("ammo_sniper"));
             yield return new ExitPlayMode();
         }
 

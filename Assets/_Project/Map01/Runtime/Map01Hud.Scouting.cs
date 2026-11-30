@@ -30,24 +30,15 @@ namespace ShadowVale.Map01
         /// <see cref="Map01Scouting.WarnRadius"/> out; within about half of that it turns red,
         /// throbs and says what to do.
         /// </summary>
+        float campNoticeBottom;
         private void DrawCampWarning(float width)
         {
-            if (scouting.NearCamp(out float distance) == null) return;
-            if (hudSmallCentre == null) hudSmallCentre = new GUIStyle(hudSmall) { alignment = TextAnchor.MiddleCenter };
-            if (hudGuideCentre == null) hudGuideCentre = new GUIStyle(hudGuide) { alignment = TextAnchor.MiddleCenter };
-            bool close = distance < scouting.WarnRadius * .55f;
-            var plate = new Rect(width / 2 - 280, 100, 560, close ? 64 : 40);
-            HudFill(plate, new Color(.22f, .04f, .02f, close ? .78f : .55f));
-            float pulse = close ? .55f + .45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5)) : 1f;
-            var edge = close ? Warning : new Color(1f, .72f, .25f);
-            HudBorder(plate, new Color(edge.r, edge.g, edge.b, pulse));
-            var old = GUI.color;
-            if (close) GUI.color = new Color(1f, .55f, .45f);
-            GUI.Label(new Rect(plate.x, plate.y + 6, plate.width, 28), $"CẢNH BÁO: GẦN DOANH TRẠI ĐỊCH  ·  {distance:0} m", hudGuideCentre);
-            GUI.color = old;
-            if (close) GUI.Label(new Rect(plate.x, plate.y + 34, plate.width, 26), "Khom người [Ctrl], nấp sau bụi — đừng để lính nhìn thấy", hudSmallCentre);
+            campNoticeBottom=0;var camp=scouting.NearCamp(out float distance);if(camp==null)return;
+            bool close=distance<scouting.WarnRadius*.55f;
+            string text=close?"Giữ Ctrl đi khom, nấp sau vật che và tránh tầm nhìn của lính.":"Quan sát trước khi tiếp cận. Dùng vật che để tránh bị phát hiện.";
+            var rect=new Rect(width/2-340,100,680,HudNotice.Height(680,text));
+            HudNotice.Card(rect,close?HudNotice.Tone.Danger:HudNotice.Tone.Warning,$"DOANH TRẠI ĐỊCH  ·  {distance:0} m",text);campNoticeBottom=rect.yMax;
         }
-
         /// <summary>Over everything else: the run is lost, and how to start it over.</summary>
         private void DrawScoutFailure(float width)
         {
@@ -153,12 +144,10 @@ namespace ShadowVale.Map01
             var plate = new Rect(width / 2 - 250, height - 150, 500, 64);
             var operation=GetComponent<Map01Story>();
             if(operation?.Layout!=null){
-                plate=new Rect(width/2-285,height-178,570,90);HudPanel(plate);
-                if(quest!=null&&quest.Stage==Map01Quest.BossStage&&!operation.Progress.commanderReported){
-                    GUI.Label(new Rect(plate.x+16,plate.y+5,plate.width-32,26),$"QUAN SÁT DOANH TRẠI  {operation.ObservationProgress*100:0}%",hudGuide);
-                    GUI.Label(new Rect(plate.x+16,plate.y+32,plate.width-32,36),operation.ObservationHint??"Đứng xa ít nhất 18 m, hướng ống nhòm về doanh trại.",hudSmall);
-                    var progress=new Rect(plate.x+18,plate.y+72,plate.width-36,10);HudFill(progress,new Color(0,0,0,.6f));HudFill(new Rect(progress.x,progress.y,progress.width*operation.ObservationProgress,progress.height),HudGold);
-                }else GUI.Label(new Rect(plate.x+16,plate.y+15,plate.width-32,60),"ỐNG NHÒM · Quan sát lính, vật che và đường tiếp cận.\nThả [F] để trở lại góc nhìn thường.",hudSmall);
+                bool required=quest!=null&&quest.Stage==Map01Quest.BossStage&&!operation.Progress.commanderReported;
+                string text=required?operation.ObservationHint??"Đứng cách trại 18–120 m, giữ yên và nhìn về doanh trại.":"Quan sát lính, vật che và đường tiếp cận. Thả F để hạ ống nhòm.";
+                float h=HudNotice.Height(600,text,required);plate=new Rect(width/2-300,height-100-h,600,h);
+                HudNotice.Card(plate,HudNotice.Tone.Info,required?$"QUAN SÁT DOANH TRẠI  ·  {operation.ObservationProgress*100:0}%":"ỐNG NHÒM",text,"GIỮ F",required?operation.ObservationProgress:-1);
                 return;
             }
             HudPanel(plate);
@@ -199,6 +188,14 @@ namespace ShadowVale.Map01
                 }
             texture.SetPixels(pixels); texture.Apply();
             return texture;
+        }
+        private void DrawRequiredObservationReminder(float width)
+        {
+            if(mission.Stopped||mission.BenchOpen||mission.InventoryOpen||mission.MapOpen||scouting==null||scouting.Binoculars)return;
+            var story=GetComponent<Map01Story>();var text=story?.RequiredObservationReminder;if(string.IsNullOrEmpty(text))return;
+            int newline=text.IndexOf((char)10);if(newline>=0)text=text.Substring(newline+1);
+            float widthAt=Mathf.Min(720,width-420);var rect=new Rect((width-widthAt)/2,Mathf.Max(116,campNoticeBottom+10),widthAt,HudNotice.Height(widthAt,text));
+            HudNotice.Card(rect,HudNotice.Tone.Info,story.Progress.commanderKilled?"CÒN THIẾU BƯỚC QUAN SÁT":"TRINH SÁT TRƯỚC KHI TIẾP CẬN",text,"GIỮ F");
         }
     }
 }

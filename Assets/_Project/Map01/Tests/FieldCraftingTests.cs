@@ -37,7 +37,7 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(2, Guaranteed("camp_chest_c2", Map01Inventory.AkLoadingPack));
             Assert.AreEqual(2, Guaranteed("c3_field_ak_v1", Map01Inventory.AkLoadingPack));
             Assert.AreEqual(30, Guaranteed("c3_field_ak_v1", "ammo_rifle"));
-            Assert.AreNotEqual(Map01FieldSupplies.ApproachId, loot.fieldCaches.Single(c => c.id == "c3_field_ak_v1").id);
+            Assert.IsEmpty(loot.fieldCaches,"C3 ground supplies are retired; camp and enemy loot remain available");
             Assert.AreEqual(3, loot.ItemOf(Map01Inventory.AkLoadingPack).baseValue);
             Assert.Greater(20 * loot.ItemOf(Map01M16.Ammo).baseValue + 3, 10 * loot.ItemOf("ammo_rifle").baseValue);
             Assert.AreEqual(64, bundle.items.Single(i => i.id == Map01Inventory.RecoveredAmmo).stack_max);
@@ -110,37 +110,18 @@ namespace ShadowVale.Map01.Tests
         }
 
         [UnityTest, Timeout(240000)]
-        public IEnumerator C3AkPouchIsReachableIndependentOfOldCachesAndCannotRefillAfterLoad()
+        public IEnumerator RemovedC3AkPouchDoesNotSpawnAtTheBossStage()
         {
-            K54IntegrationTests.OpenSandbox(); yield return new EnterPlayMode(); yield return WaitForMap01Ready();
-            var m = Object.FindFirstObjectByType<Map01Mission>();
-            m.GetComponent<Map01Rescue>().MarkIntroSeen(); m.Cinematic = false;
-            foreach (var guard in m.Enemies) { guard.enabled = false; var nav = guard.GetComponent<NavMeshAgent>(); if (nav != null) nav.enabled = false; }
-            m.ModernHealth.CinematicInvulnerable = true;
-            var quest = m.GetComponent<Map01Quest>(); quest.RestoreStage(Map01Quest.BossStage); yield return null;
-            var supplies = m.GetComponent<Map01FieldSupplies>();
-            supplies.ApproachPoint.MarkLooted();
-            var point = m.Points.Single(p => p.id == "c3_field_ak_v1");
-            Assert.IsTrue(point.gameObject.activeInHierarchy); Assert.IsFalse(point.used);
-            Assert.IsTrue(NavMesh.SamplePosition(point.transform.position, out var walkable, .5f, NavMesh.AllAreas));
-            Assert.Less(Vector3.Distance(point.transform.position, walkable.position), .2f);
-            var path = new NavMeshPath();
-            Assert.IsTrue(NavMesh.CalculatePath(supplies.ApproachPoint.transform.position, point.transform.position, NavMesh.AllAreas, path));
-            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status);
-            PlaceNam(m, point.transform.position + Vector3.back * .8f);
-            var bag = m.GetComponent<Map01Inventory>(); int rounds = bag.Count("ammo_rifle"), packs = bag.Count(Map01Inventory.AkLoadingPack);
-            m.GetComponent<Map01PlayerInteraction>().Interact(point); Map01NamActions.For(m).CancelAction();
-            Assert.AreEqual(rounds + 30, bag.Count("ammo_rifle")); Assert.AreEqual(packs + 2, bag.Count(Map01Inventory.AkLoadingPack));
-            Assert.IsTrue(point.used); Assert.IsTrue(supplies.ApproachPoint.used);
-            Assert.IsTrue(m.GetComponent<Map01SaveSystem>().SaveSlot(0, out var error, true), error);
-            m.GetComponent<Map01SaveSystem>().Load(); yield return null; yield return WaitForMap01CheckpointRestore();
-            m = Object.FindFirstObjectByType<Map01Mission>(); bag = m.GetComponent<Map01Inventory>();
-            point = m.Points.Single(p => p.id == "c3_field_ak_v1");
-            Assert.IsTrue(point.used); Assert.IsTrue(m.GetComponent<Map01FieldSupplies>().ApproachPoint.used);
-            Assert.AreEqual(rounds + 30, bag.Count("ammo_rifle")); Assert.AreEqual(packs + 2, bag.Count(Map01Inventory.AkLoadingPack));
-            m.GetComponent<Map01PlayerInteraction>().Interact(point);
-            Assert.AreEqual(rounds + 30, bag.Count("ammo_rifle")); Assert.AreEqual(packs + 2, bag.Count(Map01Inventory.AkLoadingPack));
-            yield return new ExitPlayMode();
+            K54IntegrationTests.OpenSandbox();yield return new EnterPlayMode();yield return ReviewRetiredC3Pouch();yield return new ExitPlayMode();
+        }
+        IEnumerator ReviewRetiredC3Pouch()
+        {
+            yield return WaitForMap01Ready();
+            var m=Object.FindFirstObjectByType<Map01Mission>();m.GetComponent<Map01Rescue>().MarkIntroSeen();m.Cinematic=false;
+            foreach(var guard in m.Enemies)guard.enabled=false;
+            m.GetComponent<Map01Quest>().RestoreStage(Map01Quest.BossStage);yield return null;yield return null;
+            Assert.IsFalse(m.Points.Any(p=>p!=null&&p.id!=null&&p.id.StartsWith(Map01FieldSupplies.IdPrefix)));
+            Assert.IsNull(m.GetComponent<Map01FieldSupplies>().ApproachPoint);Assert.IsNull(m.GetComponent<Map01FieldSupplies>().MedicPoint);
         }
 
         [UnityTest, Timeout(240000)]

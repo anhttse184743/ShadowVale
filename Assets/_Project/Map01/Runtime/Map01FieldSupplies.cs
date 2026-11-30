@@ -27,6 +27,8 @@ namespace ShadowVale.Map01
             canvas.SetColor("_BaseColor", new Color(.30f, .34f, .21f));
             foreach (var data in Map01Loot.Load().fieldCaches ?? System.Array.Empty<Map01Loot.FieldCache>())
             {
+                // Retired C3 ground supplies must not return from a legacy or overridden catalog.
+                if(data.id!=null&&data.id.StartsWith(IdPrefix,System.StringComparison.Ordinal))continue;
                 var host = new GameObject(data.label);
                 var at = c3.At(data.x, data.z);
                 if (NavMesh.SamplePosition(at, out var walkable, 2f, NavMesh.AllAreas)) at = walkable.position;

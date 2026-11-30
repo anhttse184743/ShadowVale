@@ -258,6 +258,7 @@ namespace ShadowVale.Map01
             }
             if (!mission.BenchOpen) DrawObjective(); // The bench screen covers the screen; nothing peeks out at its edge.
             if (guiding) DrawCompass(width);
+            DrawRequiredObservationReminder(width); // Above the world target marker, below modal screens.
             if (!mission.InventoryOpen && !mission.MapOpen) DrawCombatHud(width, height);
             if (mission.BenchOpen && trade != null && trade.Open) DrawTrade(width, height, trade);
             else if (mission.BenchOpen) DrawBench(width, height); // Map01Hud.Craft.cs
@@ -347,32 +348,32 @@ namespace ShadowVale.Map01
             HudFill(tag, new Color(.025f, .03f, .02f, .7f));
             GUI.Label(tag, $"{guide.Distance:0} m", hudKey);
         }
-        private void DrawHudFeedback(float width, float height)
+        string lastNoticeMessage;float noticeBeganAt;
+        private void DrawHudFeedback(float width,float height)
         {
-            if (mission.BenchOpen) return; // The bench screen shows its own messages (Map01Hud.Craft.cs).
-            float areaWidth = mission.InventoryOpen ? InventoryRect(width).x - 56 : Mathf.Min(770, width - 100);
-            float x = mission.InventoryOpen ? 28 : (width - areaWidth) / 2;
-            if (Time.time < mission.DialogueUntil && !string.IsNullOrEmpty(mission.Dialogue)) {
-                var r = new Rect(x, height - 289, areaWidth, 86); HudPanel(r);
-                GUI.Label(new Rect(r.x + 18, r.y + 12, r.width - 36, r.height - 20), mission.Dialogue, hudBody);
+            if(mission.BenchOpen)return;
+            float areaWidth=mission.InventoryOpen?Mathf.Max(260,InventoryRect(width).x-56):Mathf.Min(680,width-440);
+            float x=mission.InventoryOpen?28:(width-areaWidth)/2;
+            if(Time.time<mission.DialogueUntil&&!string.IsNullOrEmpty(mission.Dialogue)){
+                if(lastNoticeMessage!=mission.Dialogue){lastNoticeMessage=mission.Dialogue;noticeBeganAt=Time.unscaledTime;}
+                var tone=HudNotice.Classify(mission.Dialogue);string heading=tone==HudNotice.Tone.Success?"ĐÃ CẬP NHẬT":tone==HudNotice.Tone.Warning?"CẦN CHÚ Ý":"THÔNG TIN";
+                float h=HudNotice.Height(areaWidth,mission.Dialogue);float reveal=Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-noticeBeganAt)/.16f));
+                HudNotice.Card(new Rect(x,height-174-h+(1-reveal)*8,areaWidth,h),tone,heading,mission.Dialogue,null,-1,reveal);
+            }else lastNoticeMessage=null;
+            var nearby=interaction?.Nearby;var storyPrompt=GetComponent<Map01Story>()?.Prompt;string prompt=null;
+            if(!mission.Stopped&&!mission.InventoryOpen){
+                if(GetComponent<CampTrader>() is CampTrader trader&&trader.Near)prompt="[E] "+CampTrader.Prompt;
+                else if(nearby!=null&&!nearby.used&&nearby.kind==ForestPointKind.Workbench)prompt="[E] "+nearby.label;
+                else if(!string.IsNullOrEmpty(storyPrompt))prompt=storyPrompt;
+                else if(quest!=null&&quest.HungInRange)prompt=quest.HungPrompt;
+                else if(nearby!=null&&!nearby.used)prompt="[E] "+nearby.label;
             }
-            var nearby = interaction?.Nearby;
-            var storyPrompt = GetComponent<Map01Story>()?.Prompt;
-            if (GetComponent<CampTrader>() is CampTrader trader && trader.Near && !mission.Stopped && !mission.InventoryOpen)
-                GUI.Label(new Rect(x + 18, height - 338, areaWidth - 36, 43), "[E] " + CampTrader.Prompt, hudBody);
-            else if (nearby != null && !nearby.used && nearby.kind == ForestPointKind.Workbench && !mission.Stopped && !mission.InventoryOpen)
-                GUI.Label(new Rect(x + 18, height - 338, areaWidth - 36, 43), "[E] " + nearby.label, hudBody);
-            else if (!string.IsNullOrEmpty(storyPrompt) && !mission.Stopped && !mission.InventoryOpen)
-                GUI.Label(new Rect(x + 18, height - 338, areaWidth - 36, 43), storyPrompt, hudBody);
-            else if (quest != null && quest.HungInRange && !mission.Stopped && !mission.InventoryOpen)
-                GUI.Label(new Rect(x + 18, height - 338, areaWidth - 36, 43), quest.HungPrompt, hudBody);
-            else if (nearby != null && !nearby.used && !mission.Stopped && !mission.InventoryOpen)
-                GUI.Label(new Rect(x + 18, height - 338, areaWidth - 36, 43), "[E] " + nearby.label, hudBody);
-            // The bench's progress while Nam is away from it: Map01Hud.Pickup.cs, above the pickup feed.
-            // Alerted guards are marked by the awareness eye (Map01Hud.Scouting).
-            if(mission.MapTwo==null)GUI.Label(new Rect(28, height - 26, width - 430, 24), "Tab Túi đồ  ·  1 Súng chính  ·  2 Súng ngắn  ·  3 Dao  ·  4 Đồ ném  ·  Giữ/thả chuột trái Ném  ·  R Nạp đạn  ·  H Hồi máu  ·  M Bản đồ  ·  Esc Menu", hudSmall);
+            if(mission.MapTwo==null&&!string.IsNullOrEmpty(prompt)){
+                string control=prompt.StartsWith("[E]")?"E":null;string text=control!=null?prompt.Substring(3).Trim():prompt;
+                HudNotice.Action(new Rect(x,height-132,areaWidth,54),text,control);
+            }
+            if(mission.MapTwo==null)GUI.Label(new Rect(28,height-26,width-430,24),"Tab Túi đồ  ·  1 Súng chính  ·  2 Súng ngắn  ·  3 Dao  ·  4 Đồ ném  ·  Giữ/thả chuột trái Ném  ·  R Nạp đạn  ·  H Hồi máu  ·  M Bản đồ  ·  Esc Menu",hudSmall);
         }
-
         private void DrawMap(float width, float height)
         {
             float size = Mathf.Min(650, height - 200);

@@ -93,7 +93,7 @@ namespace ShadowVale.Map01
         /// <summary>The run's loot seed came back from a save: an unopened cache holds what this run rolls.</summary>
         public void RerollCache()
         {
-            if (cachePoint != null && !cachePoint.used) cachePoint.items = Map01Logistics.For(mission).ContainerLoot(CacheId);
+            // C3 ground loot is retired. Loading an old run must not recreate it.
         }
     }
 }

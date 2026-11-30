@@ -39,6 +39,14 @@ namespace ShadowVale.Map01
         public bool CanBrief=>quest.Stage==0&&!Progress.rescueAccepted||quest.Stage==2;
         public bool RadioReport=>quest.Stage==4&&!Progress.supplyReported||quest.Stage==6||quest.Stage==8;
         public bool CanDeliver=>quest.Stage==4&&Progress.supplyReported&&!Progress.suppliesDelivered;
+        public string RequiredObservationReminder=>BuildObservationReminder(quest!=null&&quest.Stage==Map01Quest.BossStage&&!Progress.commanderReported,Progress.commanderKilled,
+            Layout!=null&&mission?.player!=null?Vector3.Distance(mission.player.position,Layout.commanderPost.position):0);
+        public static string BuildObservationReminder(bool required,bool officerDead,float distance)
+        {
+            if(!required)return null;
+            string instruction=distance<18?"Lùi ra cách trại ít nhất 18 m, dừng lại, giữ [F] và nhìn về doanh trại đến khi xác nhận.":distance>120?"Tới cách doanh trại 18–120 m, dừng lại và giữ [F] để quan sát.":"Dừng lại, giữ [F] và nhìn về doanh trại. Chờ xác nhận rồi báo cáo.";
+            return (officerDead?"CHƯA HOÀN TẤT TRINH SÁT · Hạ địch chưa thay thế bước quan sát.\n":"CẦN DÙNG ỐNG NHÒM TRƯỚC KHI ĐỘT NHẬP\n")+instruction;
+        }
         public bool CommanderObjectiveComplete=>Progress.supplies&&Progress.suppliesDelivered&&Progress.radioDisabled&&Progress.powerDisabled&&Progress.commanderAreaReached&&Progress.commanderConfirmed&&Progress.commanderReported&&Progress.commanderKilled;
         Map01Mission mission; Map01Quest quest; Map01OpeningCutscene opening; Map01StoryDialogue dialogue;
         Map01OperationPuzzleUI puzzleUI;float confirmTime;Vector3 previousObservationPosition;bool checkpointPending;
@@ -135,7 +143,7 @@ namespace ShadowVale.Map01
                 if(quest.Stage==7){
                     var c3=GetComponent<Map01C3Mission>();
                     if(Progress.commanderReported)return c3!=null&&c3.Alarmed?"Trại C3 báo động! Dùng vật che, hạ sĩ quan tại điểm 3 rồi rút.":"Lẻn vào nhà chỉ huy C3 và hạ sĩ quan. Tùy chọn: hạ lính tháp canh, tháo dùi kẻng ở cổng, cắt dây điện thoại sau trại.";
-                    if(c3!=null&&c3.CachePoint!=null&&!c3.CachePoint.used&&GetComponent<Map01Inventory>().Count("rifle_mosin")==0)return "Điểm 3: có thể đổi Mosin ở quân nhu căn cứ A. Đứng xa trại ít nhất 18 m, giữ [F] quan sát để báo cáo.";
+                    if(GetComponent<Map01Inventory>().Count("rifle_mosin")==0)return "Điểm 3: có thể đổi Mosin ở quân nhu căn cứ A. Đứng xa trại ít nhất 18 m, giữ [F] quan sát để báo cáo.";
                     return "Điểm 3: đứng xa doanh trại ít nhất 18 m, giữ [F] nhìn về khu trại để báo cáo. Không cần nhắm đúng sĩ quan.";
                 }
                 if(quest.Stage==8)return SafeToReport?"Sĩ quan đã bị hạ. Liên lạc chỉ huy [E] để nhận đường rút.":$"Sĩ quan đã bị hạ. Thoát giao tranh rồi liên lạc chỉ huy [E] — còn {Hunters} lính đang truy lùng gần bạn.";
@@ -330,10 +338,6 @@ namespace ShadowVale.Map01
                 if(Progress.radioDisabled&&Layout.sabotage!=null){at=Layout.sabotage.powerApproach.position;label="ĐIỂM 2 — PHÁ NGUỒN ĐIỆN [E]";return true;}
                 at=Layout.radioApproach.position;label=ResponsePending?"TRẠM ĐÀI — NHÓM PHẢN ỨNG":"ĐIỂM 2 — BẢNG MẠCH ĐÀI";return true;}
             if(quest.Stage==7){
-                var c3=GetComponent<Map01C3Mission>();
-                if(c3!=null&&c3.CachePoint!=null&&c3.CachePoint.isActiveAndEnabled&&!c3.CachePoint.used&&GetComponent<Map01Inventory>().Count("rifle_mosin")==0){at=c3.CachePoint.transform.position;label="ĐỒI ĐÔNG NAM — MOSIN TRINH SÁT";return true;}
-                var field=GetComponent<Map01FieldSupplies>()?.ApproachPoint;
-                if(field!=null&&field.isActiveAndEnabled&&!field.used){at=field.transform.position;label="ĐỒI ĐÔNG NAM — BĂNG, KHÓI, LỰU ĐẠN";return true;}
                 bool hunt=Progress.commanderReported&&quest.CommanderEnemy!=null&&quest.CommanderEnemy.Alive;
                 at=hunt?quest.CommanderEnemy.transform.position:Layout.commanderPost.position;label=hunt?"ĐIỂM 3 — HẠ SĨ QUAN":"ĐIỂM 3 — QUAN SÁT DOANH TRẠI [F]";return true;
             }return false;
