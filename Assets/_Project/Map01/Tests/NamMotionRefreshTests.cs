@@ -24,7 +24,7 @@ namespace ShadowVale.Map01.Tests
         static Keyboard keys;static bool space,forward;static GameObject platform;
         static Mouse throwMouse;static bool mouseDown;
         static void PumpThrow(){if(throwMouse==null)return;throwMouse.MakeCurrent();InputSystem.QueueStateEvent(throwMouse,mouseDown?new MouseState().WithButton(MouseButton.Left):new MouseState());}
-        static void Pump(){if(keys==null)return;keys.MakeCurrent();InputSystem.QueueStateEvent(keys,space?new KeyboardState(Key.Space):forward?new KeyboardState(Key.W):new KeyboardState());}
+        static void Pump(){if(keys==null)return;keys.MakeCurrent();InputSystem.QueueStateEvent(keys,space&&forward?new KeyboardState(Key.Space,Key.W):space?new KeyboardState(Key.Space):forward?new KeyboardState(Key.W):new KeyboardState());}
         [SetUp]public void SaveIsolation()=>SessionState.SetString(ForestSaveSlots.EditorTestRootKey,Path.GetFullPath(Work+"/TestSaves"));
         [TearDown]public void ReleaseInput(){InputSystem.onBeforeUpdate-=Pump;if(keys!=null&&keys.added)InputSystem.RemoveDevice(keys);keys=null;space=forward=false;SessionState.EraseString(ForestSaveSlots.EditorTestRootKey);}
         [Test]public void ApprovedAssetHasAllFortyNineClipsAndExistingSkeleton()
@@ -32,7 +32,7 @@ namespace ShadowVale.Map01.Tests
             var d=Resources.Load<NamMotionData>("Characters/NamMotionV3");Assert.NotNull(d);
             Assert.AreEqual("77727ffeab59bf989dfd9fdd568fbe859ce35541ae6df2a92e6341a32c59ac2c",d.sourceHash);
             /* 29/11 Blender K-54 set (director-approved): 11 pistol takes re-pointed and appended, + pistol_kneel / pistol_kneel_fire: 49 -> 51 clips, 3312 -> 4826 frames */
-            /* 29/11 Blender knife set (director-approved): 8 knife takes re-pointed and appended, + knife_attack_move / knife_attack_crouch: 51 -> 53 clips, 4826 -> 5779 frames */ /* 29/11 one-handed K-54 movement (director-approved): 4 takes re-pointed, + pistol_aim_crouch / pistol_fire_walk / pistol_fire_crouch: 53 -> 56 clips, 5779 -> 6413 frames; then the new kneel (pistol_kneel / pistol_kneel_fire re-pointed): 6702 frames *//* 29/11 Blender jumps (unarmed, K-54, long gun) and throwables re-pointed, + jump_longgun and six carry loops: 56 -> 63 clips, 6702 -> 9252 frames */ Assert.AreEqual(99,d.clips.Length);Assert.AreEqual(99,d.clips.Select(c=>c.id).Distinct().Count());Assert.NotNull(d.Find("pistol_draw"));Assert.NotNull(d.Find("pistol_holster"));Assert.NotNull(d.Find("pistol_kneel"));Assert.NotNull(d.Find("pistol_kneel_fire"));/* T049 26/11: +K-54 draw, holster, appended after the v3 take: 3208 -> 3312 frames */Assert.AreEqual(62,d.bones.Length);Assert.NotNull(d.Find("knife_attack_move"));Assert.NotNull(d.Find("knife_attack_crouch"));Assert.AreEqual(12769/* 30/11: K-54 standing takes with human wrists appended; then the upright knife walk (+ knife_draw_move: 64 clips), then the K-54 draw / holster (+ knife_holster_move: 65 clips), then the crouched draws / holsters (4 takes: 69 clips) */,d.frames);Assert.AreEqual(60,d.fps);
+            /* 29/11 Blender knife set (director-approved): 8 knife takes re-pointed and appended, + knife_attack_move / knife_attack_crouch: 51 -> 53 clips, 4826 -> 5779 frames */ /* 29/11 one-handed K-54 movement (director-approved): 4 takes re-pointed, + pistol_aim_crouch / pistol_fire_walk / pistol_fire_crouch: 53 -> 56 clips, 5779 -> 6413 frames; then the new kneel (pistol_kneel / pistol_kneel_fire re-pointed): 6702 frames *//* 29/11 Blender jumps (unarmed, K-54, long gun) and throwables re-pointed, + jump_longgun and six carry loops: 56 -> 63 clips, 6702 -> 9252 frames */ Assert.AreEqual(123,d.clips.Length);Assert.AreEqual(123,d.clips.Select(c=>c.id).Distinct().Count());Assert.NotNull(d.Find("pistol_draw"));Assert.NotNull(d.Find("pistol_holster"));Assert.NotNull(d.Find("pistol_kneel"));Assert.NotNull(d.Find("pistol_kneel_fire"));/* T049 26/11: +K-54 draw, holster, appended after the v3 take: 3208 -> 3312 frames */Assert.AreEqual(62,d.bones.Length);Assert.NotNull(d.Find("knife_attack_move"));Assert.NotNull(d.Find("knife_attack_crouch"));Assert.AreEqual(14737/* 30/11 jumps on the move: 24 takes, 99 -> 123 clips, 12769 -> 14737 frames *//* 30/11: K-54 standing takes with human wrists appended; then the upright knife walk (+ knife_draw_move: 64 clips), then the K-54 draw / holster (+ knife_holster_move: 65 clips), then the crouched draws / holsters (4 takes: 69 clips) */,d.frames);Assert.AreEqual(60,d.fps);
             Assert.IsTrue(d.rootFlightRemoved&&d.rootXZRemoved);
             Assert.IsTrue(d.bones.Any(t=>t.name=="LeftForeArmTwist2")&&d.bones.Any(t=>t.name=="RightHandThumb3"));
             foreach(var t in d.bones){Assert.AreEqual(d.frames,t.poses.Length);foreach(var p in t.poses){Assert.IsFalse(float.IsNaN(p.position.x)||float.IsInfinity(p.position.y));Assert.That(Quaternion.Dot(p.rotation,p.rotation),Is.InRange(.98f,1.02f));}}
@@ -192,6 +192,51 @@ namespace ShadowVale.Map01.Tests
                 Assert.That(Motion.MotionId,Does.StartWith("pistol"));Assert.AreEqual(1.4f,M.ModernPlayer.JumpHeight);Assert.AreEqual(-20,M.ModernPlayer.Gravity);
             }
             finally{Time.captureDeltaTime=oldCapture;InputSystem.onBeforeUpdate-=Pump;InputSystem.RemoveDevice(keys);keys=null;space=false;RestoreInputRouting(routing);}
+            yield return new ExitPlayMode();
+        }
+        // 30/11: walking, the jump is one foot off and the other foot down, and the walk goes on from that foot (it used to land on both feet and slide ~76 cm).
+        [UnityTest]public IEnumerator WalkingJumpLandsOnAFootThatStaysWhereItIs()
+        {
+            K54IntegrationTests.OpenSandbox();yield return new EnterPlayMode();yield return WaitForMap01Ready();Quiet();Floor();yield return WaitGameSeconds(.6f);
+            Assert.IsTrue(M.GetComponent<Map01Inventory>().Draw(Map01Inventory.Slot.Pistol));yield return WaitGameSeconds(1.2f);
+            var routing=RouteInputToGame();keys=InputSystem.AddDevice<Keyboard>();InputSystem.onBeforeUpdate+=Pump;
+            float oldCapture=Time.captureDeltaTime;Time.captureDeltaTime=1f/60;
+            try
+            {
+                forward=true;yield return WaitGameSeconds(.9f);Assert.AreEqual("pistol_walk",Motion.MotionId);
+                space=true;yield return WaitGameSeconds(.1f);space=false;Assert.That(Motion.MotionId,Does.Match("^jump_pistol_walk[LR]$"));
+                string id=Motion.MotionId;bool left=id[^1]=='L';var lead=M.player.GetComponentInChildren<Animator>().GetBoneTransform(left?HumanBodyBones.LeftToes:HumanBodyBones.RightToes);
+                float timeout=Time.time+3;while(!M.ModernPlayer.IsGrounded&&Time.time<timeout)yield return null;
+                Assert.IsTrue(M.ModernPlayer.IsGrounded);yield return null;Assert.AreEqual(id,Motion.MotionId);Vector3 at=lead.position,body=M.player.position;
+                yield return WaitGameSeconds(.15f);Vector3 slid=lead.position-at,moved=M.player.position-body;slid.y=moved.y=0;
+                Assert.Greater(moved.magnitude,.25f,"he walks on");Assert.Less(slid.magnitude,.06f,"the foot he lands on stays where it is");
+                yield return WaitGameSeconds(.45f);Assert.IsFalse(Motion.JumpPlaying);Assert.AreEqual("pistol_walk",Motion.MotionId);
+                // keys let go in the air: the legs come together, both feet land
+                space=true;yield return WaitGameSeconds(.1f);space=false;forward=false;yield return WaitGameSeconds(.5f);Assert.AreEqual("jump_pistol",Motion.MotionId);
+                yield return WaitGameSeconds(1.2f);Assert.IsFalse(Motion.JumpPlaying);
+                // keys let go just before touch-down: the leading foot lands, stays there while the other one steps in, and comes back with a lifted step
+                forward=true;yield return WaitGameSeconds(.9f);space=true;yield return WaitGameSeconds(.1f);space=false;id=Motion.MotionId;Assert.That(id,Does.Match("^jump_pistol_walk[LR]$"));
+                yield return WaitGameSeconds(.52f);forward=false;timeout=Time.time+3;while(!M.ModernPlayer.IsGrounded&&Time.time<timeout)yield return null;
+                var rig=M.player.GetComponentInChildren<Animator>();var toes=new[]{rig.GetBoneTransform(HumanBodyBones.LeftToes),rig.GetBoneTransform(HumanBodyBones.RightToes)};var ankles=new[]{rig.GetBoneTransform(HumanBodyBones.LeftFoot),rig.GetBoneTransform(HumanBodyBones.RightFoot)};
+                // joints on the way: knee, hip (against the pelvis) and ankle inside a person's range (skill file 15)
+                var pelvis=rig.GetBoneTransform(HumanBodyBones.Hips);var spine=rig.GetBoneTransform(HumanBodyBones.Spine);var ups=new[]{rig.GetBoneTransform(HumanBodyBones.LeftUpperLeg),rig.GetBoneTransform(HumanBodyBones.RightUpperLeg)};var legs=new[]{rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg),rig.GetBoneTransform(HumanBodyBones.RightLowerLeg)};
+                float kneeMax=0,hipMax=0,sideMax=0,ankleLo=999,ankleHi=0;
+                void Joints(){Vector3 across=(ups[1].position-ups[0].position).normalized;for(int i=0;i<2;i++){Vector3 th=legs[i].position-ups[i].position,sh=ankles[i].position-legs[i].position;kneeMax=Mathf.Max(kneeMax,Vector3.Angle(th,sh));hipMax=Mathf.Max(hipMax,Vector3.Angle(th,pelvis.position-spine.position));sideMax=Mathf.Max(sideMax,Mathf.Abs(90-Vector3.Angle(th,across)));float an=Vector3.Angle(-sh,toes[i].position-ankles[i].position);ankleLo=Mathf.Min(ankleLo,an);ankleHi=Mathf.Max(ankleHi,an);}}
+                yield return WaitGameSeconds(.05f);float slide=0,floor=M.player.position.y;var was=toes.Select(t=>t.position).ToArray();var ankleWas=ankles.Select(t=>t.position.y).ToArray();
+                for(float end=Time.time+.8f;Time.time<end;)
+                {
+                    yield return null;Joints();
+                    for(int i=0;i<2;i++)
+                    {
+                        Vector3 d=toes[i].position-was[i];d.y=0;if(Mathf.Max(toes[i].position.y,was[i].y)-floor<.045f&&Mathf.Max(ankles[i].position.y,ankleWas[i])-floor<.12f)slide+=d.magnitude;
+                        was[i]=toes[i].position;ankleWas[i]=ankles[i].position.y;
+                    }
+                }
+                Debug.Log($"LANDING STEPS slide {slide*100:F1} cm, knee {kneeMax:F0}, hip {hipMax:F0}, side {sideMax:F0}, ankle {ankleLo:F0}-{ankleHi:F0}");
+                Assert.Less(kneeMax,130);Assert.Less(hipMax,115);Assert.Less(sideMax,35);Assert.That(ankleLo,Is.GreaterThan(75));Assert.That(ankleHi,Is.LessThan(165));
+                Assert.Less(slide,.10f,"feet step into the stance, they do not slide there");
+            }
+            finally{Time.captureDeltaTime=oldCapture;InputSystem.onBeforeUpdate-=Pump;InputSystem.RemoveDevice(keys);keys=null;space=forward=false;RestoreInputRouting(routing);}
             yield return new ExitPlayMode();
         }
         [UnityTest]public IEnumerator SlopeJumpWeaponSwapsAndPausePreserveTheAirbornePhase()
