@@ -90,6 +90,29 @@ namespace ShadowVale.Map01.Tests
             yield return new ExitPlayMode();
         }
         [UnityTest]
+        public IEnumerator RifleMagazineStaysHiddenWhileTheK54GoesBackInItsHolster()
+        {
+            OpenSandbox();yield return new EnterPlayMode();yield return WaitForMap01Ready();Quiet();
+            var bag=M.GetComponent<Map01Inventory>();var motion=M.player.GetComponent<NamMotionRefresh>();
+            Assert.IsTrue(bag.Draw(Map01Inventory.Slot.Pistol));yield return WaitGameSeconds(1.5f);
+            Assert.IsTrue(bag.Draw(Map01Inventory.Slot.Primary));
+            int seen=0;float end=Time.time+3;
+            while(Time.time<end)
+            {
+                yield return null;
+                if(motion.MotionId!="pistol_holster"){if(seen>0)break;continue;}
+                seen++;
+                foreach(var r in M.ModernCombat.WeaponFor(WeaponKind.Rifle).GetComponentsInChildren<Renderer>())
+                    Assert.IsFalse(r.enabled,"Rifle part drawn while the pistol is being holstered: "+r.name);
+            }
+            Assert.Greater(seen,5,"The pistol holster must play on the way to the rifle.");yield return WaitGameSeconds(.5f);
+            var magazine=M.player.GetComponentInChildren<ReloadMagazineCarrier>();
+            Assert.IsNotNull(magazine.Magazine);Assert.IsTrue(magazine.Shown,"The magazine must come back with the rifle.");
+            // No lambdas over locals here: EnterPlayMode does not keep closures.
+            foreach(var r in M.ModernCombat.WeaponFor(WeaponKind.Rifle).GetComponentsInChildren<MeshRenderer>())Assert.IsTrue(r.enabled||r.name=="Muzzle flash","Rifle part must come back: "+r.name);
+            yield return new ExitPlayMode();
+        }
+        [UnityTest]
         public IEnumerator K54FiresOneRoundDealsConfiguredDamageAndSurvivesCrouchAndStoryInterruptions()
         {
             OpenSandbox();yield return new EnterPlayMode();yield return null;Quiet();

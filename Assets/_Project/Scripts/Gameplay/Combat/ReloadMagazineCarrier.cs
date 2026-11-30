@@ -58,6 +58,8 @@ namespace ShadowVale.Gameplay.Combat
         public bool Shown => _renderers.Length == 0 || _renderers[0].enabled;
         /// <summary>A shared full-body pose owns the detachable prop until it restores the original.</summary>
         public bool ExternalPose { get; set; }
+        /// <summary>The rifle is not being shown (another weapon is still going away): its magazine stays hidden with it.</summary>
+        public bool Hidden { get; set; }
 
         public Take[] Takes => _profile != null && _profile.takes.Length > 0 ? _profile.takes : takes;
 
@@ -170,7 +172,7 @@ namespace ShadowVale.Gameplay.Combat
         private void Show(bool visible)
         {
             bool activeModel = _rifle == null || _home == _rifle.ReloadModel || _home.IsChildOf(_rifle.ReloadModel);
-            foreach (Renderer r in _renderers) r.enabled = visible && activeModel;
+            foreach (Renderer r in _renderers) r.enabled = visible && activeModel && !Hidden;
         }
     }
 }

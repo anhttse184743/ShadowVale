@@ -32,7 +32,7 @@ namespace ShadowVale.Map01.Tests
             var d=Resources.Load<NamMotionData>("Characters/NamMotionV3");Assert.NotNull(d);
             Assert.AreEqual("77727ffeab59bf989dfd9fdd568fbe859ce35541ae6df2a92e6341a32c59ac2c",d.sourceHash);
             /* 29/11 Blender K-54 set (director-approved): 11 pistol takes re-pointed and appended, + pistol_kneel / pistol_kneel_fire: 49 -> 51 clips, 3312 -> 4826 frames */
-            Assert.AreEqual(51,d.clips.Length);Assert.AreEqual(51,d.clips.Select(c=>c.id).Distinct().Count());Assert.NotNull(d.Find("pistol_draw"));Assert.NotNull(d.Find("pistol_holster"));Assert.NotNull(d.Find("pistol_kneel"));Assert.NotNull(d.Find("pistol_kneel_fire"));/* T049 26/11: +K-54 draw, holster, appended after the v3 take: 3208 -> 3312 frames */Assert.AreEqual(62,d.bones.Length);Assert.AreEqual(4826,d.frames);Assert.AreEqual(60,d.fps);
+            /* 29/11 Blender knife set (director-approved): 8 knife takes re-pointed and appended, + knife_attack_move / knife_attack_crouch: 51 -> 53 clips, 4826 -> 5779 frames */ /* 29/11 one-handed K-54 movement (director-approved): 4 takes re-pointed, + pistol_aim_crouch / pistol_fire_walk / pistol_fire_crouch: 53 -> 56 clips, 5779 -> 6413 frames; then the new kneel (pistol_kneel / pistol_kneel_fire re-pointed): 6702 frames *//* 29/11 Blender jumps (unarmed, K-54, long gun) and throwables re-pointed, + jump_longgun and six carry loops: 56 -> 63 clips, 6702 -> 9252 frames */ Assert.AreEqual(99,d.clips.Length);Assert.AreEqual(99,d.clips.Select(c=>c.id).Distinct().Count());Assert.NotNull(d.Find("pistol_draw"));Assert.NotNull(d.Find("pistol_holster"));Assert.NotNull(d.Find("pistol_kneel"));Assert.NotNull(d.Find("pistol_kneel_fire"));/* T049 26/11: +K-54 draw, holster, appended after the v3 take: 3208 -> 3312 frames */Assert.AreEqual(62,d.bones.Length);Assert.NotNull(d.Find("knife_attack_move"));Assert.NotNull(d.Find("knife_attack_crouch"));Assert.AreEqual(12769/* 30/11: K-54 standing takes with human wrists appended; then the upright knife walk (+ knife_draw_move: 64 clips), then the K-54 draw / holster (+ knife_holster_move: 65 clips), then the crouched draws / holsters (4 takes: 69 clips) */,d.frames);Assert.AreEqual(60,d.fps);
             Assert.IsTrue(d.rootFlightRemoved&&d.rootXZRemoved);
             Assert.IsTrue(d.bones.Any(t=>t.name=="LeftForeArmTwist2")&&d.bones.Any(t=>t.name=="RightHandThumb3"));
             foreach(var t in d.bones){Assert.AreEqual(d.frames,t.poses.Length);foreach(var p in t.poses){Assert.IsFalse(float.IsNaN(p.position.x)||float.IsInfinity(p.position.y));Assert.That(Quaternion.Dot(p.rotation,p.rotation),Is.InRange(.98f,1.02f));}}
@@ -130,6 +130,19 @@ namespace ShadowVale.Map01.Tests
             M.Cinematic=false;yield return WaitGameSeconds(.25f);Assert.Greater(Motion.AppliedWeight,.9f);
             yield return new ExitPlayMode();
         }
+        [UnityTest]public IEnumerator CrouchedWeaponSwitchesPlayTheCrouchedTakes()
+        {
+            K54IntegrationTests.OpenSandbox();yield return new EnterPlayMode();yield return WaitForMap01Ready();Quiet();Floor();yield return WaitGameSeconds(.5f);
+            var bag=M.GetComponent<Map01Inventory>();M.ModernPlayer.RestoreMotion(true);M.Crouched=true;yield return WaitGameSeconds(.5f);Assert.IsTrue(M.ModernPlayer.IsSneaking);
+            string seen="";
+            for(int step=0;step<3;step++)
+            {
+                Assert.IsTrue(bag.Draw(step==1?Map01Inventory.Slot.Pistol:Map01Inventory.Slot.Knife));float end=Time.time+2.4f;
+                while(Time.time<end){yield return null;if(Motion.MotionId!=null&&!seen.EndsWith(" "+Motion.MotionId))seen+=" "+Motion.MotionId;}
+            }
+            StringAssert.Contains("knife_draw_crouch knife_crouch knife_holster_crouch pistol_draw_crouch pistol_crouch pistol_holster_crouch knife_draw_crouch knife_crouch",seen);
+            Assert.AreEqual("Knife",Motion.ActiveProp);yield return new ExitPlayMode();
+        }
         [UnityTest]public IEnumerator ThrowCancelReleaseAndCrouchUseApprovedPropsAndReleaseOnce()
         {
             K54IntegrationTests.OpenSandbox();yield return new EnterPlayMode();yield return WaitForMap01Ready();Quiet();Floor();yield return WaitGameSeconds(.5f);
@@ -151,12 +164,12 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(held.gameObject.activeSelf);Assert.AreEqual(count-1,bag.Count("grenade_f1"));Photo("08-f1-release");
             yield return WaitGameSeconds(.95f);Assert.IsTrue(held.gameObject.activeSelf);
             M.ModernPlayer.RestoreMotion(true);bag.Add("smoke_bomb",1);bag.SelectThrowable("smoke_bomb");yield return WaitGameSeconds(.25f);
-            Assert.AreEqual("smoke_crouch_prepare",Motion.MotionId);Assert.AreEqual("Smoke",Motion.ActiveProp);Photo("09-smoke-crouch");
+            StringAssert.IsMatch("^smoke_crouch(gun|knife)?_prepare$",Motion.MotionId);Assert.AreEqual("Smoke",Motion.ActiveProp);Photo("09-smoke-crouch");
             Assert.IsTrue(bag.Draw(Map01Inventory.Slot.Primary));yield return WaitGameSeconds(.2f);Assert.IsNull(Motion.ActiveProp);
             bag.Add("stone",2);bag.SelectThrowable("stone");yield return WaitGameSeconds(.2f);
-            Assert.AreEqual("stone_crouch_prepare",Motion.MotionId);Assert.AreEqual("Stone",Motion.ActiveProp);Photo("12-stone-crouch");
+            StringAssert.IsMatch("^stone_crouch(gun|knife)?_prepare$",Motion.MotionId);Assert.AreEqual("Stone",Motion.ActiveProp);Photo("12-stone-crouch");
             int stones=bag.Count("stone");Assert.IsTrue(M.GetComponent<Map01StoneThrow>().ThrowAt(M.player.position+M.player.forward*8));yield return WaitGameSeconds(.35f);
-            Assert.AreEqual("stone_crouch_throw",Motion.MotionId);Assert.AreEqual(stones-1,bag.Count("stone"));
+            StringAssert.IsMatch("^stone_crouch(gun|knife)?_throw$",Motion.MotionId);Assert.AreEqual(stones-1,bag.Count("stone"));
             Assert.IsFalse(M.player.GetComponentsInChildren<Transform>(true).First(t=>t.name=="stone in hand").gameObject.activeSelf);
             yield return new ExitPlayMode();
         }
