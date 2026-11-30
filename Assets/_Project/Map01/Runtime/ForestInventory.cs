@@ -141,7 +141,7 @@ namespace ShadowVale.Map01
         public static string[] BenchFacts(string outputId)
         {
             switch (outputId) {
-                case "medkit_small": return new[] { "Hồi 45 máu", "Phím H" };
+                case "medkit_small": return new[] { $"Hồi {PublishedContent.HealAmount(outputId, 45):0.##} máu", "Phím H" };
                 case "repair_kit": return new[] { "+35% độ bền", "Sửa dã chiến" };
                 case "smoke_bomb": return new[] { "Khói 4 m · 15 giây", "Giữ/thả chuột trái" };
                 case "grenade_f1": return new[] { $"Chết {Map01StoneThrow.KillRadius:0} m · thương {Map01StoneThrow.WoundRadius:0} m", "Nổ khi chạm đất" };

@@ -32,6 +32,35 @@ namespace ShadowVale.Map01.Tests
         public void TearDown() => ServiceLocator.Unregister<ContentService>();
 
         [Test]
+        public void PublishedConsumablesKeepLegacyFallbackAndHonorZeroHealing()
+        {
+            var service = new ContentService();
+            var bundle = Imported();
+            bundle.ContentVersionId = "qa-published";
+            bundle.Consumables.Clear();
+            service.Apply(bundle, "backend");
+            ServiceLocator.Register(service);
+            Assert.AreEqual(45f, PublishedContent.HealAmount("medkit_small", 45f));
+            Assert.AreEqual(3f, PublishedContent.UseSeconds("medkit_small", 3f));
+            bundle.Consumables.Add(new ConsumableDefinition { Id = "medkit_small", HealHp = 46, UseSeconds = 3.2f });
+            Assert.AreEqual(46f, PublishedContent.HealAmount("medkit_small", 45f));
+            Assert.AreEqual(3.2f, PublishedContent.UseSeconds("medkit_small", 3f));
+            bundle.Consumables[0].HealHp = 0;
+            Assert.AreEqual(0f, PublishedContent.HealAmount("medkit_small", 45f));
+            StringAssert.Contains("0", ForestInventory.BenchFacts("medkit_small")[0]);
+        }
+
+        [Test]
+        public void M16NoiseUsesItsOwnPublishedProfile()
+        {
+            var bundle = Local();
+            bundle.weapons.Single(w => w.id == "rifle_standard").noise_radius = 14;
+            bundle.weapons.Single(w => w.id == "rifle_m16").noise_radius = 31;
+            Assert.AreEqual(31f, PublishedContent.WeaponNoise(bundle, "rifle_m16", 14));
+            Assert.AreEqual(14f, PublishedContent.WeaponNoise(bundle, "missing", 14));
+        }
+
+        [Test]
         public void KnifeSwingUsesPublishedBalanceAndKeepsPrefabDefaultsForOldBundles()
         {
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Items/W_Knife.prefab");

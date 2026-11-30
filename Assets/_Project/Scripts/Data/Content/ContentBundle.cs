@@ -19,6 +19,7 @@ namespace ShadowVale.Data.Content
 
         public List<ItemDefinition> Items { get; set; } = new();
         public List<WeaponDefinition> Weapons { get; set; } = new();
+        public List<ConsumableDefinition> Consumables { get; set; } = new();
         public List<EnemyArchetype> EnemyArchetypes { get; set; } = new();
         public List<LootTable> LootTables { get; set; } = new();
         public List<CraftRecipe> CraftRecipes { get; set; } = new();
@@ -39,5 +40,16 @@ namespace ShadowVale.Data.Content
         public int BaseValue { get; set; }
         public string Rarity { get; set; }
         public JObject Stats { get; set; }
+    }
+
+    // Giu thong so vat pham su dung tu bundle de gameplay khong bo qua thay doi tren web.
+    public sealed class ConsumableDefinition
+    {
+        public string Id { get; set; }
+        public int HealHp { get; set; }
+        public int RestoreStamina { get; set; }
+        public float UseSeconds { get; set; }
+        public List<string> Cures { get; set; } = new();
+        public JObject ExtraEffects { get; set; }
     }
 }
