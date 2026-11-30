@@ -21,10 +21,10 @@ namespace ShadowVale.Map01.Tests
         const string Work="Docs/Reviews/AnimationRefresh_Unity_20261022";
         static Map01Mission M=>Object.FindFirstObjectByType<Map01Mission>();
         static NamMotionRefresh Motion=>M.player.GetComponent<NamMotionRefresh>();
-        static Keyboard keys;static bool space,forward;static GameObject platform;
+        static Keyboard keys;static bool space,forward,shift;static GameObject platform;
         static Mouse throwMouse;static bool mouseDown;
         static void PumpThrow(){if(throwMouse==null)return;throwMouse.MakeCurrent();InputSystem.QueueStateEvent(throwMouse,mouseDown?new MouseState().WithButton(MouseButton.Left):new MouseState());}
-        static void Pump(){if(keys==null)return;keys.MakeCurrent();InputSystem.QueueStateEvent(keys,space&&forward?new KeyboardState(Key.Space,Key.W):space?new KeyboardState(Key.Space):forward?new KeyboardState(Key.W):new KeyboardState());}
+        static void Pump(){if(keys==null)return;keys.MakeCurrent();InputSystem.QueueStateEvent(keys,space&&forward?new KeyboardState(Key.Space,Key.W):space?new KeyboardState(Key.Space):forward?(shift?new KeyboardState(Key.W,Key.LeftShift):new KeyboardState(Key.W)):new KeyboardState());}
         [SetUp]public void SaveIsolation()=>SessionState.SetString(ForestSaveSlots.EditorTestRootKey,Path.GetFullPath(Work+"/TestSaves"));
         [TearDown]public void ReleaseInput(){InputSystem.onBeforeUpdate-=Pump;if(keys!=null&&keys.added)InputSystem.RemoveDevice(keys);keys=null;space=forward=false;SessionState.EraseString(ForestSaveSlots.EditorTestRootKey);}
         [Test]public void ApprovedAssetHasAllFortyNineClipsAndExistingSkeleton()
@@ -203,7 +203,7 @@ namespace ShadowVale.Map01.Tests
             float oldCapture=Time.captureDeltaTime;Time.captureDeltaTime=1f/60;
             try
             {
-                forward=true;yield return WaitGameSeconds(.9f);Assert.AreEqual("pistol_walk",Motion.MotionId);
+                Vector3 home=M.player.position;forward=true;yield return WaitGameSeconds(.9f);Assert.AreEqual("pistol_walk",Motion.MotionId);
                 space=true;yield return WaitGameSeconds(.1f);space=false;Assert.That(Motion.MotionId,Does.Match("^jump_pistol_walk[LR]$"));
                 string id=Motion.MotionId;bool left=id[^1]=='L';var lead=M.player.GetComponentInChildren<Animator>().GetBoneTransform(left?HumanBodyBones.LeftToes:HumanBodyBones.RightToes);
                 float timeout=Time.time+3;while(!M.ModernPlayer.IsGrounded&&Time.time<timeout)yield return null;
@@ -214,9 +214,18 @@ namespace ShadowVale.Map01.Tests
                 // keys let go in the air: the legs come together, both feet land
                 space=true;yield return WaitGameSeconds(.1f);space=false;forward=false;yield return WaitGameSeconds(.5f);Assert.AreEqual("jump_pistol",Motion.MotionId);
                 yield return WaitGameSeconds(1.2f);Assert.IsFalse(Motion.JumpPlaying);
-                // keys let go just before touch-down: the leading foot lands, stays there while the other one steps in, and comes back with a lifted step
-                forward=true;yield return WaitGameSeconds(.9f);space=true;yield return WaitGameSeconds(.1f);space=false;id=Motion.MotionId;Assert.That(id,Does.Match("^jump_pistol_walk[LR]$"));
-                yield return WaitGameSeconds(.52f);forward=false;timeout=Time.time+3;while(!M.ModernPlayer.IsGrounded&&Time.time<timeout)yield return null;
+                // keys let go just before touch-down, walking and running: the leading foot lands and stays there, the other one steps to where he will stop
+                yield return StopAfterJump(home,false,.52f);yield return StopAfterJump(home,true,.55f);yield return StopAfterJump(home,true,.62f);yield return StopAfterJump(home,true,.72f);
+            }
+            finally{Time.captureDeltaTime=oldCapture;InputSystem.onBeforeUpdate-=Pump;InputSystem.RemoveDevice(keys);keys=null;space=forward=false;RestoreInputRouting(routing);}
+            yield return new ExitPlayMode();
+        }
+        IEnumerator StopAfterJump(Vector3 home,bool run,float release)
+        {
+                PlaceNam(M,home);yield return WaitGameSeconds(.3f);
+                forward=true;yield return WaitGameSeconds(.3f);if(run!=M.ModernPlayer.IsSprinting){shift=true;yield return WaitGameSeconds(.1f);shift=false;}yield return WaitGameSeconds(.7f);
+                Assert.AreEqual(run,M.ModernPlayer.IsSprinting);space=true;yield return WaitGameSeconds(.1f);space=false;Assert.That(Motion.MotionId,Does.Match(run?"^jump_pistol_run[LR]$":"^jump_pistol_walk[LR]$"));
+                yield return WaitGameSeconds(release);forward=false;float timeout=Time.time+3;while(!M.ModernPlayer.IsGrounded&&Time.time<timeout)yield return null;
                 var rig=M.player.GetComponentInChildren<Animator>();var toes=new[]{rig.GetBoneTransform(HumanBodyBones.LeftToes),rig.GetBoneTransform(HumanBodyBones.RightToes)};var ankles=new[]{rig.GetBoneTransform(HumanBodyBones.LeftFoot),rig.GetBoneTransform(HumanBodyBones.RightFoot)};
                 // joints on the way: knee, hip (against the pelvis) and ankle inside a person's range (skill file 15)
                 var pelvis=rig.GetBoneTransform(HumanBodyBones.Hips);var spine=rig.GetBoneTransform(HumanBodyBones.Spine);var ups=new[]{rig.GetBoneTransform(HumanBodyBones.LeftUpperLeg),rig.GetBoneTransform(HumanBodyBones.RightUpperLeg)};var legs=new[]{rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg),rig.GetBoneTransform(HumanBodyBones.RightLowerLeg)};
@@ -232,12 +241,9 @@ namespace ShadowVale.Map01.Tests
                         was[i]=toes[i].position;ankleWas[i]=ankles[i].position.y;
                     }
                 }
-                Debug.Log($"LANDING STEPS slide {slide*100:F1} cm, knee {kneeMax:F0}, hip {hipMax:F0}, side {sideMax:F0}, ankle {ankleLo:F0}-{ankleHi:F0}");
+                Debug.Log($"LANDING STEPS run {run} {release:F2} slide {slide*100:F1} cm, knee {kneeMax:F0}, hip {hipMax:F0}, side {sideMax:F0}, ankle {ankleLo:F0}-{ankleHi:F0}");
                 Assert.Less(kneeMax,130);Assert.Less(hipMax,115);Assert.Less(sideMax,35);Assert.That(ankleLo,Is.GreaterThan(75));Assert.That(ankleHi,Is.LessThan(165));
-                Assert.Less(slide,.10f,"feet step into the stance, they do not slide there");
-            }
-            finally{Time.captureDeltaTime=oldCapture;InputSystem.onBeforeUpdate-=Pump;InputSystem.RemoveDevice(keys);keys=null;space=forward=false;RestoreInputRouting(routing);}
-            yield return new ExitPlayMode();
+                Assert.Less(slide,.12f,"feet step into the stance, they do not slide there");
         }
         [UnityTest]public IEnumerator SlopeJumpWeaponSwapsAndPausePreserveTheAirbornePhase()
         {

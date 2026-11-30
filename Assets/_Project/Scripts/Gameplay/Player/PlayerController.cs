@@ -69,6 +69,20 @@ namespace ShadowVale.Gameplay.Player
 
         /// <summary>Metres per second on the ground plane.</summary>
         public float PlanarSpeed { get; private set; }
+
+        /// <summary>The rifle's run-to-stop clip is playing: the body slides out on its curve, the clip's own feet brake.</summary>
+        public bool Braking => _brakeTime >= 0f;
+
+        /// <summary>The ground he still covers, from where he is, if no move key is pressed again (zero while one is held).</summary>
+        public Vector3 StopTravel
+        {
+            get
+            {
+                float v = Mathf.Min(PlanarSpeed, _planarVelocity.magnitude);
+                if (MoveHeld || v < .01f) return Vector3.zero;
+                return _planarVelocity.normalized * Mathf.Max(0f, v * v / (2f * acceleration) - v * Time.deltaTime * .5f);
+            }
+        }
         public System.Func<bool> InputAllowed { get; set; }
         public System.Func<bool> SprintAllowed { get; set; }
         // A nearby ladder may consume Space before stance changes and jumping.

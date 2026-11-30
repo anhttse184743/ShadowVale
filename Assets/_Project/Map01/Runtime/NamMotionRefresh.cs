@@ -252,14 +252,17 @@ namespace ShadowVale.Map01
         static string PropKey(string key)=>key=="f1"?"F1":key=="smoke"?"Smoke":key=="stone"?"Stone":key=="knife"?"Knife":key=="pistol"?"Pistol":null;
         void LateUpdate()
         {
-            steps?.ReadAnimator();Drive();
+            steps?.ReadAnimator(AnimatorStands&&!jumping&&!landing&&motor.PlanarSpeed<.05f&&motor.IsGrounded&&!motor.IsSneaking&&!motor.IsProne&&!combat.IsAiming?1+(int)combat.EquippedKind:0);Drive();
             if(Data==null||steps==null)return;
             if(!Ready||proneMotion!=null&&proneMotion.PoseWeight>0)steps.Cancel();
-            steps.Apply(motor.MoveHeld&&motor.PlanarSpeed>.3f||jumping,AnimatorStands);
+            steps.Apply(motor.MoveHeld&&motor.PlanarSpeed>.3f||jumping,AnimatorStands?1+(int)combat.EquippedKind:0,motor.StopTravel);
         }
         bool AnimatorStands=>!ControlsThrowable&&!ControlsPistol&&!ControlsKnife;
         // Keys let go (or walked into something): he is coming to a stop within a stride, and lands to stand. Faster than that he runs it off.
-        bool Stopping=>motor.PlanarSpeed<.6f||!motor.MoveHeld&&motor.PlanarSpeed<2.6f;
+        // 30/11: from a run as well (StopTravel: up to a metre): the foot that lands holds, the other steps out to where he will stop.
+        bool Stopping=>motor.PlanarSpeed<.6f||!motor.MoveHeld&&!motor.Braking&&motor.PlanarSpeed<5.2f;
+        // While the legs take their stopping steps the rest of him is already coming to stand, not still walking.
+        float PoseSpeed=>steps!=null&&steps.Active&&!motor.MoveHeld&&!motor.IsSneaking?0:motor.PlanarSpeed;
         const float AirBrake=14; // PlayerController's acceleration: what the speed loses each second
         void Drive()
         {
@@ -313,13 +316,13 @@ namespace ShadowVale.Map01
                     jumping=false;landing=true;landedAt=Time.time;
                     // He comes down at the speed he has now: stopped in the air, on both feet; off and running, on the leading one.
                     string gait=MoveGait(travel);
-                    if(Stopping){if(moveJump!=null||AnimatorStands&&!motor.MoveHeld)steps.Begin(moveJump==null?-1:moveJump[^1]=='L'?0:1);gait=null;}
+                    if(Stopping){if(moveJump!=null||AnimatorStands&&!motor.MoveHeld)steps.Begin(moveJump==null?-1:moveJump[^1]=='L'?0:1,true);gait=null;}
                     if(gait==null)moveJump=null;else if(moveJump==null)moveJump=gait;else if(!moveJump.StartsWith(gait,StringComparison.Ordinal))moveJump=gait+moveJump[^1];
                     movedJump|=moveJump!=null;
                     if(MotionId!=null&&SourceFrame<Clip(MotionId).start+48){Array.Copy(last,previous,last.Length);transitionAt=Time.time;blendSeconds=MinBlend;} // down early (a step up): no jump in the pose
                 }
             }
-            else if(landing&&moveJump!=null&&Stopping){moveJump=null;steps.Begin(-1);} // let go just after touching down
+            else if(landing&&moveJump!=null&&Stopping){moveJump=null;steps.Begin(-1,false);} // let go just after touching down
             if(landing&&Time.time-landedAt>=28f/60)landing=false;
             if(throwable||jumping||landing||combat.IsAiming||combat.IsReloading)holsterAt=-100;
             grounded=nowGrounded;
@@ -350,14 +353,14 @@ namespace ShadowVale.Map01
             {
                 // Blender 30/11 (director-approved): walking or running upright, the holster plays over the knife's own steps (hips to the
                 // front). Over the Animator's legs (hips ~45 deg to his right) the whole chest turned away.
-                bool strideHolster=motor.PlanarSpeed>.05f&&!motor.IsSneaking&&clips.ContainsKey("knife_holster_move");
+                bool strideHolster=PoseSpeed>.05f&&!motor.IsSneaking&&clips.ContainsKey("knife_holster_move");
                 id=strideHolster?"knife_holster_move":Crouched("knife_holster");frame=Clip(id).At(Time.time-holsterAt);prop="Knife";
-                if(strideHolster||id=="knife_holster_crouch")bodyFrame=MotionFrame(Locomotion("knife"));else if(motor.PlanarSpeed>.05f)bodyFrame=-2;else if(motor.IsSneaking)bodyFrame=CrouchLegs();
+                if(strideHolster||id=="knife_holster_crouch")bodyFrame=MotionFrame(Locomotion("knife"));else if(PoseSpeed>.05f)bodyFrame=-2;else if(motor.IsSneaking)bodyFrame=CrouchLegs();
             }
             else if(pistolHolstering)
             {
                 id=Crouched("pistol_holster");frame=Clip(id).At(Time.time-pistolHolsterAt);
-                if(motor.PlanarSpeed>.05f||motor.IsSneaking)bodyFrame=MotionFrame(Locomotion("pistol"));
+                if(PoseSpeed>.05f||motor.IsSneaking)bodyFrame=MotionFrame(Locomotion("pistol"));
             }
             else if(throwable)
             {
@@ -376,17 +379,17 @@ namespace ShadowVale.Map01
                 else{id=prefix+"prepare";frame=newThrows?Clip(prefix+"carry").At(clock,true):Clip(id).start;}
                 if(motor.IsSneaking&&!ownLegs)bodyFrame=MotionFrame(Locomotion(newThrows&&combat.EquippedKind==WeaponKind.Knife?"knife":"pistol"));
                 else if(newThrows)bodyFrame=frame;
-                else if(motor.PlanarSpeed>.05f)bodyFrame=-2;
+                else if(PoseSpeed>.05f)bodyFrame=-2;
             }
             else if(pistolOn)
             {
                 bool levelled=combat.IsAiming||Time.time-lastShot<.6f;
                 // TAM mocap 28/11: crouched and still, the levelled K-54 is fired from one knee (S6), legs and all.
-                bool kneel=motor.IsSneaking&&motor.PlanarSpeed<=.05f&&clips.ContainsKey("pistol_kneel")&&clips.ContainsKey("pistol_kneel_fire");
+                bool kneel=motor.IsSneaking&&PoseSpeed<=.05f&&clips.ContainsKey("pistol_kneel")&&clips.ContainsKey("pistol_kneel_fire");
                 aim=Mathf.MoveTowards(aim,levelled?1:0,Time.deltaTime/.35f);
                 // Blender 29/11 (director-approved): on the move the K-54 is a one-handed weapon. The two-handed raise / lower / aim /
                 // fire belong to standing still; moving, the aim and the shot have their own one-handed takes on the same step clock.
-                bool oneHand=motor.PlanarSpeed>.05f&&clips.ContainsKey("pistol_fire_walk")&&clips.ContainsKey("pistol_fire_crouch")&&clips.ContainsKey("pistol_aim_crouch");
+                bool oneHand=PoseSpeed>.05f&&clips.ContainsKey("pistol_fire_walk")&&clips.ContainsKey("pistol_fire_crouch")&&clips.ContainsKey("pistol_aim_crouch");
                 if(oneHand)aim=levelled?1:0; // stopping goes straight to the standing aim or the one-handed carry, never through the two-handed raise / lower
                 bool drawing=HasPistolDraw&&Time.time>=pistolDrawAt&&Time.time-pistolDrawAt<Clip("pistol_draw").Seconds&&!levelled&&!combat.IsReloading;
                 if(drawing){id=Crouched("pistol_draw");frame=Clip(id).At(Time.time-pistolDrawAt);pistolHidden=frame<ClipEvent(id);}
@@ -396,13 +399,13 @@ namespace ShadowVale.Map01
                 else if(Time.time-lastShot<combat.WeaponFor(WeaponKind.Pistol).Cooldown){id=oneHand?motor.IsSneaking?"pistol_fire_crouch":"pistol_fire_walk":kneel?"pistol_kneel_fire":"pistol_fire";frame=Clip(id).At(Time.time-lastShot);}
                 else if(oneHand&&levelled){id=motor.IsSneaking?"pistol_aim_crouch":"pistol_aim_walk";frame=MotionFrame(id);}
                 else if(!oneHand&&aim>0&&aim<1){id=levelled?"pistol_raise":"pistol_lower";frame=Clip(id).Normalized(levelled?aim:1-aim);}
-                else if(!oneHand&&aim>=1){id=kneel?"pistol_kneel":motor.PlanarSpeed>.05f&&!motor.IsSneaking?"pistol_aim_walk":"pistol_aim";frame=Clip(id).At(clock,true);}
+                else if(!oneHand&&aim>=1){id=kneel?"pistol_kneel":PoseSpeed>.05f&&!motor.IsSneaking?"pistol_aim_walk":"pistol_aim";frame=Clip(id).At(clock,true);}
                 else{id=Locomotion("pistol");frame=MotionFrame(id);}
                 wasReloading=combat.IsReloading;prop="Pistol";
                 // TAM Blender 29/11: standing still, the aim / fire / raise / lower takes carry their own legs (the approved
                 // Isosceles stance: feet a little wider than the shoulders, knees soft); moving or crouched, the legs stay the
                 // locomotion's.
-                bool standAim=!motor.IsSneaking&&motor.PlanarSpeed<=.05f&&(id=="pistol_aim"||id=="pistol_fire"||id=="pistol_raise"||id=="pistol_lower");
+                bool standAim=!motor.IsSneaking&&PoseSpeed<=.05f&&(id=="pistol_aim"||id=="pistol_fire"||id=="pistol_raise"||id=="pistol_lower");
                 bodyFrame=Kneels(id)?Clip("pistol_kneel").At(clock,true):standAim?frame:MotionFrame(Locomotion("pistol"));
             }
             else if(knife)
@@ -410,9 +413,9 @@ namespace ShadowVale.Map01
                 prop="Knife";
                 // Blender knife set 29/11 (director-approved): standing still the stab is the whole body (the lunge's own legs); walking or crouched the chest and arms
                 // play over the legs of the locomotion, from the take built on forward-facing hips.
-                bool stabStill=!motor.IsSneaking&&motor.PlanarSpeed<=.05f;
+                bool stabStill=!motor.IsSneaking&&PoseSpeed<=.05f;
                 if(Time.time-lastKnife<Clip("knife_attack").Seconds){id=motor.IsSneaking&&clips.ContainsKey("knife_attack_crouch")?"knife_attack_crouch":!stabStill&&clips.ContainsKey("knife_attack_move")?"knife_attack_move":"knife_attack";frame=Clip(id).At(Time.time-lastKnife);}
-                else if(Time.time-drawAt<1){id=!motor.IsSneaking&&motor.PlanarSpeed>.05f&&clips.ContainsKey("knife_draw_move")?"knife_draw_move":Crouched("knife_draw");frame=Clip(id).At(Time.time-drawAt);}
+                else if(Time.time-drawAt<1){id=!motor.IsSneaking&&PoseSpeed>.05f&&clips.ContainsKey("knife_draw_move")?"knife_draw_move":Crouched("knife_draw");frame=Clip(id).At(Time.time-drawAt);}
                 else{id=Locomotion("knife");frame=MotionFrame(id);}
                 bodyFrame=id=="knife_attack"&&clips.ContainsKey("knife_attack_move")?frame:MotionFrame(Locomotion("knife"));
             }
@@ -436,7 +439,7 @@ namespace ShadowVale.Map01
             // Walking with a throwable: the legs, the trunk and the free arm are the Blender one-handed walk's (K-54 set), the throwing arm keeps the
             // thing; on the Animator's legs the trunk leaned back. A wind-up or a throw on the move takes the whole upper body.
             bool throwPose=newThrows&&throwable&&!jumping&&!landing;
-            throwWalk=Mathf.MoveTowards(throwWalk,throwPose&&motor.PlanarSpeed>.05f?1:0,Time.deltaTime/.2f);if(throwable&&landing&&moveJump!=null&&motor.PlanarSpeed>.05f)throwWalk=1; // he lands in the walk
+            throwWalk=Mathf.MoveTowards(throwWalk,throwPose&&PoseSpeed>.05f?1:0,Time.deltaTime/.2f);if(throwable&&landing&&moveJump!=null&&PoseSpeed>.05f)throwWalk=1; // he lands in the walk
             throwBusy=Mathf.MoveTowards(throwBusy,throwPose&&(holding||actions.ThrowableReleasing)?1:0,Time.deltaTime/.2f);
             float walkFrame=throwPose&&throwWalk>0?MotionFrame(Locomotion(motor.IsSneaking&&combat.EquippedKind==WeaponKind.Knife?"knife":"pistol")):-1,walkBody=Mathf.SmoothStep(0,1,throwWalk),walkUpper=walkBody*(1-Mathf.SmoothStep(0,1,throwBusy));
             // A throw's chest keeps its own lean whatever the hips under it do (the walk's and the crouch's hips tip differently from the throw's):
@@ -464,7 +467,7 @@ namespace ShadowVale.Map01
                 if(walkFrame>=0&&!rightArm[i]){float ww=upper[i]?walkUpper:walkBody;if(ww>0)pose=Map01PistolAnimationData.Pose.Mix(pose,Data.bones[i].At(walkFrame),ww);}
                 if(ownHips){if(i==hipsAt)pose.rotation=bones[i].localRotation;else if(i==legAt[0]||i==legAt[1])pose.rotation=hipsTurn*pose.rotation;}
                 // 29/11: with the knife the landing settles into the knife's own stance; settling into the Animator's turned the chest ~70 deg away.
-                if(landing&&!upper[i])pose=Map01PistolAnimationData.Pose.Mix(pose,knife&&!throwable&&clips.ContainsKey("knife_attack_move")?Data.bones[i].At(MotionFrame(Locomotion("knife"))):throwable&&newThrows&&moveJump==null&&motor.PlanarSpeed<=.05f?Data.bones[i].At(Clip(ThrowableKey()+"_carry").At(clock,true)):(pistolOn&&!throwable||throwable&&moveJump!=null)&&clips.ContainsKey("jump_longgun")?Data.bones[i].At(MotionFrame(Locomotion("pistol"))):Map01PistolAnimationData.Pose.Read(bones[i]),moveJump!=null?Mathf.SmoothStep(0,1,(Time.time-landedAt-(motor.PlanarSpeed>.05f&&bodyWeight>0?.18f:.06f))/.28f):Mathf.SmoothStep(0,1,(Time.time-landedAt-.18f)/.28f));
+                if(landing&&!upper[i])pose=Map01PistolAnimationData.Pose.Mix(pose,knife&&!throwable&&clips.ContainsKey("knife_attack_move")?Data.bones[i].At(MotionFrame(Locomotion("knife"))):throwable&&newThrows&&moveJump==null&&PoseSpeed<=.05f?Data.bones[i].At(Clip(ThrowableKey()+"_carry").At(clock,true)):(pistolOn&&!throwable||throwable&&moveJump!=null)&&clips.ContainsKey("jump_longgun")?Data.bones[i].At(MotionFrame(Locomotion("pistol"))):Map01PistolAnimationData.Pose.Read(bones[i]),moveJump!=null?Mathf.SmoothStep(0,1,(Time.time-landedAt-(PoseSpeed>.05f&&bodyWeight>0?.18f:.06f))/.28f):Mathf.SmoothStep(0,1,(Time.time-landedAt-.18f)/.28f));
                 pose=Map01PistolAnimationData.Pose.Mix(previous[i],pose,stepIn&&!upper[i]?Mathf.SmoothStep(0,1,(Time.time-transitionAt)/.3f):blend);last[i]=pose;
                 if(pw>=1)continue;
                 if(pw>0)pose=Map01PistolAnimationData.Pose.Mix(pose,Map01PistolAnimationData.Pose.Read(bones[i]),pw);
@@ -476,7 +479,7 @@ namespace ShadowVale.Map01
                 float enter=Mathf.SmoothStep(0f,1f,(Time.time-heldAt)/.35f);
                 float weight=holding?enter:enter*(1f-Mathf.SmoothStep(0f,1f,(elapsed-.50f)/.15f));
                 v41Layer.Apply(1f+elapsed*30f,weight);
-            } else if(throwable && motor.IsSneaking && pw<.01f && !jumping && !landing) V38Arms(motor.PlanarSpeed>.05f); else v38Weight=0f;
+            } else if(throwable && motor.IsSneaking && pw<.01f && !jumping && !landing) V38Arms(PoseSpeed>.05f); else v38Weight=0f;
             ActiveProp=prop;
             foreach(var entry in props)
             {
@@ -501,7 +504,7 @@ namespace ShadowVale.Map01
             :combat.EquippedKind==WeaponKind.Pistol?MotionFrame(Locomotion("pistol")):-2;
         // Blender 30/11 (director-approved): crouched, the draws and holsters have their own takes on the crouch's trunk; the standing ones straightened him up.
         string Crouched(string id)=>motor.IsSneaking&&clips.ContainsKey(id+"_crouch")?id+"_crouch":id;
-        string Locomotion(string kind)=>motor.IsSneaking?kind+"_crouch":motor.PlanarSpeed>.05f?kind+(motor.IsSprinting?"_run":"_walk"):kind+(kind=="knife"?"_idle":"_carry");
+        string Locomotion(string kind)=>motor.IsSneaking?kind+"_crouch":PoseSpeed>.05f?kind+(motor.IsSprinting?"_run":"_walk"):kind+(kind=="knife"?"_idle":"_carry");
         float MotionSeconds()=>gaitClock;
         string MoveGait(Vector3 travel)=>clips.ContainsKey("jump_unarmed_walkL")&&motor.PlanarSpeed>.6f&&Vector3.Dot(travel.normalized,motor.transform.forward)>.7f?motor.PlanarSpeed>4?"_run":"_walk":null;
         // The knee that drives up (and the foot that will land): the take whose legs are nearer to the ones he has now, so neither leg swings through.
@@ -525,7 +528,7 @@ namespace ShadowVale.Map01
             var next=actor.GetNextAnimatorStateInfo(0);if(!next.loop)return;
             animatorSynced=true;actor.CrossFadeInFixedTime(next.fullPathHash,.08f,0,((moveJump.StartsWith("_run",StringComparison.Ordinal)?moveJump[^1]=='L'?.355f:.84f:moveJump[^1]=='L'?.39f:.9f)+(Time.time-landedAt)/Mathf.Max(.1f,next.length))*next.length);
         }
-        float MotionFrame(string id)=>Clip(id).At(motor.PlanarSpeed>.05f?MotionSeconds():id.EndsWith("_crouch")?0:clock,true);
+        float MotionFrame(string id)=>Clip(id).At(PoseSpeed>.05f?MotionSeconds():id.EndsWith("_crouch")?0:clock,true);
         void ApplyProp(PropPlayer prop,float frame,bool released)
         {
             for(int i=0;i<prop.parts.Length;i++)
