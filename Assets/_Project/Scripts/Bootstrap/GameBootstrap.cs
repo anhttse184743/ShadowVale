@@ -21,7 +21,8 @@ namespace ShadowVale.Bootstrap
         public ContentService Content { get; private set; }
         public string MenuContentMessage { get; private set; }
         public bool MenuCanRetry { get; private set; }
-        public bool MenuPlayBlocked => _fetch != null || MenuCanRetry || !Content.IsLoaded;
+        // Co bundle cache hoac fallback thi loi cap nhat khong duoc chan gameplay.
+        public bool MenuPlayBlocked => !Content.IsLoaded;
 
         private BundleCache _cache;
         private BackendClient _client;
