@@ -11,7 +11,8 @@ namespace ShadowVale.Map01
         private static readonly string[] SettingNames = { "ÂM LƯỢNG", "ĐỘ NHẠY CHUỘT", "HIỂN THỊ", "ĐỘ PHÂN GIẢI", "ĐỒNG BỘ DỌC (VSYNC)", "CHẤT LƯỢNG ĐỒ HOẠ", "MÀU PHIM" };
 
         /// <summary>The main-menu row "Cài đặt" sits on, so Esc from the page lands back on it.</summary>
-        private int SettingsIndex => 3;
+        private const int TitleSettingsIndex = 3;
+        private int SettingsIndex => HasGameplay ? PauseSettingsIndex : TitleSettingsIndex;
         private void OpenSettings() { settings = true; selected = 0; message = null; }
         private void CloseSettings() { settings = false; selected = SettingsIndex; }
 

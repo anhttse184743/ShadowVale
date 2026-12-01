@@ -50,7 +50,10 @@ public sealed class Map02CursorOwnershipTests:ForestSceneTestBase {
   IEnumerator Click(Vector2 p){yield return Pointer(p,EventType.MouseDown);yield return Pointer(p,EventType.MouseUp);}
   try{
    File.WriteAllText(folder+"/cursor.txt",string.Join("\n",Object.FindObjectsByType<ThirdPersonCamera>(FindObjectsSortMode.None).Select(x=>$"camera={x.name} driver={x.enabled} renders={x.GetComponent<Camera>().enabled} gate={(x.InputAllowed!=null?x.InputAllowed().ToString():"none")}"))+"\n");
-   yield return Escape();Assert.True(ForestMenu.Visible);Assert.True(m.Paused);yield return Click(new Vector2(380,377));
+   yield return Escape();Assert.True(ForestMenu.Visible);Assert.True(m.Paused);
+   var backdrop=typeof(ForestMenu).GetField("pauseBackdrop",F).GetValue(menu) as RenderTexture;
+   Assert.True(backdrop!=null&&backdrop.IsCreated(),"The pause HUD captures the Map 2 camera.");
+   yield return Click(new Vector2(800,501));
    Assert.True((bool)typeof(ForestMenu).GetField("browser",F).GetValue(menu),"The real Lưu game click opens the slot browser");yield return Click(new Vector2(1040,360));yield return Click(new Vector2(750,780));
    if(typeof(ForestMenu).GetField("question",F).GetValue(menu)!=null)yield return Click(new Vector2(620,507));
    Assert.True(ForestSaveSlots.Exists(1));var entry=ForestSaveSlots.Read(1);Assert.AreEqual("Map 2",entry.sceneName);Assert.True(Map02Mission.Parse(entry.checkpoint).chapter.Done("D1_02"));StringAssert.Contains("Đã lưu",(string)typeof(ForestMenu).GetField("message",F).GetValue(menu));
