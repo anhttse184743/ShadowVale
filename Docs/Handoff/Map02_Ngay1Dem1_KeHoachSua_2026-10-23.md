@@ -565,3 +565,36 @@ Còn 5 cờ tự va chạm, 1 cờ nhịp xoay cẳng tay và nhịp buông nhan
 
 
 **Đối chiếu Git sau giao bản:** commit code `be7ea870` đã push thành công lên cả `thinh` và `dev`, hai remote cùng mã sau lần push; nhánh local vẫn là `thinh`, local `dev` đã đồng bộ. [Biên nhận tích hợp](D:/DO_AN_GAME/ShadowVale/Docs/Reviews/Map02_Audit_20261026/PUSH_RECEIPT.json). Commit tiếp theo chỉ ghi tài liệu kết quả này. Các thay đổi cục bộ ngoài phạm vi vẫn được giữ trên máy.
+
+
+## Cập nhật kiểm tiếp 26/10 — đợt 2 (chưa hoàn tất)
+
+- Đã đo lại bản hợp nhất: `realpace-01` 1/1, exit 0; nghe hết thoại ở nhịp ×1, Ngày 1 **7,27 phút**, Đêm 1 **3,80 phút**. Số cũ vẫn là lịch sử; không gọi đây là thời lượng người chơi mới hay chứng nhận mục tiêu 18–22/12–14 phút.
+- Người dùng chốt **giữ gói thuốc nhiệm vụ riêng**, không trừ medkit Map 1. Vấn đề này không còn chờ chọn; vẫn cần giữ test trao một lần/save đúng.
+- Đã sửa lỗi đèn Đêm 2 bỏ qua khói: trước sửa tái hiện cảnh báo sai, sau sửa ca hồi quy đạt. Ca chơi liên tục Ngày 2–Đêm 2 mới còn đang hoàn thiện fixture/chiến thuật, chưa tính xong bước 2.
+- Khảo sát vị trí cuối chương đã có JSON và ảnh 1080p; không có scene hay animation mới được nhập. Nam thương **vai trái** đã được chốt để chuẩn bị demo.
+- [Kết quả đang cập nhật](../Reviews/Map02_Step2_20261026/KET_QUA_DOT2.md), [điểm tiếp tục](../Reviews/Map02_Step2_20261026/TIEP_TUC.md). Các mục animation/âm thanh/nghiệm thu hình còn mở không đổi trạng thái nhờ test này.
+
+
+**Cập nhật tiếp 23:01:** ca chơi Ngày 2–Đêm 2 đã qua đủ 12 mục tiêu trong flow07, exit 0; lưu/tải dây điện và giữa tuyến, chốt cửa E/linecast và bốn đoạn đi thật, 0 cảnh báo/3 lính đêm sống. Không dùng kết quả này để đóng các việc art/animation Ngày 1–Đêm 1 còn mở. Bước tiếp theo là demo A5 ngủ/đắp áo; người dùng đã chọn thêm áo khoác ngoài rời riêng, giữ model/rig Nam.
+
+
+**A5 (Đêm 2, việc tiếp sau bảng này):** người dùng đã duyệt hướng tư thế ngủ Hùng v7 và phom áo ngoài Nam v4. Đang dựng chuỗi cởi–đắp trên bản sao mới, giữ rig Hùng/Nam 28/62 xương. Chưa duyệt chuyển động hoàn chỉnh, chưa nhập Unity. [Nghiên cứu lượt dựng chuỗi](../../SourceArt/Map02_NightTwo_20261026/NGHIEN_CUU_COI_AO_20261027.md). Các việc Ngày 1–Đêm 1 còn mở không được tự đóng theo kết quả A5.
+
+**Cập nhật 27/10:** đã có phác toàn chuỗi A5 v19 và mở Blender mới: quay nhìn, cởi áo, đắp Hùng rồi trở lại ngồi gác. QA: 0 cờ khớp/781 frame, 0 frame tay–áo >1 mm/421 frame, không lún sàn. Đây là phác để duyệt hướng/nhịp 13 giây, chưa polish/Unity; không đóng các mục Ngày 1–Đêm 1 còn mở. [Tự phê bình](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_CHUOI_A5_20261027.md).
+
+**Người dùng đã chốt tiếp:** duyệt hướng toàn chuỗi A5, giữ Nam 13 giây, cho phép outro khoảng 16 giây. Đang hoàn thiện Blender trên bản sao, sau đó cần duyệt hình/chuyển động cuối trước Unity. Không thay trạng thái các mục Ngày 1–Đêm 1 còn mở.
+
+**Tiếp27/10:** đã có A5v26 và clip1080p60/13s để duyệt. Sửa nhịp/ngón/áo qua cẳng tay Hùng; giữ Nam62/Hùng28 xương và mesh nguồn. QA Blender đạt trong phạm vi đo, chưa tích hợp Unity hoặc đóng các việc Ngày1–Đêm1 còn mở. [Bản xem và tự phê bình](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_POLISH_A5_20261027.md).
+
+**Góp ý tiếp và v30:** người dùng muốn chuyển ngồi–quỳ/quay lại ngồi gác mượt hơn. Đã sửa nhịp/hướng thân, hạ tay về đùi; giữ13s và đoạn cởi–đắp. QA30khớp/nền/ngón–áo đạt trong phạm vi đo; bước hông tối đa giảm26–28% so v26. Blender mới đã mở, MP4 mới và clipso sánh đã xuất/xác minh. [Xem clip và số đo](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_NGOI_QUY_20261027.md). Chờ duyệt, chưaUnity; không thay trạng thái các việc Ngày1–Đêm1 còn mở.
+
+**A5 — thiết kế lại 27/10, v43:** người dùng yêu cầu sửa cởi/đắp áo, phom áo ngoài và ngồi–quỳ. Đã có phác mới: áo riêng cổ/nẹp/túi, quỳ gần Hùng thêm 30 cm, rút từng tay/đổi tay giữ và buông lệch nhịp. QA file43 toàn 781 frame: 0 cờ khớp, 0 frame cạnh da ngón cắt mặt giữa áo theo ngưỡng cạnh 1 mm; mesh nguồn khớp, Nam 62/Hùng 28 xương, không bước cổ tay >5 cm/frame. Phép đo không chứng nhận mọi va chạm hoặc thẩm mỹ. Clip mới đã xác minh 1920×1080/60 fps/780 frame/13 s; Blender riêng v43 đã mở. Vạt xa còn phẳng/cứng, nếp quanh cẳng tay Hùng chưa đẹp; **chờ duyệt hướng mới trước polish**, chưa Unity/commit/push, không đóng A5 hoặc các việc khác. [Video, nguồn và tự phê bình](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_AO_VA_NHIP_V43_20261027.md).
+
+**A5 — sửa theo phản hồi v43, bản v53:** người dùng chọn ưu tiên ngồi–quỳ và quay lại ngồi. Đã sửa điểm tì, hướng nghiêng thân, cung tay rời gấu áo và phân bố thời gian theo bộ phận nhanh nhất; giữ đoạn cởi–đắp 175–601 với sai khác pose/đỉnh áo so v43 đều 0. QA file v53: 0 cờ khớp/781 frame, 0 frame giao cắt cạnh da ngón–mặt giữa áo/781 frame, không bước cổ tay >5 cm/frame; mesh nguồn và 62/28 xương giữ nguyên. Bước hông tối đa giảm 9,465% vào quỳ/33,893% quay về; độ đổi vận tốc giảm 12,820%/38,962%. Không lấy các số này thay chứng nhận lực/ma sát hoặc mọi tiếp xúc mông–gối. Blender v53 đã mở riêng; clip chính và so sánh v43/v53 đã xác minh 1920×1080, 60 fps, 780 frame/13 s (mỗi panel so sánh 960×540), kèm 93 PNG. Đã giải mã/nhìn mẫu clip chính 97/713/780 và so sánh 713. Ảnh thấp vẫn lộ chân rời sàn khi xoay và điểm nhận tải mông/gối chưa thuyết phục; giữ đây là bản duyệt hướng chuyển động, không phải art cuối. Chờ duyệt bản sửa, chưa Unity/commit/push; không đóng A5/Map 2 hoặc các mục Ngày 1–Đêm 1 khác. [Báo cáo, số đo và nguồn thật](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_CHUYEN_TRONG_LUONG_20261027.md).
+
+
+**A5 — tiếp 27/10, bản thử v57:** kiểm tra thấy v53 có lúc chân/mông hở sàn; v57 chỉnh đường chân trái theo trục gối trên bản sao, giữ đoạn 175–601. QA khớp 0 cờ/781, min mesh trên sàn 1,80 mm, ngón–áo 0 frame cắt theo phạm vi đo. Nhóm da Foot/Toe trái frame97 từ 61,7 mm xuống 6,4 mm so v53; frame713/737 vẫn 27,1/16,6 mm. Đó không xác nhận lực hay toàn bộ lòng chân chạm. Đã mở Blender v57, clip chính và so sánh v53/v57 đều 1080p60/13s, mỗi panel so sánh 960×540; chờ duyệt hướng. Cảm giác chịu tải mông/gối và vạt áo còn cần hoàn thiện. Chưa Unity/commit/push; không đóng các mục khác. [Tự phê bình và clip](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_TIEP_XUC_V57_20261027.md).
+
+
+**A5 — tích hợp Unity 28/10:** người dùng yêu cầu đưa v57 vào game. Đã nhập hoạt ảnh Nam/Hùng và áo động, chỉnh khung hình, chiếu/gối và đồng bộ mốc 3+13 giây; giữ/restoring trang bị, avatar và điều khiển khi kết thúc/hủy. Test bản sao 8/8 và dự án chính 8/8; test trả trang bị 1/1 trùng một ca trong nhóm, không cộng thành ca riêng. Có ảnh 1080p từ test, chưa đo FPS thực trên RTX3050. Điểm tì mông/gối và vạt áo còn cần polish, không đóng toàn bộ Map2. Chưa commit/push. [Kết quả và ảnh](../Reviews/Map02_A5_Unity_20261028/KET_QUA.md).

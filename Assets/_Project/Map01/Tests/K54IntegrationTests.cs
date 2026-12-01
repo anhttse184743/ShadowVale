@@ -90,6 +90,29 @@ namespace ShadowVale.Map01.Tests
             yield return new ExitPlayMode();
         }
         [UnityTest]
+        public IEnumerator RifleMagazineStaysHiddenWhileTheK54GoesBackInItsHolster()
+        {
+            OpenSandbox();yield return new EnterPlayMode();yield return WaitForMap01Ready();Quiet();
+            var bag=M.GetComponent<Map01Inventory>();var motion=M.player.GetComponent<NamMotionRefresh>();
+            Assert.IsTrue(bag.Draw(Map01Inventory.Slot.Pistol));yield return WaitGameSeconds(1.5f);
+            Assert.IsTrue(bag.Draw(Map01Inventory.Slot.Primary));
+            int seen=0;float end=Time.time+3;
+            while(Time.time<end)
+            {
+                yield return null;
+                if(motion.MotionId!="pistol_holster"){if(seen>0)break;continue;}
+                seen++;
+                foreach(var r in M.ModernCombat.WeaponFor(WeaponKind.Rifle).GetComponentsInChildren<Renderer>())
+                    Assert.IsFalse(r.enabled,"Rifle part drawn while the pistol is being holstered: "+r.name);
+            }
+            Assert.Greater(seen,5,"The pistol holster must play on the way to the rifle.");yield return WaitGameSeconds(.5f);
+            var magazine=M.player.GetComponentInChildren<ReloadMagazineCarrier>();
+            Assert.IsNotNull(magazine.Magazine);Assert.IsTrue(magazine.Shown,"The magazine must come back with the rifle.");
+            // No lambdas over locals here: EnterPlayMode does not keep closures.
+            foreach(var r in M.ModernCombat.WeaponFor(WeaponKind.Rifle).GetComponentsInChildren<MeshRenderer>())Assert.IsTrue(r.enabled||r.name=="Muzzle flash","Rifle part must come back: "+r.name);
+            yield return new ExitPlayMode();
+        }
+        [UnityTest]
         public IEnumerator K54FiresOneRoundDealsConfiguredDamageAndSurvivesCrouchAndStoryInterruptions()
         {
             OpenSandbox();yield return new EnterPlayMode();yield return null;Quiet();
@@ -135,7 +158,8 @@ namespace ShadowVale.Map01.Tests
                         rig.RestoreLook(Quaternion.Euler(pitch,yaw+25f,0));
                         yield return WaitGameSeconds(.8f);yield return new WaitForEndOfFrame();
                         Assert.IsTrue(combat.IsAiming);
-                        Assert.AreEqual("pistol_aim",refresh.MotionId);
+                        // 29/11 (director-approved): crouched and still, the levelled K-54 is fired from one knee
+                        Assert.AreEqual(crouched?"pistol_kneel":"pistol_aim",refresh.MotionId);
                         Assert.AreSame(hand,pistol.transform.parent,"The authored K54 take must use the hand after gameplay is restored.");
                         float near=Vector3.Dot(pistol.Muzzle.position-view.position,view.forward)+2.5f;
                         float distance=Physics.Raycast(view.position,view.forward,out var hit,pistol.Range,hitMask,QueryTriggerInteraction.Ignore)?hit.distance:pistol.Range;

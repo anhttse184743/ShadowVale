@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.Video;
 using UnityEditor.SceneManagement;
 using UnityEditor;
 
@@ -84,6 +85,39 @@ namespace ShadowVale.Map01.Tests
                 escapeHeld=true;yield return new WaitForSecondsRealtime(.3f);
                 Assert.IsTrue(ForestMenu.Visible&&mission.Paused,"A later Esc press still opens the pause menu.");
                 escapeHeld=false;yield return null;
+                Assert.AreEqual(0, Time.timeScale);
+                var menu = UnityEngine.Object.FindFirstObjectByType<ForestMenu>();
+                var backdrop = (RenderTexture)typeof(ForestMenu).GetField("pauseBackdrop", Private).GetValue(menu);
+                Assert.IsTrue(backdrop != null && backdrop.IsCreated(), "The pause HUD uses a blurred gameplay frame.");
+                Directory.CreateDirectory("Logs/MenuPreview");
+                ScreenCapture.CaptureScreenshot("Logs/MenuPreview/pause-overlay.png");
+                yield return null;
+
+                Call(menu, "MainAction", 1);
+                Assert.IsTrue((bool)typeof(ForestMenu).GetField("settings", Private).GetValue(menu));
+                Call(menu, "CloseSettings");
+                Assert.AreEqual(1, typeof(ForestMenu).GetField("selected", Private).GetValue(menu));
+                Call(menu, "MainAction", 2);
+                Assert.IsTrue((bool)typeof(ForestMenu).GetField("saving", Private).GetValue(menu));
+                Call(menu, "CloseSlots");
+                Assert.AreEqual(2, typeof(ForestMenu).GetField("selected", Private).GetValue(menu));
+                Call(menu, "MainAction", 0);
+                Assert.IsFalse(ForestMenu.Visible || mission.Paused);
+                Assert.AreEqual(1, Time.timeScale);
+
+                escapeHeld = true; yield return new WaitForSecondsRealtime(.3f);
+                escapeHeld = false; yield return null;
+                Assert.IsTrue(ForestMenu.Visible && mission.Paused);
+                Call(menu, "MainAction", 3);
+                Assert.IsNotNull(typeof(ForestMenu).GetField("question", Private).GetValue(menu));
+                Call(menu, "Confirm");
+                float deadline = Time.realtimeSinceStartup + 10;
+                while (SceneManager.GetActiveScene().name != "01_MainMenu" && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.AreEqual("01_MainMenu", SceneManager.GetActiveScene().name);
+                Assert.IsTrue(ForestMenu.Visible);
+                Assert.AreEqual(1, Time.timeScale);
+                Assert.IsTrue(ForestSaveSlots.Exists(ForestSaveSlots.AutoSlot));
             } finally {
                 InputSystem.onBeforeUpdate-=PumpEscape;InputSystem.RemoveDevice(escapeKeyboard);escapeKeyboard=null;
                 RestoreInputRouting(routing);Time.timeScale=1;
@@ -111,6 +145,53 @@ namespace ShadowVale.Map01.Tests
             yield return null;
             Assert.IsTrue(ForestMenu.Visible);
             Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<ForestMenu>(FindObjectsSortMode.None).Length);
+            var menu = UnityEngine.Object.FindFirstObjectByType<ForestMenu>();
+            var backdrop = typeof(ForestMenu).GetProperty("TitleBackdrop", Private);
+            Call(menu, "StopTitleVideo");
+            var poster = Resources.Load<Texture2D>("Menu/VideoOpening");
+            Assert.IsNotNull(poster);
+            Assert.AreSame(poster, backdrop.GetValue(menu), "Show the movie's first frame while the decoder prepares.");
+            Assert.IsNull(Resources.Load<Texture2D>("Menu/Background"));
+            VideoPlayer video = null;
+            float deadline = Time.realtimeSinceStartup + 12;
+            while (Time.realtimeSinceStartup < deadline) {
+                video = UnityEngine.Object.FindFirstObjectByType<VideoPlayer>();
+                if (video != null && video.texture != null && video.frame >= 2) break;
+                yield return null;
+            }
+            Assert.IsNotNull(video);
+            Assert.IsTrue(video.isPlaying && video.isLooping && video.frame >= 2);
+            Assert.AreEqual(VideoAudioOutputMode.None, video.audioOutputMode);
+            Assert.AreEqual(1600u, video.width);
+            Assert.AreEqual(900u, video.height);
+            Assert.IsNotNull(video.texture);
+            Assert.AreSame(video.texture, backdrop.GetValue(menu));
+            Assert.AreEqual(360UL, video.frameCount, "The six shots occupy twelve seconds at 30 fps.");
+
+            int loops = 0, scenesSeen = 0;
+            long previous = video.frame;
+            float lastAdvance = Time.realtimeSinceStartup;
+            deadline = lastAdvance + 34;
+            while (Time.realtimeSinceStartup < deadline && (loops < 2 || video.frame < 30)) {
+                yield return null;
+                long current = video.frame;
+                if (current < 0) continue;
+                if (current + 180 < previous) loops++;
+                if (current != previous) {
+                    previous = current;
+                    lastAdvance = Time.realtimeSinceStartup;
+                }
+                int scene = (int)(current / 60);
+                if (scene < 6) scenesSeen |= 1 << scene;
+                Assert.Less(Time.realtimeSinceStartup - lastAdvance, 3f,
+                    $"Menu background stopped advancing at frame {current}, loop {loops + 1}.");
+            }
+            Assert.AreEqual(0b111111, scenesSeen, "The background must reach all six shots.");
+            Assert.GreaterOrEqual(loops, 2, "The background must keep advancing after two loop boundaries.");
+            Assert.GreaterOrEqual(video.frame, 30, "The current loop must keep advancing after the reset.");
+            Directory.CreateDirectory("Logs/MenuPreview");
+            ScreenCapture.CaptureScreenshot("Logs/MenuPreview/title-video.png");
+            yield return null;
             yield return new ExitPlayMode();
         }
 
@@ -141,7 +222,7 @@ namespace ShadowVale.Map01.Tests
                 yield return null;
                 Assert.IsTrue(ForestMenu.Visible);
                 var menu = UnityEngine.Object.FindFirstObjectByType<ForestMenu>();
-                Assert.IsNotNull(Resources.Load<Texture2D>("Menu/Background"));
+                Assert.IsNotNull(Resources.Load<Texture2D>("Menu/VideoOpening"));
                 Assert.IsNotNull(Resources.Load<Texture2D>("Menu/ButtonPlate"));
                 Assert.IsNotNull(Resources.Load<Texture2D>("Menu/Wordmark"));
                 var stencil = Resources.Load<Font>("Menu/Fonts/BlackOpsOne-Regular");

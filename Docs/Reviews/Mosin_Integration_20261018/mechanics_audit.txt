@@ -1,0 +1,13 @@
+320 cartridgeToPinch=0,02454198
+330 cartridgeToPinch=0,02454176
+350 cartridgeToPinch=0,0245417
+360 cartridgeToPinch=0,02454158
+370 cartridgeToPinch=0,02454172
+390 cartridgeToPinch=0,02454123
+400 cartridgeToPinch=0,02454159
+420 cartridgeToPinch=0,02454228
+430 cartridgeToPinch=0,02454096
+440 cartridgeToPinch=0,02454184
+460 cartridgeToPinch=0,02454222
+470 cartridgeToPinch=0,02454137
+boltMotion=1,502162

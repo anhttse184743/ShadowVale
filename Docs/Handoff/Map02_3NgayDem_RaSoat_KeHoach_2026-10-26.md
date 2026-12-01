@@ -123,22 +123,24 @@ Ba lỗi ban đầu của `Map02FinaleTests` nằm ở việc không tới cue s
 | Mã | Word / hiện trạng | Đề xuất để duyệt |
 |---|---|---|
 | D01 — Tâm | B106/B131 muốn dìu vai, Nam chỉ cầm lục, về cổng. `Guidance.cs:62–65` ghi rõ thiết kế Tài được chọn 23/10: Tâm đi theo, Nam tự do trang bị/tốc độ; `Director:413` trả về khu Thành. | **Giữ quyết định hiện có trong lượt sửa nhanh.** Chỉ đổi sang dìu vai/lục khi Thịnh chốt lại; cần thêm clip và khóa trang bị tương ứng. |
-| D02 — Thuốc | B025 nói thuốc từ Map 1. `Mission.Inventory.cs:28,39` tạo gói thuốc nhiệm vụ ảo theo mask; `DayOneState.cs:74` đánh dấu trao, không trừ medkit Map 1. Bảng Claude cũng đang để mở việc này. | Chọn thuốc nhiệm vụ riêng hay vật phẩm thật chuyển map. Chỉ sau lựa chọn mới thiết kế chống thiếu thuốc/khóa nhiệm vụ và migration save. |
+| D02 — Thuốc | B025 nói thuốc từ Map 1. `Mission.Inventory.cs:28,39` tạo gói thuốc nhiệm vụ ảo theo mask; `DayOneState.cs:74` đánh dấu trao, không trừ medkit Map 1. Bảng Claude cũng đang để mở việc này. | **Đã chốt 26/10: giữ gói thuốc nhiệm vụ riêng**, không trừ medkit trong túi. Giữ mask trao một lần và kiểm save/load; không đổi cân bằng. |
 | D03 — Người gọi pháo | B252/B282 là nhân viên vô tuyến. Dữ liệu/test dev chủ đích dùng Anh Thành qua bộ đàm (`Map02ChapterTests.cs:50–53`). | Xác nhận bản thoại muốn lấy làm chuẩn; không tự đổi speaker rồi dùng nhầm giọng đã thu. |
-| D04 — Vai Nam | B014 ghi thương vai là chi tiết mới cần chốt; kịch bản sau dùng vai trái, `State.wounded` là cờ toàn thân. | Dùng vai trái như Word nếu được duyệt; cần lớp đau/reload/chống tay nhất quán. Giữ số liệu .7 tốc độ/1.35 nạp hiện có trong lượt này. |
+| D04 — Vai Nam | B014 ghi thương vai là chi tiết mới cần chốt; kịch bản sau dùng vai trái, `State.wounded` là cờ toàn thân. | **Đã chốt 26/10: vai trái theo Word.** Dựng lớp đau/reload/chống tay/nhận đài nhất quán với tay khỏe bên phải. Giữ số liệu .7 tốc độ/1.35 nạp hiện có. |
 | D05 — Thời lượng | B335 tổng 97–118 phút. Bảng Claude đo bot ×1 ngày 25/10: D1 7,2 phút, N1 4,2 phút. | Đo lại bản hợp nhất. Nếu vẫn ngắn, chọn tăng hoạt động/cảnh phụ có ý nghĩa hoặc sửa mục tiêu thời lượng; không kéo lê tốc độ hay tăng thời gian chờ để đủ phút. |
 | D06 — Đích chất lượng | RTX 3050 laptop, 1920×1080/60 fps là mục tiêu đã nêu. Chưa có phép đo build đại diện cho cả chương. | Chốt preset/nguồn điện/CPU/RAM khi làm benchmark. Chưa tăng map, texture hay quân số. |
 | D07 — Âm thanh/giọng | Bảng Claude còn duyệt nhạc/echo/58 mục dùng giọng đề xuất (56 ID gốc); dev có các lần đồng bộ giọng khác. | **Đã chốt giữ giọng dev**, lưu bộ Claude ngoài Resources để duyệt sau. Khôi phục đủ 261 mục catalog, không chỉ danh sách Ngày 1. Nhạc/echo cục bộ vẫn chờ nghe riêng. |
+
+| D08 — Áo Đêm 2 | Nam chưa có áo khoác ngoài rời; lớp runtime hiện là mặt lưới dự phòng. | **Đã chốt 26/10: thêm áo khoác ngoài riêng trên bản demo**, giữ nguyên lưới/rig Nam. Thiết kế/động tác phải duyệt trước Unity. |
 
 ## 7. Kế hoạch triển khai theo cổng nghiệm thu
 
 | Đợt | Công việc | Phụ thuộc / file chính | Xong khi |
 |---|---|---|---|
-| **0 — sửa nhanh đang thực hiện** | Q1–Q4, tooling Q5; bảo toàn việc cục bộ | Director, Enemy, Guidance, Cinematics, RoutePreview, FinaleTests | Các ca lỗi trước sửa qua lại; không mất C1/Day1/Day3; ghi rõ nhánh/thư mục thực có bản sửa. |
-| **1 — ổn định bản làm việc** | So sánh dev với Day1Night1 cục bộ; ghép đúng gói đã duyệt, tránh ghi đè giọng | Diff/GUID/manifest, bảng Claude, backup | Project biên dịch; đủ nguồn/asset/meta; WIP được giữ, danh sách duyệt rõ. Không merge/push ngoài phạm vi cho phép. |
-| **2 — lượt chơi Ngày 1–Đêm 2** | Chơi liên tục, kiểm hai đường Ngày 2, đèn/kiểm cửa/tuyến Đêm 2, đo ×1 | Bộ test DayOne/DayTwo/NightTwo và A1–A5 | Không chỉ dùng teleport/Complete để chứng minh hoàn thành; lưu giữa tuyến, skip và đầu vào thật đều đúng. |
+| **0 — sửa nhanh đã giao** | Q1–Q4, tooling Q5; bảo toàn việc cục bộ | Director, Enemy, Guidance, Cinematics, RoutePreview, FinaleTests | Các ca lỗi trước sửa qua lại; không mất C1/Day1/Day3; ghi rõ nhánh/thư mục thực có bản sửa. |
+| **1 — ổn định bản làm việc đã kiểm/giao** | So sánh dev với Day1Night1 cục bộ; ghép đúng gói đã duyệt, tránh ghi đè giọng | Diff/GUID/manifest, bảng Claude, backup | Project biên dịch; đủ nguồn/asset/meta; WIP được giữ, danh sách duyệt rõ. Không merge/push ngoài phạm vi cho phép. |
+| **2 — cơ chế luồng đã đạt; art còn mở** | Chơi liên tục, kiểm hai đường Ngày 2, đèn/kiểm cửa/tuyến Đêm 2, đo ×1 | Bộ test DayOne/DayTwo/NightTwo và A1–A5 | Không chỉ dùng teleport/Complete để chứng minh hoàn thành; lưu giữa tuyến, skip và đầu vào thật đều đúng. |
 | **3 — định vị Ngày 3–Đêm 3** | Đo hốc/cây đổ/mương/xích/tuyến xuồng và vùng pháo; bảng prop ownership | ChapterLayout, Dressing, Tank, Cover; A6–A9 | Vị trí được chụp/đo; bộc phá đúng hốc và xích, đường Hùng đọc được, không xuyên bờ/xe. |
-| **4 — ba demo cảm xúc** | (a) đêm ngủ/áo; (b) bị thương/chia tay/đặt bộc phá; (c) bình minh | Blender working copies, rig hiện tại, A5/A7–A11 | Blocking rồi polish đều có duyệt; chuyển động mượt và chạm thật; không tự sửa rig. |
+| **4 — A5 v57 đã nhập Unity, còn hoàn thiện mỹ thuật; A7–A11 chưa dựng** | (a) đêm ngủ/áo; (b) bị thương/chia tay/đặt bộc phá; (c) bình minh | Blender working copies, rig hiện tại, A5/A7–A11 | Giữ Nam 13 s/outro khoảng 16 s; duyệt bản sửa rồi hoàn thiện và duyệt cuối trước Unity. Không tự sửa rig. |
 | **5 — Unity và save** | Gắn clip/prop theo sự kiện, cleanup mọi đường thoát | Director, Cinematics, Performance, Finale, State | Chơi/skip/load có cùng kết quả; Hùng không sống lại; không mất súng/input; không nhân đôi đạo cụ/đạn. |
 | **6 — âm thanh/nhịp/hiệu năng** | Mix theo nhịp, benchmark build, QA lại chương | Soundscape/voice catalog, Profiler, test + playthrough | Không lỗi Console lặp; báo median/P95/P99 CPU/GPU, RAM/VRAM; ảnh/video thật có giới hạn ghi rõ; các quyết định D01–D07 được chốt. |
 
@@ -192,3 +194,41 @@ Không ấn định số ngày làm khi chưa duyệt số clip và xem chất l
 
 
 **Đối chiếu Git sau giao bản:** commit code `be7ea870` đã push thành công lên cả `thinh` và `dev`, hai remote cùng mã sau lần push; nhánh local vẫn là `thinh`, local `dev` đã đồng bộ. [Biên nhận tích hợp](D:/DO_AN_GAME/ShadowVale/Docs/Reviews/Map02_Audit_20261026/PUSH_RECEIPT.json). Commit tiếp theo chỉ ghi tài liệu kết quả này. Các thay đổi cục bộ ngoài phạm vi vẫn được giữ trên máy.
+
+
+## Tiến độ triển khai kế hoạch — đợt 2, 26/10
+
+Người dùng yêu cầu bắt đầu thực hiện và tự hẹn tiếp tục sau khi hết hạn mức. Đã đặt heartbeat trong chính chat này, lịch gần nhất 18:35 (sau mốc hồi 18:30:42 hiện báo); điểm tiếp tục [TIEP_TUC.md](D:/DO_AN_GAME/ShadowVale/Docs/Reviews/Map02_Step2_20261026/TIEP_TUC.md). Phải đọc lại hạn mức trước khi đổi lịch, không tự khẳng định giờ hồi tương lai luôn cố định.
+
+- Đã chạy lại bot ×1, nghe hết thoại: **1/1 đạt, exit 0**, Ngày 1 **7,27 phút**, Đêm 1 **3,80 phút**. [Phân rã thời lượng](D:/DO_AN_GAME/ShadowVale/Docs/Reviews/Map02_Step2_20261026/realpace-durations-realpace.txt). Đây là bot biết đường/giải câu đố ngay, chưa là đo người chơi mới hoặc phép đo toàn chương.
+- Đã xác minh và sửa lỗi khói: nhánh cảnh báo đèn Đêm 2 trước đây không kiểm chắn khói như nhánh tầm nhìn lính. Ca trước sửa lỗi 1 lần cảnh báo; ca sau sửa đã đạt trong cohort **13/14**. Một ca input mới còn thất bại do chiến thuật bot, đang kiểm lại; chưa đánh dấu đợt 2 hoàn tất.
+- **D02 đã chốt giữ gói thuốc nhiệm vụ riêng; D04 đã chốt Nam bị thương vai trái ở Đêm 3.** Giữ các thông số chiến đấu. Không tự thêm thời gian chờ/nhiệm vụ để kéo thời lượng cho bằng Word.
+
+
+Cập nhật khảo sát: `daytwo-flow-03` survey đạt, flow chưa đạt; đã sửa fixture ngắm giữ nút và nạp đạn thật để chạy `daytwo-flow-04`. Đợt 3 mới hoàn thành đo vị trí, chưa nghiệm thu staging/animation. [Chi tiết và giới hạn](../Reviews/Map02_Step2_20261026/KET_QUA_DOT2.md).
+
+
+**Cập nhật 23:01:** flow07 **1/1 đạt, exit 0**, đủ Ngày 2–Đêm 2, 0 cảnh báo và 3 lính Đêm 2 sống. Cơ chế luồng đợt 2 đã đạt; không gọi mọi art/âm thanh hoàn tất. Tổng kết mới nhất **16/16 ca riêng biệt qua các cohort** ở [bảng từng ca](../Reviews/Map02_Step2_20261026/latest-test-summary.json). A5 đang dựng riêng Blender; thêm áo ngoài rời đã được chốt, chưa có clip mới nhập Unity.
+
+
+**A5 — hướng phác đã được người dùng duyệt:** Hùng ngủ v7 và áo ngoài Nam v4. Kiểm tư thế ngủ 241 frame: 0 cờ góc khớp, 0 frame tay trái xuyên proxy cẳng tay phải >1 mm. Sang chuỗi quay nhìn → cởi áo → đắp Hùng trên bản sao riêng. Lần duyệt này chưa duyệt xuất Unity. Các lượt ghép nội bộ lỗi được giữ để đối chiếu; chưa gửi làm bản đạt. [Nghiên cứu và lỗi phát hiện](../../SourceArt/Map02_NightTwo_20261026/NGHIEN_CUU_COI_AO_20261027.md).
+
+**27/10 — phác toàn chuỗi A5 v19:** Nam nhìn Hùng → chuyển sang quỳ → cởi áo ngoài → trải/đắp → buông → trở lại ngồi trực, nhìn ra ngoài. 781 frame ở 60 fps, nhịp đề xuất 13 giây; đã mở Blender mới riêng để xem. Kiểm toàn khoảng: 0 cờ khớp trên 781 frame; 0 frame tay–áo vượt 1 mm trên 421 frame; mesh Nam không lún sàn, khe nền khoảng 2 mm. Giữ mesh/rest Nam–Hùng, 62/28 xương; không thay asset hoặc scene Unity. Chờ duyệt hướng toàn chuỗi và nhịp trước polish; nếp vải/ngón nắm/diễn xuất mắt/camera đêm còn mở. [Tự phê bình và số đo](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_CHUOI_A5_20261027.md).
+
+**Quyết định tiếp theo ngày 27/10:** người dùng đã duyệt **hướng toàn chuỗi, động tác Nam 13 giây và outro khoảng 16 giây**. Đang polish trên bản sao mới; chưa duyệt animation cuối hoặc Unity. Phần chờ hướng/timing v19 ở trên đã được giải quyết. Các kết quả runtime/Unity giữ nguyên, không đổi scene hay tự nghiệm thu A5 chỉ vì đã duyệt hướng.
+
+**Bản chỉnh A5 v26 đã có để duyệt:** sửa nhịp/độ cong ngón, thoát áo bớt phồng, phụ kiện theo vải, áo phủ qua cẳng tay Hùng. QA26:0 cờ khớp/781frame,0 tay–áo >1mm/421frame, không lún sàn; probe upperbody21frame không có điểm dưới mặt trên >2mm. MP4 được giải mã xác minh1080p60/780frame/13s và Blender riêng đã mở. Vạt áo còn đứng/cổ-gấu còn thô, chưa nghiệm thu mọi va chạm, mắt–gối/khớp cảnh hoặc hiệu năng game. [Video và tự phê bình](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_POLISH_A5_20261027.md). Chưa sửa Unity, chưa commit/push; chờ duyệt bản này theo mục0 trước tích hợp.
+
+**Góp ý mới và bản30:** người dùng yêu cầu sửa nhịp ngồi–quỳ/quay lại ngồi gác. Đã giữ chân nguồn, thêm nghiêng thân nhẹ/tay về đùi, đổi phân bố thời gian và có đoạn ổn định cuối. Bước hông lớn nhất giảm26,4% vào/28,1% ra; maxsai phân vận tốc giảm21,9%/12,2% so v26. QA30khớp/nền/tiếp xúc đạt trong phạm vi đo; không cộng frame thành ca test game. Blender v30đã mở riêng, video trước–sau đang hoàn tất. [Báo cáo lượt sửa](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_NGOI_QUY_20261027.md). Chưa duyệt/Unity/commit/push.
+
+**Bàn giao v30:** MP4 mới và clipso sánh đã xuất/giải mã xác minh60fps,780frame,13s. Clip mới1920×1080; bảnso sánh mỗi panel960×540. QA ngón–áo cả1–781 cũng0 như baseline26. Đã mở Blender riêng ở khung1, chờ người dùng duyệt hoặc chỉ frame cần sửa thêm; chưa đưaUnity hoặc đóng toànA5.
+
+**A5 — thiết kế lại 27/10, v43:** người dùng yêu cầu sửa cởi/đắp áo, phom áo ngoài và ngồi–quỳ. Đã có phác mới: áo riêng cổ/nẹp/túi, quỳ gần Hùng thêm 30 cm, rút từng tay/đổi tay giữ và buông lệch nhịp. QA file43 toàn 781 frame: 0 cờ khớp, 0 frame cạnh da ngón cắt mặt giữa áo theo ngưỡng cạnh 1 mm; mesh nguồn khớp, Nam 62/Hùng 28 xương, không bước cổ tay >5 cm/frame. Phép đo không chứng nhận mọi va chạm hoặc thẩm mỹ. Clip mới đã xác minh 1920×1080/60 fps/780 frame/13 s; Blender riêng v43 đã mở. Vạt xa còn phẳng/cứng, nếp quanh cẳng tay Hùng chưa đẹp; **chờ duyệt hướng mới trước polish**, chưa Unity/commit/push, không đóng A5 hoặc các việc khác. [Video, nguồn và tự phê bình](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_AO_VA_NHIP_V43_20261027.md).
+
+**A5 — sửa theo phản hồi v43, bản v53:** người dùng chọn ưu tiên ngồi–quỳ và quay lại ngồi. Đã sửa điểm tì, hướng nghiêng thân, cung tay rời gấu áo và phân bố thời gian theo bộ phận nhanh nhất; giữ đoạn cởi–đắp 175–601 với sai khác pose/đỉnh áo so v43 đều 0. QA file v53: 0 cờ khớp/781 frame, 0 frame giao cắt cạnh da ngón–mặt giữa áo/781 frame, không bước cổ tay >5 cm/frame; mesh nguồn và 62/28 xương giữ nguyên. Bước hông tối đa giảm 9,465% vào quỳ/33,893% quay về; độ đổi vận tốc giảm 12,820%/38,962%. Không lấy các số này thay chứng nhận lực/ma sát hoặc mọi tiếp xúc mông–gối. Blender v53 đã mở riêng; clip chính và so sánh v43/v53 đã xác minh 1920×1080, 60 fps, 780 frame/13 s (mỗi panel so sánh 960×540), kèm 93 PNG. Đã giải mã/nhìn mẫu clip chính 97/713/780 và so sánh 713. Ảnh thấp vẫn lộ chân rời sàn khi xoay và điểm nhận tải mông/gối chưa thuyết phục; giữ đây là bản duyệt hướng chuyển động, không phải art cuối. Chờ duyệt bản sửa, chưa Unity/commit/push; không đóng A5/Map 2 hoặc các mục Ngày 1–Đêm 1 khác. [Báo cáo, số đo và nguồn thật](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_CHUYEN_TRONG_LUONG_20261027.md).
+
+
+**A5 — tiếp 27/10, bản thử v57:** kiểm tra thấy v53 có lúc chân/mông hở sàn; v57 chỉnh đường chân trái theo trục gối trên bản sao, giữ đoạn 175–601. QA khớp 0 cờ/781, min mesh trên sàn 1,80 mm, ngón–áo 0 frame cắt theo phạm vi đo. Nhóm da Foot/Toe trái frame97 từ 61,7 mm xuống 6,4 mm so v53; frame713/737 vẫn 27,1/16,6 mm. Đó không xác nhận lực hay toàn bộ lòng chân chạm. Đã mở Blender v57, clip chính và so sánh v53/v57 đều 1080p60/13s, mỗi panel so sánh 960×540; chờ duyệt hướng. Cảm giác chịu tải mông/gối và vạt áo còn cần hoàn thiện. Chưa Unity/commit/push; không đóng các mục khác. [Tự phê bình và clip](../../SourceArt/Map02_NightTwo_20261026/TU_PHE_BINH_TIEP_XUC_V57_20261027.md).
+
+
+**A5 — tích hợp Unity 28/10:** người dùng yêu cầu đưa v57 vào game. Đã nhập hoạt ảnh Nam/Hùng và áo động, chỉnh khung hình, chiếu/gối và đồng bộ mốc 3+13 giây; giữ/restoring trang bị, avatar và điều khiển khi kết thúc/hủy. Test bản sao 8/8 và dự án chính 8/8; test trả trang bị 1/1 trùng một ca trong nhóm, không cộng thành ca riêng. Có ảnh 1080p từ test, chưa đo FPS thực trên RTX3050. Điểm tì mông/gối và vạt áo còn cần polish, không đóng toàn bộ Map2. Chưa commit/push. [Kết quả và ảnh](../Reviews/Map02_A5_Unity_20261028/KET_QUA.md).

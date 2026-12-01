@@ -55,6 +55,11 @@ namespace ShadowVale.Map01.Editor
             var log = new StringBuilder();
             var source = AssetDatabase.LoadAssetAtPath<NamMotionData>(Source);
             if (source == null) throw new Exception("Missing " + Source);
+            // The build appends pistol_draw / pistol_holster, so a source that has them is already a T049 output (the game asset since
+            // the 26/11 install). Building on it would bend the arms a second time with no error, so stop here.
+            if (source.Find("pistol_draw") != null || source.Find("pistol_holster") != null)
+                throw new Exception("[T049] " + Source + " is already the T049 build (it has pistol_draw/pistol_holster). Put the pre-T049 " +
+                                    "original back first: chuyen_dong\\GiaoViec_Codex\\T049_Nam_TayK54Dao_v3\\claude\\sao_luu_truoc_khi_cai or git e64ccb2a.");
             data = Object.Instantiate(source); data.name = "NamMotionV3_T049";
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab));
             try

@@ -1,4 +1,4 @@
-﻿using ShadowVale.Gameplay.Combat;
+using ShadowVale.Gameplay.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -46,6 +46,8 @@ namespace ShadowVale.Gameplay.Player
         private float _faceYawOffset;
         private bool _sprintToggled;
         private bool _sneakToggled;
+        // T013 approved turn hook
+        private T013CrouchTurnRuntime _t013Turn;
         private RuntimeAnimatorController _paramsFor;
         private bool _hasMoveParams;
         private float _standingHeight, _standingStep;
@@ -62,9 +64,25 @@ namespace ShadowVale.Gameplay.Player
         /// standing still — which is what a weapon judging how steady its shooter is needs.
         /// </summary>
         public bool IsMoving => PlanarSpeed > 0.2f;
+        /// <summary>A move key (or stick) is held this frame; PlanarSpeed still falls for a moment after it is let go.</summary>
+        public bool MoveHeld { get; private set; }
 
         /// <summary>Metres per second on the ground plane.</summary>
         public float PlanarSpeed { get; private set; }
+
+        /// <summary>The rifle's run-to-stop clip is playing: the body slides out on its curve, the clip's own feet brake.</summary>
+        public bool Braking => _brakeTime >= 0f;
+
+        /// <summary>The ground he still covers, from where he is, if no move key is pressed again (zero while one is held).</summary>
+        public Vector3 StopTravel
+        {
+            get
+            {
+                float v = Mathf.Min(PlanarSpeed, _planarVelocity.magnitude);
+                if (MoveHeld || v < .01f) return Vector3.zero;
+                return _planarVelocity.normalized * Mathf.Max(0f, v * v / (2f * acceleration) - v * Time.deltaTime * .5f);
+            }
+        }
         public System.Func<bool> InputAllowed { get; set; }
         public System.Func<bool> SprintAllowed { get; set; }
         // A nearby ladder may consume Space before stance changes and jumping.
@@ -110,6 +128,7 @@ namespace ShadowVale.Gameplay.Player
             {
                 animator.applyRootMotion = false;
             }
+            _t013Turn = new T013CrouchTurnRuntime(transform, animator, GetComponent<PlayerCombat>());
         }
 
         /// <summary>
@@ -127,28 +146,72 @@ namespace ShadowVale.Gameplay.Player
             _faceYawOffset = yawOffset;
         }
 
+        // Claude 14/11 (T012c, approved): releasing movement after a rifle sprint plays the braking clip
+        // instead of snapping to the idle. A no-op on controllers without the state.
+        static readonly int RifleStopState = Animator.StringToHash("Rifle_RunToStop");
+        static readonly int RifleLocomotionState = Animator.StringToHash("Locomotion_Rifle");
+        private void TryPlayRifleStop(Vector3 move)
+        {
+            if (animator == null) return;
+            if (move.sqrMagnitude > .01f)
+            {
+                // Moving again cancels the braking clip at once.
+                var now = animator.GetCurrentAnimatorStateInfo(0);
+                if (now.shortNameHash == RifleStopState && !animator.IsInTransition(0))
+                    animator.CrossFadeInFixedTime(RifleLocomotionState, .12f, 0);
+                return;
+            }
+            if (IsSneaking || IsProne || !_controller.isGrounded) return;
+            if (_planarVelocity.magnitude < sprintSpeed * .75f || animator.IsInTransition(0)) return;
+            if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash != RifleLocomotionState) return;
+            if (!animator.HasState(0, RifleStopState)) return;
+            animator.CrossFadeInFixedTime(RifleStopState, .1f, 0, 0f);
+            _brakeTime = 0f; _brakeSpeed = _planarVelocity.magnitude; _brakeDir = _planarVelocity / _brakeSpeed;
+        }
+
+        // Speed of the stop clip's source mocap (Run To Stop Fast, root before in-place), per frame at 30 fps,
+        // normalised to its first moving frame. The body slides out on this curve so the braking feet stay planted.
+        static readonly float[] BrakeCurve = { 1f, .98f, .95f, .90f, .81f, .68f, .55f, .43f, .34f, .28f, .23f, .18f, .15f, .13f, .11f, .09f, .08f, .07f, .05f, .04f, .03f, 0f };
+        float _brakeTime = -1f, _brakeSpeed; Vector3 _brakeDir;
+        bool ApplyBrake(Vector3 move)
+        {
+            if (_brakeTime < 0f) return false;
+            if (move.sqrMagnitude > .01f || animator == null) { _brakeTime = -1f; return false; }
+            _brakeTime += Time.deltaTime;
+            float f = _brakeTime * 30f; int i = Mathf.Min((int)f, BrakeCurve.Length - 1);
+            float k = i + 1 < BrakeCurve.Length ? Mathf.Lerp(BrakeCurve[i], BrakeCurve[i + 1], f - i) : 0f;
+            _planarVelocity = _brakeDir * (_brakeSpeed * k);
+            if (k <= 0f) _brakeTime = -1f;
+            return true;
+        }
+
+        private void OnDisable() { _t013Turn?.ResetImmediately(); }
+
         private void Update()
         {
             bool dead = _health != null && _health.IsDead;
+            if (dead) _t013Turn?.ResetImmediately();
             if (dead && IsProne) SetProne(false, true);
             if (InputAllowed != null && !InputAllowed())
             {
+                _t013Turn?.ResetImmediately();
                 _planarVelocity = Vector3.zero;
-                PlanarSpeed = 0f;
+                PlanarSpeed = 0f; MoveHeld = false;
                 if (animator != null) animator.SetFloat(PlayerCombat.AnimatorParams.Speed, 0);
                 return;
             }
             Keyboard kb = dead ? null : Keyboard.current;
             if(kb!=null&&(kb.leftCtrlKey.wasPressedThisFrame||kb.rightCtrlKey.wasPressedThisFrame)&&CrouchInteraction?.Invoke()==true)
             {
-                _planarVelocity=Vector3.zero;PlanarSpeed=0;return;
+                _t013Turn?.ResetImmediately();_planarVelocity=Vector3.zero;PlanarSpeed=0;return;
             }
             if(kb?.spaceKey.wasPressedThisFrame==true&&JumpInteraction?.Invoke()==true)
             {
-                _planarVelocity=Vector3.zero;PlanarSpeed=0;return;
+                _t013Turn?.ResetImmediately();_planarVelocity=Vector3.zero;PlanarSpeed=0;return;
             }
 
             Vector2 input = ReadMoveInput(kb);
+            MoveHeld = input.sqrMagnitude > .01f;
             bool stoodFromProne = IsProne && kb != null && (kb.zKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
             if (stoodFromProne) TrySetProne(false);
             else if (kb != null && kb.zKey.wasPressedThisFrame) TrySetProne(true);
@@ -161,13 +224,15 @@ namespace ShadowVale.Gameplay.Player
             }
 
             Vector3 move = ToCameraSpace(input);
+            TryPlayRifleStop(move);
 
             ApplyRotation(move);
 
             float targetSpeed = IsProne ? crawlSpeed : IsSneaking ? sneakSpeed : IsSprinting ? sprintSpeed : walkSpeed;
             Vector3 targetVelocity = move * (AssistedWalkSpeed??(targetSpeed * SurfaceSpeedMultiplier));
-            _planarVelocity = Vector3.MoveTowards(
-                _planarVelocity, targetVelocity, acceleration * Time.deltaTime);
+            if (!ApplyBrake(move))
+                _planarVelocity = Vector3.MoveTowards(
+                    _planarVelocity, targetVelocity, acceleration * Time.deltaTime);
 
             bool grounded = _controller.isGrounded;
             if (grounded && _verticalVelocity < 0f)
@@ -302,6 +367,8 @@ namespace ShadowVale.Gameplay.Player
 
         private void ApplyRotation(Vector3 move)
         {
+            if (_t013Turn != null && _t013Turn.Handle(IsSneaking && !IsProne && IsGrounded && (_health == null || !_health.IsDead) && !AssistedWalkSpeed.HasValue,
+                _faceCameraYaw, move, _planarVelocity.magnitude, cameraTransform, _faceYawOffset, Time.deltaTime)) return;
             Vector3 facing;
             if (_faceCameraYaw && cameraTransform != null)
             {

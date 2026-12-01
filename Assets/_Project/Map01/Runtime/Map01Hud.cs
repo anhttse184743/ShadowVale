@@ -325,13 +325,15 @@ namespace ShadowVale.Map01
             var forward = Vector3.ProjectOnPlane(mission.gameCamera.transform.forward, Vector3.up);
             var toward = Vector3.ProjectOnPlane(guide.SteerPoint - mission.player.position, Vector3.up);
             float angle = toward.sqrMagnitude > .01f ? Vector3.SignedAngle(forward, toward, Vector3.up) : 0;
-            float x = width / 2 - 156;
+            // The plate grows with the objective's name so long ones are not cut; badge and plate stay centred together.
+            float plateWidth = Mathf.Max(240, Mathf.Ceil(hudGuide.CalcSize(new GUIContent(guide.Label)).x) + 28);
+            float x = width / 2 - (72 + plateWidth) / 2;
             var badge = new Rect(x, 26, 64, 64);
             GUI.DrawTexture(badge, compassBadge);
             var previous = RotateGui(badge.center, angle);
             GUI.DrawTexture(new Rect(badge.x + 10, badge.y + 10, 44, 44), compassArrow);
             GUI.matrix = previous;
-            var plate = new Rect(x + 72, 32, 240, 54);
+            var plate = new Rect(x + 72, 32, plateWidth, 54);
             HudPanel(plate);
             GUI.Label(new Rect(plate.x + 14, plate.y + 5, plate.width - 20, 24), guide.Label, hudGuide);
             GUI.Label(new Rect(plate.x + 14, plate.y + 27, plate.width - 20, 24), $"{guide.Distance:0} m", hudSmall);

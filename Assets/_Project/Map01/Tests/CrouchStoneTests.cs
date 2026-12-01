@@ -47,7 +47,7 @@ namespace ShadowVale.Map01.Tests
             var metrics=new List<string>{"weapon,time,hips_height,head_height,hand_reach"};
             int frame=0;
             foreach(var kind in new[]{WeaponKind.Knife,WeaponKind.Rifle}) {
-                m.ModernCombat.Equip(kind);yield return WaitGameSeconds(.5f);
+                m.ModernCombat.Equip(kind);yield return WaitGameSeconds(1.6f); /* 30/11: the knife's crouched draw and holster (1 s) are over: the crouch he throws from, not the one he is leaving */
                 Assert.IsTrue(m.ModernPlayer.IsSneaking);
                 float pelvis=actor.GetBoneTransform(HumanBodyBones.Hips).position.y-m.player.position.y;
                 int before=inv.Count("stone");InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Q));InputSystem.Update();stones.BeginAim();Assert.IsTrue(stones.Aiming);
@@ -66,7 +66,7 @@ namespace ShadowVale.Map01.Tests
                         var upper=actor.GetBoneTransform(HumanBodyBones.RightUpperArm);var lower=actor.GetBoneTransform(HumanBodyBones.RightLowerArm);var hand=actor.GetBoneTransform(HumanBodyBones.RightHand);
                         float reach=Vector3.Distance(upper.position,hand.position)/(Vector3.Distance(upper.position,lower.position)+Vector3.Distance(lower.position,hand.position));
                         if(actions.StoneActionPlaying&&t>.3f)Assert.Less(reach,.98f,"Do not lock the throwing elbow straight.");
-                        if(!released&&t>aimReady){Assert.AreEqual("stone_crouch_aim",motion.MotionId);Assert.Greater(hand.position.y,(actor.GetBoneTransform(HumanBodyBones.Chest)??actor.GetBoneTransform(HumanBodyBones.Spine)).position.y,"After preparation, holding aim keeps the stone drawn back.");checkedAim=true;}
+                        if(!released&&t>aimReady){Assert.AreEqual(kind==WeaponKind.Knife?"stone_crouchknife_aim":"stone_crouchgun_aim",motion.MotionId);Assert.Greater(hand.position.y,(actor.GetBoneTransform(HumanBodyBones.Chest)??actor.GetBoneTransform(HumanBodyBones.Spine)).position.y,"After preparation, holding aim keeps the stone drawn back.");checkedAim=true;}
                         if(actions.StoneActionPlaying)Assert.IsTrue(m.player.GetComponentsInChildren<Weapon>().SelectMany(w=>w.GetComponentsInChildren<Renderer>()).All(r=>r.forceRenderingOff),"Free the throwing hand from the equipped weapon.");
                         Capture(camera,"Logs/CrouchStone/"+kind+"/"+(frame++).ToString("D4")+".png");
                         metrics.Add(kind+","+t+","+height+","+(actor.GetBoneTransform(HumanBodyBones.Head).position.y-m.player.position.y)+","+reach);
