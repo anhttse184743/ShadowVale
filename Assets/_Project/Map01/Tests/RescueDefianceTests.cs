@@ -38,13 +38,14 @@ public sealed class RescueDefianceTests:ForestSceneTestBase {
         var pump=m.gameObject.AddComponent<ExtractionCapturePump>();
         var rows=new List<string>{"time,voice,rounds,contact,headY,leftContact,rightContact,hits"};var voices=new List<string>();string previous=null;int oldRounds=0;
         int frame=0,captured=0,capturedWrists=0;float nextCapture=Time.time;bool contactCaptured=false,rightCaptured=false;float lowestLeftHead=99,lowestRightHead=99;bool lastWords=false,reaction=false;float start=Time.time,deadline=Time.realtimeSinceStartup+420;
-        var original=m.gameCamera.transform.position;Vector3? interrogationAnchor=null;
+        var original=m.gameCamera.transform.position;Vector3? interrogationAnchor=null;bool pairedSeen=false;
         try {
             Time.captureDeltaTime=0;
             while(d.IsPlaying&&Time.realtimeSinceStartup<deadline){
                 bool done=false;Exception error=null;
                 pump.draw=()=>{try{
                     if(!d.IsPlaying)return;
+                    pairedSeen|=d.PairedInterrogation;
                     var v=m.GetComponentsInChildren<DialogueVoice>().FirstOrDefault(x=>!string.IsNullOrEmpty(x.CurrentId));
                     if(v?.CurrentId!=null&&v.CurrentId!=previous){previous=v.CurrentId;voices.Add(previous);}
                     Assert.IsTrue(h.RopeVisible);
@@ -53,7 +54,12 @@ public sealed class RescueDefianceTests:ForestSceneTestBase {
                         if(!interrogationAnchor.HasValue)interrogationAnchor=r.Squad[0].transform.position;
                         Assert.Less(Vector3.Distance(interrogationAnchor.Value,r.Squad[0].transform.position),.025f,"The interrogator must not walk back during the cutscene.");
                     }
-                    if(!execution){
+                    if(!execution&&d.PairedInterrogation){
+                        // Approved paired clip: wrists crossed behind the sacrum (centres 3-6 cm apart), authored, not reached.
+                        Assert.Less(h.BoundWristSideOffset,.05f,"Bound wrists must stay centred behind the pelvis.");
+                        Assert.That(h.BoundWristSpan,Is.InRange(.025f,.13f),"Crossed wrists stay together inside the rope coils.");
+                    }
+                    else if(!execution){
                         Assert.Less(h.BoundWristSideOffset,.035f,"Bound wrists must stay centred behind the pelvis.");
                         Assert.That(h.BoundWristSpan,Is.InRange(.065f,.13f),"Wrists must remain paired inside the rope coils.");
                         Assert.Less(h.BoundWristReachError,.045f,"Each hand reaches its binding without stretching the arm.");
@@ -81,7 +87,9 @@ public sealed class RescueDefianceTests:ForestSceneTestBase {
                     if(execution&&d.ExecutionRounds!=oldRounds){Assert.AreEqual(oldRounds+1,d.ExecutionRounds,"No catch-up burst in one frame.");oldRounds=d.ExecutionRounds;}
                     if(!execution&&(d.Elapsed<1.7f||d.Elapsed>=9.4f&&d.Elapsed<11.2f)){
                         var guard=r.Squad[0].GetComponentInChildren<Animator>();
-                        Assert.Greater(guard.GetBoneTransform(HumanBodyBones.Hips).position.y-r.Squad[0].transform.position.y,.75f,"Stow is upper-body only: the boat's sitting legs must not enter the scene.");
+                        // The paired performance squats to Hùng's level (hips ~0.55 m) but never sits on the ground.
+                        float least=d.PairedInterrogation&&d.PairedTime>=0?.45f:.75f;
+                        Assert.Greater(guard.GetBoneTransform(HumanBodyBones.Hips).position.y-r.Squad[0].transform.position.y,least,"Stow is upper-body only: the boat's sitting legs must not enter the scene.");
                     }
                     if(!execution&&d.Elapsed>=4.2f&&d.Elapsed<11.2f){
                         if(d.Elapsed<9.4f){Assert.IsTrue(d.InterrogatorRifleSlung,"Both hands are free while punching.");Assert.Less(d.InterrogatorRifleBehindPack,-.12f,"The gun is secured beside the rear pack, not in front of the chest.");}
@@ -122,7 +130,8 @@ public sealed class RescueDefianceTests:ForestSceneTestBase {
             if(execution){Assert.IsTrue(lastWords&&reaction);CollectionAssert.Contains(voices,"m1_rescue_hung_defiance");}
             else {
                 CollectionAssert.AreEqual(new[]{"m1_rescue_interrogate","m1_story_11","m1_v2_rescue_approach_01","m1_v2_rescue_approach_02","m1_v2_rescue_approach_03"},voices);
-                Assert.Greater(d.BodyHits,4,"Interrogation continues past the first combination until gameplay returns.");
+                Assert.IsTrue(pairedSeen,"The approved paired interrogation (Blender review 02-12) plays in Map 1.");
+                Assert.AreEqual(2,d.BodyHits,"The approved performance has one slap and one body punch.");
                 Assert.That(d.ShoulderContactError,Is.InRange(0,.16f),"Holding hand follows the shoulder.");
                 Assert.That(d.RightBodyContactError,Is.InRange(0,.16f),"Punching hand reaches the belly.");
                 Assert.That(d.FaceContactError,Is.InRange(0,.16f),"Punching hand reaches the face.");
