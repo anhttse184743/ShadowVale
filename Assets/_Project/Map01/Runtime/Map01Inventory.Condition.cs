@@ -145,7 +145,7 @@ namespace ShadowVale.Map01
             if (full) Skills?.RecordFullRepair(before, max, max, true, System.Guid.NewGuid().ToString("N"));
             mission?.Say($"Đã sửa {ForestInventory.InlineName(id)}: {before / max * 100:0}% → {after / max * 100:0}%." +
                 (full ? " Đầy độ bền — kỹ năng Kỹ thuật tăng." : $" Sửa dã chiến tối đa {FieldCap * 100:0}%."), 4);
-            if (mission != null) Map01NamActions.For(mission.MapOne)?.Play(Map01NamActions.OpenChest, Loot.repair.fieldSeconds, true);
+            if (mission?.HandsTaken == false) Map01NamActions.For(mission)?.Play(Map01NamActions.OpenChest, Loot.repair.fieldSeconds, true);
             return true;
         }
 
@@ -229,7 +229,7 @@ namespace ShadowVale.Map01
             foreach (var y in yields) Receive(y.item, y.count);
             mission?.Say($"Đã rã {ForestInventory.InlineName(id)}: " +
                 string.Join(", ", yields.Select(y => y.count + " " + ForestInventory.InlineName(y.item))) + ".", 4);
-            if (mission != null) Map01NamActions.For(mission.MapOne)?.Play(Map01NamActions.OpenChest, Loot.repair.salvageSeconds, true);
+            if (mission?.HandsTaken == false) Map01NamActions.For(mission)?.Play(Map01NamActions.OpenChest, Loot.repair.salvageSeconds, true);
             return true;
         }
 

@@ -13,6 +13,7 @@ namespace ShadowVale.Map01
         IBinoculars IMapTwoHost.Binoculars => Chapter;
         List<ForestPoint> IMapTwoHost.CharacterWorkpoints => CharacterWorkpoints;
         bool IMapTwoHost.ScoutEscortActive => Chapter?.ScoutEscortActive == true;
+        bool IMapTwoHost.HandsTaken => Chapter?.NamHandsTaken == true;
         IReadOnlyList<IMapTwoGuard> IMapTwoHost.Enemies => Chapter.Enemies;
 
         int IMapTwoHost.Phase => Chapter.State.phase;

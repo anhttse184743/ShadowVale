@@ -285,9 +285,14 @@ namespace ShadowVale.Gameplay.Player
                 }
                 if (_hasMoveParams)
                 {
+                    // 1/12: the crouched rifle's tree has the eight directions and no centre: a stop (0, 0) is the mean of all eight, one frame
+                    // of it before the crossfade to the crouch (both legs jumped 25-48 deg). Crouched, a stop keeps the direction he had.
                     Vector3 local = transform.InverseTransformDirection(_planarVelocity);
-                    animator.SetFloat("MoveX", local.x);
-                    animator.SetFloat("MoveZ", local.z);
+                    if (!IsSneaking || local.sqrMagnitude > .0025f)
+                    {
+                        animator.SetFloat("MoveX", local.x);
+                        animator.SetFloat("MoveZ", local.z);
+                    }
                 }
             }
         }

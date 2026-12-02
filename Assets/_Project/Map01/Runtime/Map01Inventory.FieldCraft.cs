@@ -48,7 +48,7 @@ namespace ShadowVale.Map01
             var controller = mission.player.GetComponent<PlayerController>();
             if (controller != null && (!controller.IsGrounded || controller.IsMoving)) return "Đứng yên trên mặt đất để chế tạo.";
             if (mission.ModernCombat != null && mission.ModernCombat.IsReloading) return "Hoàn tất nạp đạn trước khi chế tạo.";
-            if (Map01NamActions.For(mission.MapOne)?.Busy == true) return "Hoàn tất thao tác hiện tại trước.";
+            if (Map01NamActions.For(mission)?.Busy == true) return "Hoàn tất thao tác hiện tại trước.";
             if (CanMake(recipe) < times) return "Thiếu vật liệu: " + Inputs(recipe, times) + ".";
             return null;
         }
@@ -61,7 +61,7 @@ namespace ShadowVale.Map01
             var recipe = Recipe(recipeId);
             var controller = mission.player.GetComponent<PlayerController>();
             GetComponent<Map01StoneThrow>()?.Cancel();
-            Map01NamActions.For(mission.MapOne)?.CancelAction();
+            Map01NamActions.For(mission)?.CancelAction();
             ThrowableEquipped = false;
             fieldJob = new FieldJob { recipe = recipe, times = times, seconds = recipe.field_seconds,
                 position = mission.player.position, weapon = mission.ModernCombat != null ? mission.ModernCombat.EquippedKind : WeaponKind.Knife,
@@ -79,7 +79,7 @@ namespace ShadowVale.Map01
                         renderer.forceRenderingOff = true;
                     }
             // The existing kneeling/handling action frees the hands; no new animator controller or rig changes.
-            Map01NamActions.For(mission.MapOne)?.Play(Map01NamActions.OpenChest, recipe.field_seconds + .5f, false);
+            Map01NamActions.For(mission)?.Play(Map01NamActions.OpenChest, recipe.field_seconds + .5f, false);
             return true;
         }
 
@@ -89,7 +89,7 @@ namespace ShadowVale.Map01
         {
             if (fieldHealth != null) fieldHealth.Damaged -= FieldDamaged;
             fieldHealth = null;
-            Map01NamActions.For(mission?.MapOne)?.CancelAction();
+            Map01NamActions.For(mission)?.CancelAction();
             mission?.ModernCombat?.SetHandsOccupied(ThrowableEquipped);
             foreach (var pair in fieldHiddenWeapons) if (pair.Key != null) pair.Key.forceRenderingOff = pair.Value;
             fieldHiddenWeapons.Clear();
