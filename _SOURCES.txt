@@ -1,0 +1,8 @@
+# External skills installed 2026-11-05 (copied from shallow clones)
+mattpocock_skills 4ae2317
+vercel-labs_skills cabe072
+coreyhaines31_marketingskills 88c79f6
+nateherkai_scroll-craft 75d81f7
+microsoft_playwright-cli f50f579
+mvanhorn_last30days-skill e9c31b8
+OpenDCAI_GameFactory-3A (2026-12-02, Apache-2.0) - only learnings merged into character-animation: references/20-gamefactory-3a.md + scripts/check_clip_integrity.py; no repo code copied, no skill installed
