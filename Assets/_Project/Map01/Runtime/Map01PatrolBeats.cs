@@ -23,8 +23,9 @@ namespace ShadowVale.Map01
     {
         public const float SupplyRadius = 9f, RadioRadius = 10f;
         public const int RingPoints = 6;
-        /// <summary>Share of a guard's base speed on his beat: about 1.9 m/s, the jetty squad's walk.</summary>
-        public const float Pace = .55f;
+        /// <summary>Share of a guard's base speed (3.5 m/s) on his beat: 1.35 m/s, the relaxed rifle-down walk the
+        /// soldiers' Enemy_Patrol_Walk plays at (director 02/12/2026; was .55 ≈ 1.9 m/s for the old aim walk).</summary>
+        public const float Pace = 1.35f / 3.5f;
         /// <summary>Seconds at a point when the route does not say: 1.5, 2.25, 3 in turn, so no two stops match.</summary>
         public static float DefaultStop(int index) => 1.5f + index % 3 * .75f;
 

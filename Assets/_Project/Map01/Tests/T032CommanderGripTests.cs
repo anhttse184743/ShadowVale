@@ -13,14 +13,15 @@ namespace ShadowVale.Map01.Tests
 {
     public sealed class T032CommanderGripTests : ForestSceneTestBase
     {
+        // Giám đốc 02/12/2026: chỉ huy bỏ clip Nam ghi đè, dùng nguyên bộ lính (EnemyCommanderClipsInstall).
         static readonly string[] RifleClips =
         {
-            "Nam_Rifle_Idle", "Nam_Rifle_Walk_F", "Nam_Rifle_Run",
-            "Nam_Rifle_AimIdle", "Nam_Rifle_Fire"
+            "Enemy_Guard_Idle", "Enemy_Patrol_Walk", "Enemy_Rifle_Run",
+            "Enemy_Rifle_AimIdle", "Enemy_Rifle_Fire"
         };
 
         [UnityTest, Timeout(180000)]
-        public IEnumerator C3CommanderUsesNamClipsAndReachesForegrip()
+        public IEnumerator C3CommanderUsesSoldierClipsAndReachesForegrip()
         {
             Map01OpeningCutscene.CancelPending();
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
@@ -44,14 +45,15 @@ namespace ShadowVale.Map01.Tests
             var output = System.Environment.GetEnvironmentVariable("SHADOWVALE_COMMANDER_QA_DIR");
             var found = new List<KeyValuePair<AnimationClip, AnimationClip>>();
             controller.GetOverrides(found);
+            Assert.IsTrue(found.All(pair => pair.Value == null), "The commander must play the guards' clips (no overrides).");
             var failures = new List<string>();
             using (var pose = new Map01CinematicPose(animator, skinGrounding: false))
             {
                 foreach (string name in RifleClips)
                 {
-                    var clip = found.Select(pair => pair.Value).SingleOrDefault(value => value != null && value.name == name);
+                    var clip = controller.animationClips.FirstOrDefault(value => value != null && value.name == name);
                     Assert.IsTrue(clip != null && clip.isHumanMotion, "Missing installed clip " + name);
-                    bool patrol = name == "Nam_Rifle_Idle" || name == "Nam_Rifle_Walk_F";
+                    bool patrol = name == "Enemy_Guard_Idle" || name == "Enemy_Patrol_Walk";
                     int lastFrame = Mathf.CeilToInt(clip.length * 30f);
                     float worst = 0;
                     int worstFrame = 0;

@@ -31,7 +31,7 @@ namespace ShadowVale.Map01
         public float shelterCameraFov=54, cameraDamping=.22f;
         [Range(10,30)] public float patrolVision = 20;
         [Range(45,130)] public float patrolAngle = 95;
-        public float patrolSpeed = 1.94f, patrolPause = 2.5f;
+        public float patrolSpeed = 1.35f, patrolPause = 2.5f;   // 02/12: relaxed patrol walk (was 1.94)
         [Tooltip("Rescue guards only: quiet crouched footsteps, followed by a short hearing reaction.")]
         [Range(.3f,1f)] public float crouchedFootstepScale=.55f;
         [Range(.2f,1.5f)] public float footstepReactionSeconds=1f;
