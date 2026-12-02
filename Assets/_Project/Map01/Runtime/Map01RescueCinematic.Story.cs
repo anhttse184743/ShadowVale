@@ -71,6 +71,8 @@ namespace ShadowVale.Map01
             CalibrateInterrogationContact(direction);
             var close=mission.hung.position+direction*.65f+Vector3.Cross(Vector3.up,direction)*.20f;
             if(NavMesh.SamplePosition(close,out var near,.25f,NavMesh.AllAreas)&&!NavMesh.Raycast(interrogatorStart,near.position,out _,NavMesh.AllAreas)){interrogatorClose=near.position;canApproach=true;}
+            // The approved paired performance replaces the punches when its stance is walkable.
+            PreparePairedInterrogation();
             var hungChest=captiveVisual.actor.GetBoneTransform(HumanBodyBones.Chest).position;
             var guardChest=enemy.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Chest).position;
             introCaptiveFocus=mission.hung.position+Vector3.up*.95f+direction*.25f;
@@ -146,15 +148,22 @@ namespace ShadowVale.Map01
             if(CurrentMode==Mode.Intro){
                 // The hostile exchange belongs to the captive shot. Nam's radio
                 // report starts only after the lens has returned to him.
-                if(storyBeat==0&&Elapsed>=IntroWalkAt){Voice().Play("m1_rescue_interrogate");storyBeat=1;}
-                int due=Elapsed<IntroHitAt?0:1+Mathf.FloorToInt((Elapsed-IntroHitAt)/PunchPeriod);
-                if(due>bodyHits){
-                    bodyHits=due;introImpact=true;introImpactAt=Elapsed;
-                    introRightImpact=bodyHits>=2;introRightImpactAt=Elapsed;
-                    if(canApproach)PlayContactThud();
+                // Paired performance: the demand while he holds the collar, the warning after he steps back.
+                bool ask=paired?PairedTime>=PairedAskAt:Elapsed>=IntroWalkAt;
+                bool watch=paired?PairedTime>=PairedWatchAt:Elapsed>=ScoutSeconds+4.1f;
+                bool leave=paired?PairedTime>=PairedReturnAt:Elapsed>=ScoutSeconds+11.6f;
+                if(storyBeat==0&&ask){Voice().Play("m1_rescue_interrogate");storyBeat=1;}
+                if(paired)UpdatePairedStory();
+                else {
+                    int due=Elapsed<IntroHitAt?0:1+Mathf.FloorToInt((Elapsed-IntroHitAt)/PunchPeriod);
+                    if(due>bodyHits){
+                        bodyHits=due;introImpact=true;introImpactAt=Elapsed;
+                        introRightImpact=bodyHits>=2;introRightImpactAt=Elapsed;
+                        if(canApproach)PlayContactThud();
+                    }
                 }
-                if(storyBeat==1&&Elapsed>=ScoutSeconds+4.1f&&!Voice().HasSpeech){Voice().Play("m1_story_11");storyBeat=6;}
-                else if(storyBeat==6&&Elapsed>=ScoutSeconds+11.6f&&!Voice().HasSpeech){introReturnAt=Elapsed;storyBeat=7;}
+                if(storyBeat==1&&watch&&!Voice().HasSpeech){Voice().Play("m1_story_11");storyBeat=6;}
+                else if(storyBeat==6&&leave&&!Voice().HasSpeech){introReturnAt=Elapsed;storyBeat=7;}
                 else if(storyBeat==7&&Elapsed>=IntroCutOut+.3f){introRadioAt=Elapsed;Voice().Play("m1_v2_rescue_approach_01");storyBeat=2;}
                 else if(storyBeat==2&&!Voice().HasSpeech){Voice().Play("m1_v2_rescue_approach_02");storyBeat=3;}
                 else if(storyBeat==3&&!Voice().HasSpeech){Voice().Play("m1_v2_rescue_approach_03");storyBeat=4;}
@@ -197,12 +206,14 @@ namespace ShadowVale.Map01
                 sentry.guard.GetComponentInChildren<Animator>().GetComponent<Map01EnemyGrip>()?.Apply();
             }
             RenderIntroNam();
-            enemy.FaceImmediate(mission.hung.position);
+            // While the paired clip plays its root sits beside Hùng's (facing comes from the clip frame).
+            if(!(paired&&PairedTime>=0))enemy.FaceImmediate(mission.hung.position);
             float captiveTime=CurrentMode==Mode.Execution?(shot?(finalBurstAt<0?Mathf.Min(.55f,(Elapsed-impactAt)*.6f):.55f+(Elapsed-finalBurstAt)*1.1f):0)
                 :.8f;
             // Keep a single bound wrist binding from the first shot to the body.
-            captivePose.Sample(CurrentMode==Mode.Execution?boundExecution:Map01CinematicPose.Clip("Hung_Captive_Recoil"),captiveTime);
-            if(CurrentMode==Mode.Intro){
+            if(CurrentMode==Mode.Intro&&paired)RenderPairedInterrogation();
+            else captivePose.Sample(CurrentMode==Mode.Execution?boundExecution:Map01CinematicPose.Clip("Hung_Captive_Recoil"),captiveTime);
+            if(CurrentMode==Mode.Intro&&!paired){
                 if(introImpact){
                     float age=Elapsed-(introRightImpact?introRightImpactAt:introImpactAt);
                     float fold=Mathf.SmoothStep(0,1,(age-.045f)/.10f)*(1-Mathf.SmoothStep(0,1,(age-.32f)/.62f));
@@ -225,7 +236,7 @@ namespace ShadowVale.Map01
                 }
                 RenderInterrogation();
             }
-            else {
+            else if(CurrentMode!=Mode.Intro){
                 if(executionAim!=null)interrogatorPose.Sample(executionAim,Elapsed-beatAt,true);
                 AimExecution();
                 float kick=Mathf.Exp(-Mathf.Max(0,Elapsed-lastRoundAt)*25)*3;
@@ -247,7 +258,8 @@ namespace ShadowVale.Map01
                 }
             }
             captivePose.Ground(mission.hung.position.y);interrogatorPose.Ground(enemy.transform.position.y);
-            if(CurrentMode==Mode.Intro)captiveVisual.StabilizeBoundHands();
+            // The paired clip carries its own bound arms (wrists crossed behind the sacrum); only measure them.
+            if(CurrentMode==Mode.Intro){if(paired)captiveVisual.MeasureBoundHands();else captiveVisual.StabilizeBoundHands();}
             captiveVisual.SampleCaptiveContacts();
             if(CurrentMode==Mode.Intro&&interrogationSling!=null)interrogationSling.Sample(interrogationSling.Weight,false);
             // A single continuous lens: depart from Nam, travel to the captive,

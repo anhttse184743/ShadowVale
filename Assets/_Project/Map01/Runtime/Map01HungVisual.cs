@@ -65,6 +65,21 @@ namespace ShadowVale.Map01
             BoundWristSpan=Vector3.Distance(left.position,right.position);
             BoundWristReachError=Mathf.Max(Vector3.Distance(left.position,leftTarget),Vector3.Distance(right.position,rightTarget));
         }
+        /// <summary>Report the bound-wrist placement of an authored pose (the paired interrogation) without moving it.</summary>
+        public void MeasureBoundHands(){
+            if(actor==null||!actor.isHuman)return;
+            var hips=actor.GetBoneTransform(HumanBodyBones.Hips);
+            var left=actor.GetBoneTransform(HumanBodyBones.LeftHand);
+            var right=actor.GetBoneTransform(HumanBodyBones.RightHand);
+            var leftLeg=actor.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var rightLeg=actor.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            if(hips==null||left==null||right==null||leftLeg==null||rightLeg==null)return;
+            var across=Vector3.ProjectOnPlane(rightLeg.position-leftLeg.position,Vector3.up).normalized;
+            if(across.sqrMagnitude<.01f)across=transform.right;
+            BoundWristSideOffset=Mathf.Abs(Vector3.Dot((left.position+right.position)*.5f-hips.position,across));
+            BoundWristSpan=Vector3.Distance(left.position,right.position);
+            BoundWristReachError=0;
+        }
         public void EndCaptivePresentation(bool executed){
             captivePresentation=false;boundDead=executed;
             if(executed){down=true;corpsePose?.Dispose();corpsePose=new Map01CinematicPose(actor);corpsePose.Sample(Map01CinematicPose.Clip("Hung_Bound_Execution"),3);corpsePose.Ground(mission.hung.position.y);SampleCaptiveContacts();}

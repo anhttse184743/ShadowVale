@@ -269,7 +269,7 @@ namespace ShadowVale.Map01
             namPose?.Dispose();hungPose?.Dispose();namPose=hungPose=null;
             tensionSource?.Stop();contactSource?.Stop();
             if(mode==Mode.Intro&&enemy!=null)enemy.transform.position=interrogatorStart;
-            storyVoice?.Stop();interrogationSling?.Dispose();interrogationSling=null;interrogationStanding=null;captivePose?.Dispose();interrogatorPose?.Dispose();captivePose=interrogatorPose=null;
+            storyVoice?.Stop();DisposePaired();interrogationSling?.Dispose();interrogationSling=null;interrogationStanding=null;captivePose?.Dispose();interrogatorPose?.Dispose();captivePose=interrogatorPose=null;
             introNamPose?.Dispose();introNamPose=null;introLowerBody=null;interrogationSling?.Dispose();interrogationSling=null;
             foreach(var weapon in introHiddenWeapons)if(weapon!=null)weapon.SetActive(true);introHiddenWeapons.Clear();
             if(mode==Mode.Intro||mode==Mode.Execution){
