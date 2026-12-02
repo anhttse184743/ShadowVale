@@ -82,7 +82,17 @@ namespace ShadowVale.Map01
         {
             if (!CanAmbush()) return false;
             var boss = Commander;
-            if (!Map01NamActions.For(mission).PlayTakedown(boss.transform)) return false;
+            var stood = boss.transform.position;
+            var knife = Map01NamActions.For(mission);
+            if (!knife.PlayTakedown(boss.transform)) return false;
+            // His break-free take (02/12/2026) holds his body where he stands, not 1.04 m ahead as a guard's dying take does:
+            // back to his spot (Nam stays at his), then he wrenches loose at frame 46 and Nam's move is cut there.
+            var takes = boss.GetComponent<Map01CommanderActions>();
+            if (takes != null && takes.BeginBreakFree(knife))
+            {
+                var agent = boss.GetComponent<NavMeshAgent>();
+                if (agent != null && agent.isOnNavMesh) agent.Warp(stood); else boss.transform.position = stood;
+            }
             Current.ambushed = true;
             var health = boss.GetComponent<Health>();
             health.TakeDamage(health.Max * Data.ambushDamage, boss.transform.position + Vector3.up * 1.2f, mission.player.gameObject);

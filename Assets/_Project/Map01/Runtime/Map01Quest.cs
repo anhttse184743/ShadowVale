@@ -241,6 +241,7 @@ namespace ShadowVale.Map01
             var behaviour=BossBehaviour.Attach(instance,boss,profile,men,seed:1);
             behaviour.Suspended=()=>mission.Stopped;
             Map01CommanderCallouts.Attach(mission,boss); // He shouts his orders (subtitles) within Nam's earshot.
+            Map01CommanderActions.Attach(boss,behaviour); // His throw, orders, call, crouch and break-free takes (02/12/2026).
             if(c3!=null){
                 c3.AutoCallAtHalfHealth=false; // BossBehaviour makes the call now (reinforce_hp_threshold).
                 behaviour.AllowedPosition=p=>c3.Data==null||c3.InsideFence(p);

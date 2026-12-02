@@ -1139,7 +1139,7 @@ MonoBehaviour:
   cameraDamping: 0.22
   patrolVision: 20
   patrolAngle: 95
-  patrolSpeed: 1.94
+  patrolSpeed: 1.35
   patrolPause: 2.5
   crouchedFootstepScale: 0.55
   footstepReactionSeconds: 1

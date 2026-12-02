@@ -4,7 +4,8 @@ namespace ShadowVale.Map01
 {
     /// <summary>
     /// T032 (giám đốc 22/11: "sửa lại như cách thằng Nam cầm súng"): the enemy commander keeps the guards' controller
-    /// (states, triggers, deaths) but his rifle clips are Nam's — an override controller built by T032EnemyCommanderInstall.
+    /// (states, triggers, deaths). Since 02/12/2026 the override is empty (EnemyCommanderClipsInstall): he plays the guards' clips,
+    /// because mixing Nam's rifle clips with them flipped the rifle. Do not re-run T032EnemyCommanderInstall.
     /// Ordinary guards are not touched.
     /// </summary>
     public static class Map01EnemyCommanderRig

@@ -631,6 +631,7 @@ namespace ShadowVale.Editor
             // at the takes' own ground speeds (rifle walk 1.94 m/s, run 4.34 m/s): a 3.5 m/s patrol is a brisk
             // walk-into-jog, a 5.25 m/s investigation a run
             tree.AddChild(Clip(EnemyFolder, "Enemy_Patrol_Walk"), 1.94f);
+            // 02/12: EnemySoldierClipsInstall swaps in the relaxed rifle-down walk (1.08 m/s take) at 1.35 m/s, x1.25
             tree.AddChild(Clip(EnemyFolder, "Enemy_Rifle_Run"), 4.34f);
             AssetDatabase.AddObjectToAsset(tree, controller);
             var locomotion = root.AddState(PlayerCombat.LocomotionState); locomotion.motion = tree;

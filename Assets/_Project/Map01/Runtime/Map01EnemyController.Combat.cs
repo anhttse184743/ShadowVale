@@ -64,7 +64,7 @@ namespace ShadowVale.Map01
 
         public void FireAtPlayer()
         {
-            if (Time.time < _nextShot || _player == null || !CanStartGuardBurst()) return;
+            if (HoldFire || Time.time < _nextShot || _player == null || !CanStartGuardBurst()) return;
             ScheduleNextShot();
             AudibleShots++;
             _animator?.SetTrigger(PlayerCombat.AnimatorParams.Attack);
@@ -90,7 +90,7 @@ namespace ShadowVale.Map01
         /// <summary>Rounds at the spot Nam was last seen: noise and muzzle flash, no hit.</summary>
         public void FireSuppressive(Vector3 point)
         {
-            if (Time.time < _nextShot || !CanStartGuardBurst()) return;
+            if (HoldFire || Time.time < _nextShot || !CanStartGuardBurst()) return;
             ScheduleNextShot();
             AudibleShots++;
             _animator?.SetTrigger(PlayerCombat.AnimatorParams.Attack);
@@ -133,7 +133,7 @@ namespace ShadowVale.Map01
 
         public void FireAtAlternative(EnemyContext ctx, Vector3 target)
         {
-            if (Time.time < _nextShot || !CanStartGuardBurst()) return;
+            if (HoldFire || Time.time < _nextShot || !CanStartGuardBurst()) return;
             ScheduleNextShot();
             // The hostage remains a slower target; M16 also keeps its magazine and burst pauses.
             _nextShot = Mathf.Max(_nextShot, Time.time + (UsesGuardM16Cycle ? Map01M16.ShotSeconds : fireInterval) * 2f);

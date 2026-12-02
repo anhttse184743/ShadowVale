@@ -121,7 +121,7 @@ namespace ShadowVale.Map01
             if (Alive && !Engaged && !Alerted && _agent != null && _agent.isOnNavMesh) _body.MoveTo(loop[0]);
         }
 
-        /// <summary>The walking pace of his beat (1 = full speed; 0.55 for a calm beat).</summary>
+        /// <summary>The walking pace of his beat (1 = full speed; Map01PatrolBeats.Pace ≈ 0.39 for a calm beat).</summary>
         public float PatrolPace => _tuning.PatrolPace;
     }
 }
