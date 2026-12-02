@@ -34,7 +34,7 @@ namespace ShadowVale.Map01
         private string SaveReason() => mission != null ? (saveSystem != null ? saveSystem.ManualSaveBlockReason() : TutorialNoSave) : map2 != null ? map2.SaveBlockReason() : "Hãy vào màn chơi trước khi lưu.";
         private bool SaveSession(int slot,out string error) { if(mission!=null){if(saveSystem==null){error=TutorialNoSave;return false;}return saveSystem.SaveSlot(slot,out error);}if(map2!=null)return map2.SaveSlot(slot,out error);error="Không có phiên màn chơi.";return false; }
         public static void RefreshGameplayBinding() { EnsureCreated(); if(instance!=null)instance.BindScene(); }
-        private Texture2D background, buttonPlate, wordmark;
+        private Texture2D titlePoster, buttonPlate, wordmark;
         private Font font, displayFont;
         private GUIStyle title, heading, body, small, button, mainButton, caption, pointer;
         // Generated PNGs retain alpha padding. UVs select the artwork without modifying the source images.
@@ -78,9 +78,10 @@ namespace ShadowVale.Map01
         {
             if (!Application.isPlaying || (instance != null && instance != this)) return;
             instance = this;
-            background = Resources.Load<Texture2D>("Menu/Background");
+            titlePoster = Resources.Load<Texture2D>(TitlePosterResource);
             buttonPlate = Resources.Load<Texture2D>("Menu/ButtonPlate");
             wordmark = Resources.Load<Texture2D>("Menu/Wordmark");
+            PrepareTitleWordmark();
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             displayFont = Resources.Load<Font>("Menu/Fonts/BlackOpsOne-Regular") ?? font;
             body = small = heading = title = button = mainButton = caption = pointer = null;
@@ -94,6 +95,9 @@ namespace ShadowVale.Map01
         private void BindScene()
         {
             StopTitleMusic();
+            StopTitleVideo();
+            titleVideoUnavailable = false;
+            ReleasePauseBackdrop();
             intro?.Cancel();
             CancelInvoke(nameof(GoToTitle)); // A Boot timer must not redirect a scene explicitly loaded afterwards.
             map2Owner=MapTwoBridge.FindMission?.Invoke();
@@ -145,6 +149,7 @@ namespace ShadowVale.Map01
         private void Update()
         {
             TickTitleMusic();
+            TickTitleVideo();
             if (exploringMap2 || intro!=null&&intro.Active || GameCredits.Rolling) return;   // Esc skips the credits, not pause
             float now = Time.realtimeSinceStartup;
             if (settleFrames > 0) { settleFrames--; if (now - lastFrameAt > .2f) ignoreKeysUntil = Mathf.Max(ignoreKeysUntil, now + .5f); }
@@ -160,16 +165,20 @@ namespace ShadowVale.Map01
             if (mission != null && mission.Cinematic ? kb.escapeKey.wasReleasedThisFrame : kb.escapeKey.wasPressedThisFrame) {
                 if (question != null) { question = null; confirmed = null; }
                 else if (choosingTutorial) { choosingTutorial = false; selected = 1; }
-                else if (browser) { browser = false; selected = 0; }
+                else if (browser) CloseSlots();
                 else if (settings) CloseSettings();
                 else if (HasGameplay) {
                     if (!visible && ClosePanel()) return;
-                    visible = !visible; PauseGameplay(visible); Refresh();
+                    if (visible) Resume();
+                    else {
+                        visible = true; selected = 0;
+                        PauseGameplay(true); Refresh();
+                    }
                 }
             }
             if (!visible || question != null) return;
             if (settings) { SettingsKeys(kb); return; }
-            int count = choosingTutorial ? 3 : browser ? ForestSaveSlots.Count : HasGameplay ? 6 : 5;
+            int count = choosingTutorial ? 3 : browser ? ForestSaveSlots.Count : HasGameplay ? PauseLabels.Length : 5;
             if (kb.downArrowKey.wasPressedThisFrame) selected = (selected + 1) % count;
             if (kb.upArrowKey.wasPressedThisFrame) selected = (selected + count - 1) % count;
             if (kb.enterKey.wasPressedThisFrame) { if (browser) SlotAction(); else MainAction(selected); }
@@ -177,12 +186,13 @@ namespace ShadowVale.Map01
         }
         private void Ask(string text, Action action) { question = text; confirmed = action; }
         private void Confirm() { var action = confirmed; question = null; confirmed = null; action?.Invoke(); }
-        private void Resume() { visible = false; PauseGameplay(false); }
+        private void Resume() { visible = false; ReleasePauseBackdrop(); PauseGameplay(false); }
         private void OpenSlots(bool save) { browser = true; saving = save; message = null; Refresh(); selected = save ? 1 : Mathf.Max(0, latest); }
+        private void CloseSlots() { browser = false; selected = HasGameplay ? PauseSaveIndex : 0; }
         private void StartGame(int slot)
         {
             if (TitleContentBlocked) return;
-            try { loading = true; LoadSavedGame(slot); }
+            try { loading = true; StopTitleVideo(); LoadSavedGame(slot); }
             catch (Exception e) { loading = false; message = "Không thể mở bản lưu: " + e.Message; }
         }
 
@@ -210,34 +220,31 @@ namespace ShadowVale.Map01
                 if (index == 2) { choosingTutorial = false; selected = 1; }
                 return;
             }
-            if (tutorial != null) {
-                if (index == 0) Resume();
-                if (index == 1) { Resume(); tutorial.RetryStep(); }
-                if (index == 2) tutorial.SkipAll();
-                if (index == 3) OpenSettings();
-                if (index == 4) Ask("Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
-                if (index == 5) Ask("Thoát game? Tiến trình hướng dẫn không được lưu.", Quit);
+            if (HasGameplay) {
+                switch (index) {
+                    case 0: Resume(); break;
+                    case PauseSettingsIndex: OpenSettings(); break;
+                    case PauseSaveIndex:
+                        if (tutorial == null) OpenSlots(true);
+                        break;
+                    case 3:
+                        Ask(tutorial == null ? "Tự động lưu và về menu chính?" :
+                            "Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
+                        break;
+                }
                 return;
             }
-            if (!HasGameplay) {
-                if (index == 0 && latest >= 0) StartGame(latest);
-                if (index == 1) BeginNewGame();
-                if (index == 2) OpenSlots(false);
-                if (index == 3) OpenSettings();
-                if (index == 4) Ask("Thoát game?", Quit);
-            } else {
-                if (index == 0) Resume();
-                if (index == 1) OpenSlots(true);
-                if (index == 2) OpenSlots(false);
-                if (index == 3) OpenSettings();
-                if (index == 4) Ask("Tự động lưu và về menu chính?", GoToTitle);
-                if (index == 5) Ask("Tự động lưu và thoát game?", Quit);
-            }
+            if (index == 0 && latest >= 0) StartGame(latest);
+            if (index == 1) BeginNewGame();
+            if (index == 2) OpenSlots(false);
+            if (index == TitleSettingsIndex) OpenSettings();
+            if (index == 4) Ask("Thoát game?", Quit);
         }
         private void PlayTutorialIntro()
         {
             if(intro!=null&&intro.Active)return;
             CancelInvoke(nameof(GoToTitle));choosingTutorial=false;visible=false;loading=false;
+            StopTitleVideo();
             Map01OpeningCutscene.CancelPending();Time.timeScale=1;
             intro=GetComponent<NewGameIntro>()??gameObject.AddComponent<NewGameIntro>();
             intro.Play(()=>
@@ -302,7 +309,7 @@ namespace ShadowVale.Map01
             body = new GUIStyle(GUI.skin.label) { font = font, fontSize = 23, wordWrap = true, normal = { textColor = Paper } };
             small = new GUIStyle(body) { fontSize = 21 };
             heading = new GUIStyle(body) { font = displayFont, fontSize = 29, fontStyle = FontStyle.Normal };
-            title = new GUIStyle(heading) { fontSize = 85, normal = { textColor = Ink } };
+            title = new GUIStyle(heading) { fontSize = 85, normal = { textColor = TitleGold } };
             button = new GUIStyle(body) { font = displayFont, alignment = TextAnchor.MiddleCenter, fontSize = 25, fontStyle = FontStyle.Normal, wordWrap = false };
             mainButton = new GUIStyle(button) { fontSize = 56 };
             caption = new GUIStyle(button) { fontSize = 23, normal = { textColor = Ink } };
@@ -368,15 +375,18 @@ namespace ShadowVale.Map01
             if(intro!=null&&intro.Active)return;
             if (loading) { DrawLoading(); return; }
             if (!visible) return;
-            Styles(); GUI.depth = -100;
-            var matrix = GUI.matrix; var color = GUI.color; GUI.color = Color.white;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), Color.black);
+            Styles();
+            var matrix = GUI.matrix; var color = GUI.color; int depth = GUI.depth; bool enabled = GUI.enabled;
+            GUI.depth = -100; GUI.matrix = Matrix4x4.identity; GUI.color = Color.white;
+            var screen = new Rect(0, 0, Screen.width, Screen.height);
+            var titleFrame = TitleBackdrop;
+            if (HasGameplay) DrawPauseBackdrop(screen);
+            else if (titleFrame != null) GUI.DrawTexture(screen, titleFrame, ScaleMode.ScaleAndCrop, false);
+            else Fill(screen, Color.black);
             float scale = Mathf.Min(Screen.width / 1600f, Screen.height / 900f);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 1600 * scale) / 2, (Screen.height - 900 * scale) / 2), Quaternion.identity, new Vector3(scale, scale, 1));
-            if (background != null) GUI.DrawTexture(new Rect(0, 0, 1600, 900), background, ScaleMode.ScaleAndCrop);
-            else Fill(new Rect(0, 0, 1600, 900), Ink);
             GUI.enabled = question == null;
-            if (browser) DrawBrowser(); else if (settings) DrawSettings(); else DrawMain();
+            if (browser) DrawBrowser(); else if (settings) DrawSettings(); else if (HasGameplay) DrawPause(); else DrawMain();
             if (!settings && SceneManager.GetActiveScene().name == GameBootstrap.MenuScene && GameBootstrap.Instance is GameBootstrap sync &&
                 !string.IsNullOrEmpty(sync.MenuContentMessage))
             {
@@ -392,7 +402,7 @@ namespace ShadowVale.Map01
                 if (Button(new Rect(470, 475, 310, 65), "XÁC NHẬN", true)) Confirm();
                 if (Button(new Rect(820, 475, 310, 65), "HỦY")) { question = null; confirmed = null; }
             }
-            GUI.matrix = matrix; GUI.color = color;
+            GUI.matrix = matrix; GUI.color = color; GUI.depth = depth; GUI.enabled = enabled;
         }
         private void DrawLoading()
         {
@@ -408,20 +418,18 @@ namespace ShadowVale.Map01
         }
         private void DrawMain()
         {
-            if (wordmark != null) GUI.DrawTextureWithTexCoords(new Rect(75, 48, 710, 134), wordmark, WordmarkUv, true);
+            if (Event.current.type == EventType.Repaint) PrepareTitleWordmark();
+            if (titleWordmark != null && titleWordmark.IsCreated())
+                GUI.DrawTextureWithTexCoords(new Rect(75, 48, 710, 134), titleWordmark, WordmarkUv, true);
             else GUI.Label(new Rect(75, 48, 730, 134), "SHADOWVALE", title);
-            Fill(new Rect(145, 201, 150, 2), Ink); Fill(new Rect(560, 201, 150, 2), Ink);
-            GUI.Label(new Rect(300, 180, 255, 45), HasGameplay ? "TẠM DỪNG" : "MENU CHÍNH", caption);
             var labels = choosingTutorial ? new[] { "CHƠI HƯỚNG DẪN", "BỎ QUA HƯỚNG DẪN", "QUAY LẠI" }
-                : tutorial != null ? new[] { "TIẾP TỤC", "THỬ LẠI BƯỚC NÀY", "BỎ QUA HƯỚNG DẪN", "CÀI ĐẶT", "MENU CHÍNH", "THOÁT GAME" }
-                : !HasGameplay ? new[] { "TIẾP TỤC", "CHƠI MỚI", "TẢI GAME", "CÀI ĐẶT", "THOÁT GAME" }
-                : new[] { "TIẾP TỤC", "LƯU GAME", "TẢI GAME", "CÀI ĐẶT", "MENU CHÍNH", "THOÁT GAME" };
+                : new[] { "TIẾP TỤC", "CHƠI MỚI", "TẢI GAME", "CÀI ĐẶT", "THOÁT GAME" };
             // The column ends above the save summary plate (y 737) however many rows there are.
-            float step = labels.Length <= 3 ? 115 : labels.Length == 5 ? 96 : 80, tall = labels.Length <= 3 ? 102 : step - 10;
+            float step = choosingTutorial ? 115 : 96, tall = choosingTutorial ? 102 : step - 10;
             for (int i = 0; i < labels.Length; i++)
             {
                 bool blocked = (TitleContentBlocked && (choosingTutorial || i < SettingsIndex)) ||
-                    (!HasGameplay && !choosingTutorial && i == 0 && latest < 0);
+                    (!choosingTutorial && i == 0 && latest < 0);
                 if (Button(new Rect(115, 244 + step * i, 535, tall), labels[i], selected == i, !blocked, true))
                 {
                     selected = i;
@@ -430,7 +438,7 @@ namespace ShadowVale.Map01
             }
             string summary = latest >= 0 && entries[latest] != null ? "Điểm lưu: " + entries[latest].location + "\nThời gian chơi: " + ForestSaveSlots.Duration(entries[latest].playSeconds) : "Chưa có bản lưu";
             Plate(new Rect(115, 737, 535, 72));
-            GUI.Label(new Rect(143, 752, 480, 54), message ?? (tutorial != null ? "Hướng dẫn chỉ có checkpoint trong phiên chơi." : choosingTutorial ? "Học điều khiển cùng Hùng trước khi vào Map 1." : summary), small);
+            GUI.Label(new Rect(143, 752, 480, 54), message ?? (choosingTutorial ? "Học điều khiển cùng Hùng trước khi vào Map 1." : summary), small);
             Plate(new Rect(75, 833, 685, 48));
             GUI.Label(new Rect(110, 846, 640, 32), "↑ ↓ Chọn     Enter Xác nhận     Esc Quay lại", small);
         }
@@ -439,7 +447,7 @@ namespace ShadowVale.Map01
             Fill(new Rect(35, 55, 480, 245), Ink);
             GUI.Label(new Rect(60, 85, 450, 80), "SHADOWVALE", heading);
             GUI.Label(new Rect(60, 170, 440, 45), "LƯU / TẢI GAME", heading);
-            if (Button(new Rect(60, 230, 420, 55), "QUAY LẠI")) { browser = false; selected = 0; }
+            if (Button(new Rect(60, 230, 420, 55), "QUAY LẠI")) CloseSlots();
             Fill(new Rect(535, 50, 1025, 790), Ink); Frame(new Rect(535, 50, 1025, 790), Gold);
             GUI.Label(new Rect(575, 75, 900, 45), "DỮ LIỆU ĐÃ LƯU", heading);
             if (Button(new Rect(575, 135, 310, 55), "TẢI GAME", !saving)) saving = false;
@@ -458,13 +466,24 @@ namespace ShadowVale.Map01
             bool canAct = saving ? HasGameplay : entries[selected] != null && !damaged[selected];
             if (Button(new Rect(575, 750, 360, 60), saving ? "LƯU VÀO Ô NÀY" : "TẢI BẢN LƯU", true, canAct)) SlotAction();
             if (Button(new Rect(960, 750, 250, 60), "XÓA", false, ForestSaveSlots.Exists(selected))) DeleteSelected();
-            if (Button(new Rect(1235, 750, 285, 60), "QUAY LẠI")) { browser = false; selected = 0; }
+            if (Button(new Rect(1235, 750, 285, 60), "QUAY LẠI")) CloseSlots();
             Fill(new Rect(535, 842, 1025, 52), Ink);
             GUI.Label(new Rect(575, 850, 980, 45), message ?? (saving ? SaveReason() : "↑ ↓ Chọn ô     Enter Tải     Delete Xóa     Esc Quay lại"), small);
         }
-        private void OnDestroy()
+        private void OnDisable()
         {
             StopTitleMusic();
+            StopTitleVideo();
+            ReleasePauseBackdrop();
+        }
+        private void OnDestroy()
+        {
+            if (pauseBlur != null) Destroy(pauseBlur);
+            if (titleWordmark != null) {
+                titleWordmark.Release();
+                Destroy(titleWordmark);
+            }
+            if (wordmarkTint != null) Destroy(wordmarkTint);
             intro?.Cancel();
             SceneManager.sceneLoaded -= OnScene;
             Application.wantsToQuit -= WantsToQuit;

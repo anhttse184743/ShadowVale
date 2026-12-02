@@ -62,7 +62,7 @@ namespace ShadowVale.Map01
             }
             while (lines.Count > 0 && lines[^1].kind == Kind.Gap) lines.RemoveAt(lines.Count - 1);
             logo = Resources.Load<Texture2D>("Menu/Wordmark");
-            backdrop = Resources.Load<Texture2D>("Menu/Background");
+            backdrop = Resources.Load<Texture2D>(ForestMenu.TitlePosterResource);
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             displayFont = Resources.Load<Font>("Menu/Fonts/BlackOpsOne-Regular") ?? font;
             var clip = Resources.Load<AudioClip>("Credits/Music");
@@ -122,7 +122,7 @@ namespace ShadowVale.Map01
             GUI.color = new Color(0, 0, 0, black); GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture);
             if (backdrop != null)
             {
-                // The title painting, very dark behind the text, like a film's end card.
+                // Darken the opening frame behind the scrolling text.
                 float cover = Mathf.Max(w / backdrop.width, h / backdrop.height);
                 var size = new Vector2(backdrop.width * cover, backdrop.height * cover);
                 GUI.color = new Color(.32f, .3f, .27f, black * .55f);

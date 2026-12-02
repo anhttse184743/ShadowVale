@@ -55,22 +55,13 @@ Không tự lưu khi tải bản khác hoặc nhấn Chơi mới. Tắt cưỡng
 - Checkpoint v2 bổ sung vũ khí đang cầm, thời gian hồi đòn, HP/vị trí/cảnh giác của
   Map01EnemyController. Bản lưu trước khi chuyển nhân vật vẫn giữ lính đã bị hạ và điểm loot.
 - Giao diện IMGUI đồng bộ với prototype hiện tại; bố cục 1600×900 tự scale/letterbox.
-- Chữ và nút là UI thật. Nền là ảnh 2D tĩnh, không phải nhân vật 3D tương tác.
+- Chữ và nút là UI thật, hiển thị trên video nền.
 - Font stencil đóng gói cùng game, logo alpha và bảng kim loại 9-slice: xem [MenuArt.md](MenuArt.md).
 
 ## Nguồn nền
 
-`Assets/_Project/Map01/Resources/Menu/Background.png` được tạo bằng built-in imagegen.
-Prompt: Create a 16:9 background art asset for SHADOWVALE retro 2D PC game main menu.
-NO TEXT NO LETTERS NO UI NO BUTTONS NO LOGOS anywhere. Hand painted late 1990s strategy
-game bitmap aesthetic, slightly pixelated earthy olive and parchment palette. Flat rural
-Vietnamese rice fields and irrigation canal, banana leaves, palms and thatched hut on far
-right. Right third full body Vietnamese young adult soldier in dark olive long sleeve
-uniform with two chest pockets, belt rectangular buckle, loose green trousers, green shoes,
-round green mesh covered helmet, standing relaxed hands at sides by wooden crates. Left
-half quiet open landscape with sky and rice paddies for overlay menu. No mountains, modern
-gear, dates, insignia or campaign reference. Match approved rustic 2D painted game aesthetic
-rather than photorealism. No text at all.
+`Assets/StreamingAssets/Video/ShadowVale_Menu.mp4` phát lặp sáu cảnh từ hai map ở 1600×900, 30 fps.
+`Assets/_Project/Map01/Resources/Menu/VideoOpening.png` là khung đầu của video, hiển thị trong lúc Unity chuẩn bị phát.
 
 ## Kiểm tra
 
