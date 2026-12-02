@@ -5,7 +5,7 @@ Bản sao các skill trong `%USERPROFILE%\.claude\skills` (chép ngày 2026-12-0
 ## Cài trên máy khác
 
 ```powershell
-git clone <địa chỉ repo này> "$env:USERPROFILE\.claude\skills-repo"
+git clone -b claude-skills --single-branch https://github.com/anhttse184743/ShadowVale.git "$env:USERPROFILE\.claude\skills-repo"
 Copy-Item "$env:USERPROFILE\.claude\skills-repo\*" "$env:USERPROFILE\.claude\skills\" -Recurse -Force -Exclude .git,README.md
 ```
 
