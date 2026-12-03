@@ -65,10 +65,47 @@ namespace ShadowVale.Map01.Editor
                 if ((skeleton[i].position - t.localPosition).sqrMagnitude > 1e-10f || Quaternion.Angle(skeleton[i].rotation, t.localRotation) > .01f) changed++;
                 skeleton[i].position = t.localPosition; skeleton[i].rotation = t.localRotation; skeleton[i].scale = t.localScale;
             }
-            description.skeleton = skeleton;
+            description.skeleton = ArmsTPose(AssetDatabase.LoadAssetAtPath<GameObject>(path), skeleton, description.human);
             importer.humanDescription = description;
             importer.SaveAndReimport();
             Debug.Log($"[InterrogationV2] {path}: avatar skeleton refreshed, {changed} bones changed");
+        }
+
+        /// <summary>
+        /// 03/12: the Blender rest pose is an A-pose (upper arms ~60° down, elbows bent ~11°). A Humanoid avatar takes its
+        /// stored skeleton as the T-pose, so every clip authored on a T-posed avatar (kneeling bound, stand-up, limp) came out
+        /// with the arms rotated ~60° (twisted arm in the limp, broken stand-up). Raise both arms to the horizontal, straight,
+        /// in the avatar root frame (the same as Unity's Enforce T-Pose). Applied identically to the model and to Hùng's
+        /// interrogation clip, so that pair still retargets one to one.
+        /// </summary>
+        public static SkeletonBone[] ArmsTPose(GameObject asset, SkeletonBone[] skeleton, HumanBone[] human)
+        {
+            var go = UnityEngine.Object.Instantiate(asset); go.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                var byName = go.GetComponentsInChildren<Transform>(true).Where(t => t != go.transform).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+                foreach (var s in skeleton.Skip(1))
+                    if (byName.TryGetValue(s.name, out var t)) { t.localPosition = s.position; t.localRotation = s.rotation; t.localScale = s.scale; }
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); go.transform.localScale = Vector3.one;
+                Transform B(string name) { var n = human.FirstOrDefault(h => h.humanName == name).boneName; return n != null && byName.TryGetValue(n, out var t) ? t : null; }
+                var touched = new List<Transform>();
+                foreach (var (side, sign) in new[] { ("Left", -1f), ("Right", 1f) })
+                {
+                    var target = new Vector3(sign, 0, 0);
+                    foreach (var (bone, child) in new[] { ("UpperArm", "LowerArm"), ("LowerArm", "Hand") })
+                    {
+                        var a = B(side + bone); var c = B(side + child);
+                        if (a == null || c == null) throw new InvalidOperationException($"T-pose: missing {side}{bone}/{child}");
+                        a.rotation = Quaternion.FromToRotation(c.position - a.position, target) * a.rotation;
+                        touched.Add(a);
+                    }
+                }
+                var result = skeleton.ToArray();
+                for (int i = 1; i < result.Length; i++)
+                    if (byName.TryGetValue(result[i].name, out var t) && touched.Contains(t)) result[i].rotation = t.localRotation;
+                return result;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
         static void ConfigureClip(string path, string mappingFrom, string clipName, bool originalXZ)
@@ -88,6 +125,8 @@ namespace ShadowVale.Map01.Editor
             description.skeleton = model.GetComponentsInChildren<Transform>(true).Select(t => {
                 var r = t != model.transform && restBones.TryGetValue(t.name, out var found) ? found : t;
                 return new SkeletonBone { name = t == model.transform ? model.name : t.name, position = r.localPosition, rotation = r.localRotation, scale = r.localScale }; }).ToArray();
+            // Hùng's clip uses the same T-pose correction as his model (see ArmsTPose), so the pair stays one to one.
+            if (mappingFrom == HungModel) description.skeleton = ArmsTPose(model, description.skeleton, description.human);
             importer.animationType = ModelImporterAnimationType.Human;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.humanDescription = description;
@@ -188,6 +227,21 @@ namespace ShadowVale.Map01.Editor
                     Debug.Log($"[InterrogationV2] Hùng clip {clip.name}: hips {lowHips:F2}-{highHips:F2} m, lowest foot off by {worstFoot:F2} m, hand above head {handAboveHead:F2} m");
                     if (kneels) Check(lowHips > .4f && highHips < .65f, $"Hùng '{clip.name}' kneels on the new rig");
                     else if (!falls) Check(lowHips > .55f && highHips < 1.25f && worstFoot < .25f, $"Hùng '{clip.name}' keeps a standing body on the new rig");
+                    // Arms: the same clip on the model it was made for (its own file / source avatar). 03/12: an A-pose
+                    // reference twisted the limp's arm by ~60° and passed the body-only checks above.
+                    var source = SourceActor(clip);
+                    if (source == null) continue;
+                    float worstElbow = 0, worstHand = 0;
+                    for (int k = 0; k <= 6; k++)
+                    {
+                        float t = clip.length * k / 6f;
+                        clip.SampleAnimation(visual.actor.gameObject, t); clip.SampleAnimation(source.gameObject, t);
+                        var (el, er, hl, hr) = ArmPose(visual.actor); var (sl, sr, ql, qr) = ArmPose(source);
+                        worstElbow = Mathf.Max(worstElbow, Mathf.Max(Mathf.Abs(el - sl), Mathf.Abs(er - sr)));
+                        worstHand = Mathf.Max(worstHand, Mathf.Max(Vector3.Distance(hl, ql), Vector3.Distance(hr, qr)));
+                    }
+                    UnityEngine.Object.DestroyImmediate(source.gameObject);
+                    Check(worstElbow < 20 && worstHand < .3f, $"Hùng '{clip.name}' arms match the source: elbow off by {worstElbow:F0}°, hand off by {worstHand:F2} arm lengths");
                 }
                 visual.actor.Rebind();
                 var forward = Vector3.ProjectOnPlane(hung.forward, Vector3.up).normalized;
@@ -233,6 +287,37 @@ namespace ShadowVale.Map01.Editor
             catch (Exception e) { Debug.LogException(e); ok = false; }
             Debug.Log("[InterrogationV2] VERIFY " + (ok ? "OK" : "FAILED"));
             EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>The clip's own model with the avatar it was imported with (null for clips not from a Humanoid FBX).</summary>
+        static Animator SourceActor(AnimationClip clip)
+        {
+            var path = AssetDatabase.GetAssetPath(clip);
+            if (!(AssetImporter.GetAtPath(path) is ModelImporter importer) || importer.animationType != ModelImporterAnimationType.Human) return null;
+            var avatar = importer.sourceAvatar != null ? importer.sourceAvatar : AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+            if (avatar == null || !avatar.isHuman) return null;
+            var go = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            go.hideFlags = HideFlags.HideAndDontSave; go.transform.position = Vector3.up * -500;
+            var a = go.GetComponent<Animator>(); if (a == null) a = go.AddComponent<Animator>();
+            a.avatar = avatar; a.runtimeAnimatorController = null; a.Rebind();
+            if (a.GetBoneTransform(HumanBodyBones.LeftHand) == null) { UnityEngine.Object.DestroyImmediate(go); return null; }
+            return a;
+        }
+
+        /// <summary>Elbow angles and each hand's place relative to its shoulder, in the body frame, in arm lengths.</summary>
+        static (float, float, Vector3, Vector3) ArmPose(Animator a)
+        {
+            Vector3 P(HumanBodyBones b) => a.GetBoneTransform(b).position;
+            var across = (P(HumanBodyBones.RightUpperLeg) - P(HumanBodyBones.LeftUpperLeg)).normalized;
+            var up = (P(HumanBodyBones.Chest) - P(HumanBodyBones.Hips)).normalized;
+            var forward = Vector3.Cross(across, up).normalized; across = Vector3.Cross(up, forward);
+            float arm = Vector3.Distance(P(HumanBodyBones.LeftUpperArm), P(HumanBodyBones.LeftLowerArm)) + Vector3.Distance(P(HumanBodyBones.LeftLowerArm), P(HumanBodyBones.LeftHand));
+            Vector3 Local(Vector3 v) => new Vector3(Vector3.Dot(v, across), Vector3.Dot(v, up), Vector3.Dot(v, forward)) / arm;
+            float Elbow(HumanBodyBones u, HumanBodyBones l, HumanBodyBones h) => Vector3.Angle(P(u) - P(l), P(h) - P(l));
+            // From the shoulder joint of the same side: where the chest bone sits differs between rigs.
+            return (Elbow(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
+                    Elbow(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand),
+                    Local(P(HumanBodyBones.LeftHand) - P(HumanBodyBones.LeftUpperArm)), Local(P(HumanBodyBones.RightHand) - P(HumanBodyBones.RightUpperArm)));
         }
 
         /// <summary>Sizes the cinematic actors really have in Map 1 (the Blender pair must be authored at these).</summary>

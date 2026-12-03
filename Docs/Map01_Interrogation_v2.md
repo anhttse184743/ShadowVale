@@ -39,12 +39,13 @@ Bản dựng Blender đã được duyệt ("Duyệt, đưa vào game", 02/12). 
    - chạy `export_for_unity.py`;
    - chép `unity/*.fbx` vào các vị trí ở trên.
 2. Unity: `ShadowVale > Rescue > Install interrogation v2 (Blender review 02-12)`, hoặc chạy batch `ShadowVale.Map01.Editor.InterrogationV2Install.InstallBatch`. Bước này kiểm tra avatar hợp lệ và độ dài clip. `MeasureBatch` đo lại kích thước thật trong Map 1.
+   - **Tay T-pose (03/12):** tư thế nghỉ Blender là A-pose (bắp tay chúc xuống khoảng 60°). Avatar Humanoid coi skeleton lưu trong `.meta` là T-pose, nên mọi clip cũ của Hùng (quỳ trói, đứng dậy khi cởi trói, đi khập khiễng ôm tay) bị lệch tay khoảng 60°: tay xoắn khi đi về, đứng dậy hỏng. `InterrogationV2Install.ArmsTPose` nâng hai tay ngang, duỗi thẳng trong skeleton của avatar model, và áp **y hệt** cho avatar clip `Hung_TraTan_v2`, nên cảnh tra hỏi giữ nguyên (tát 1.4 cm, đấm 1.9 cm, giữ vai 3.8 cm).
    - **Vì sao có các file `*_rest.fbx`:** Blender ghi tư thế mặc định của node theo frame đang diễn, và Unity dựng tư thế chuẩn của avatar từ đó. Không có file tư thế nghỉ thì avatar Hùng nhận tư thế quỳ làm "T-pose" và mọi animation lệch. Avatar model Hùng và avatar 2 clip đều lấy tư thế chuẩn từ các file `*_rest.fbx` trong `RescueStory/TraTan_v2/`.
 
 ## Kiểm tra
 
 - **Nhanh (khoảng 1.5 phút, không cần Play Mode):** chạy batch `ShadowVale.Map01.Editor.InterrogationV2Install.VerifyBatch` (exit 0 = đạt). Bước này kiểm tra:
-  - mọi clip trong controller của Hùng trên rig mới (đứng / đi / chạy / nói / quỳ bị trói / take `Scene`);
+  - mọi clip trong controller của Hùng trên rig mới (đứng / đi / chạy / nói / quỳ bị trói / đứng dậy / đi khập khiễng / trúng đạn): thân, chân, và **tay so với chính model gốc của clip** (khuỷu lệch dưới 20°, bàn tay so với vai lệch dưới 0.3 chiều dài tay);
   - NavMesh cho 4 chỗ đứng của lính;
   - tát, đấm, giữ vai: mỗi điểm chạm lệch dưới 6 cm so với bản duyệt;
   - đầu hai người không chạm, lính không ngồi bệt, cổ tay trói luôn bắt chéo.
