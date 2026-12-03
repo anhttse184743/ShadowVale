@@ -211,6 +211,7 @@ namespace ShadowVale.Map01.Editor
                 float floorY = hungRoot.position.y;
                 foreach (var clip in hungClips)
                 {
+                    bool falls = clip.name.Contains("Dying") || clip.name.Contains("Death") || clip.name.Contains("Dead") || clip.name.Contains("TrungDan");
                     float lowHips = 9, highHips = -9, worstFoot = 0, handAboveHead = -9;
                     for (int k = 0; k <= 6; k++)
                     {
@@ -222,9 +223,21 @@ namespace ShadowVale.Map01.Editor
                         float head = visual.actor.GetBoneTransform(HumanBodyBones.Head).position.y;
                         handAboveHead = Mathf.Max(handAboveHead, Mathf.Max(visual.actor.GetBoneTransform(HumanBodyBones.LeftHand).position.y, visual.actor.GetBoneTransform(HumanBodyBones.RightHand).position.y) - head);
                     }
-                    bool falls = clip.name.Contains("Dying") || clip.name.Contains("Death") || clip.name.Contains("Dead") || clip.name.Contains("TrungDan");
                     bool kneels = clip.name.Contains("BiTroi");      // bound, kneeling at the jetty
                     Debug.Log($"[InterrogationV2] Hùng clip {clip.name}: hips {lowHips:F2}-{highHips:F2} m, lowest foot off by {worstFoot:F2} m, hand above head {handAboveHead:F2} m");
+                    // The untie / stand-up grounding bakes the skin: its lowest point must sit near the lowest leg bone.
+                    // 03/12: the V119 body mesh node is scaled 100x; an unscaled bake put it metres off and Hùng vanished.
+                    var scratch = new Mesh(); float worstSole = 0;
+                    for (int k = 0; k <= 4; k++)
+                    {
+                        clip.SampleAnimation(visual.actor.gameObject, clip.length * k / 4f);
+                        float bone = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg }
+                            .Select(visual.actor.GetBoneTransform).Where(b => b != null).Min(b => b.position.y);
+                        worstSole = Mathf.Max(worstSole, Mathf.Abs(Map01HungVisual.BakedSoleY(visual.actor, scratch) - bone));
+                    }
+                    UnityEngine.Object.DestroyImmediate(scratch);
+                    // Lying after a fall the back is lowest, not the legs (and a downed Hùng is not re-grounded).
+                    if (!falls) Check(worstSole < .2f, $"Hùng '{clip.name}' baked skin sole within {worstSole:F3} m of the lowest leg bone");
                     if (kneels) Check(lowHips > .4f && highHips < .65f, $"Hùng '{clip.name}' kneels on the new rig");
                     else if (!falls) Check(lowHips > .55f && highHips < 1.25f && worstFoot < .25f, $"Hùng '{clip.name}' keeps a standing body on the new rig");
                     // Arms: the same clip on the model it was made for (its own file / source avatar). 03/12: an A-pose
