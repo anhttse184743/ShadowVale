@@ -33,6 +33,8 @@ namespace ShadowVale.Map01
         Material CharacterTrail { get; }
         bool CharacterGearLocked { get; }
         bool ScoutEscortActive { get; }
+        /// <summary>Nam's body belongs to the chapter while he plays on: a load, leading the wounded, Tâm's paired walk, the duck.</summary>
+        bool HandsTaken { get; }
         /// <summary>The chapter's guards (may hold destroyed or dead ones, as the chapter's own list does).</summary>
         IReadOnlyList<IMapTwoGuard> Enemies { get; }
         void Say(string text);

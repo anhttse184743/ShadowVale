@@ -17,6 +17,9 @@ namespace ShadowVale.Map01
         public static CharacterHudSession For(GameObject owner)=>new CharacterHudSession(owner);
         public bool IsInitialized=>MapOne!=null?MapOne.IsInitialized:MapTwo?.Ready==true;
         public bool Stopped=>MapOne!=null?MapOne.Stopped:MapTwo==null||MapTwo.Paused||MapTwo.Cinematic||MapTwo.Failed||ModernHealth.IsDead;
+        public bool Paused=>MapOne!=null?MapOne.Paused:MapTwo?.Paused==true;
+        /// <summary>Map 2's chapter has its own pose on Nam (a load, leading, Tâm's paired walk). Never in Map 1.</summary>
+        public bool HandsTaken=>MapOne==null&&MapTwo?.HandsTaken==true;
         public bool Cinematic=>MapOne!=null?MapOne.Cinematic:MapTwo==null||MapTwo.Cinematic;
         public bool InventoryOpen=>MapOne!=null?MapOne.InventoryOpen:MapTwo.Panel==1;
         public bool MapOpen=>MapOne!=null?MapOne.MapOpen:MapTwo.Panel==3;
@@ -28,6 +31,7 @@ namespace ShadowVale.Map01
         public bool CameraInputEnabled=>MapOne!=null?MapOne.CameraInputEnabled:MapTwo!=null&&!MapTwo.InputBlocked;
         public T GetComponent<T>() where T:Component=>MapOne!=null?MapOne.GetComponent<T>():MapTwo!=null?MapTwo.gameObject.GetComponent<T>():null;
         public PlayerCombat ModernCombat=>MapOne!=null?MapOne.ModernCombat:player?.GetComponent<PlayerCombat>();
+        public ShadowVale.Gameplay.Player.PlayerController ModernPlayer=>MapOne!=null?MapOne.ModernPlayer:player?.GetComponent<ShadowVale.Gameplay.Player.PlayerController>();
         public PlayerSkills Skills=>MapOne!=null?MapOne.Skills:player?.GetComponent<PlayerSkills>();
         public ForestSettings Settings=>MapOne!=null?MapOne.Settings:MapTwo?.CharacterSettings;
         public ForestBundle Bundle=>MapOne!=null?MapOne.Bundle:MapTwo?.CharacterContent;

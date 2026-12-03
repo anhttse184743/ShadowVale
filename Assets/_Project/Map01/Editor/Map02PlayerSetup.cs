@@ -42,7 +42,7 @@ namespace ShadowVale.Map01.Editor
             var camera=cameraObject.AddComponent<Camera>();camera.farClipPlane=1800;camera.nearClipPlane=.15f;camera.fieldOfView=65;camera.clearFlags=CameraClearFlags.Skybox;
             cameraObject.AddComponent<AudioListener>();var follow=cameraObject.AddComponent<ThirdPersonCamera>();rig.followCamera=follow;
             var cameraData=camera.GetUniversalAdditionalCameraData();cameraData.requiresDepthTexture=true;cameraData.requiresColorTexture=true;
-            var settings=new SerializedObject(follow);settings.FindProperty("target").objectReferenceValue=player.transform;settings.FindProperty("distance").floatValue=4.5f;settings.FindProperty("maxDistance").floatValue=16;settings.FindProperty("obstructionMask").intValue=~((1<<player.layer)|(1<<4));settings.ApplyModifiedPropertiesWithoutUndo();
+            var settings=new SerializedObject(follow);settings.FindProperty("target").objectReferenceValue=player.transform;settings.FindProperty("distance").floatValue=3.2f;settings.FindProperty("maxDistance").floatValue=16;settings.FindProperty("obstructionMask").intValue=~((1<<player.layer)|(1<<4));settings.ApplyModifiedPropertiesWithoutUndo();
             var controllerData=new SerializedObject(rig.player);controllerData.FindProperty("cameraTransform").objectReferenceValue=camera.transform;controllerData.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);PrefabUtility.RecordPrefabInstancePropertyModifications(rig.player);
             camera.transform.SetPositionAndRotation(p-spawn.forward*4.5f+Vector3.up*2.7f,Quaternion.LookRotation(spawn.forward-Vector3.up*.2f));

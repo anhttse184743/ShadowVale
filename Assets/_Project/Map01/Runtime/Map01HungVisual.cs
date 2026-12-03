@@ -65,6 +65,21 @@ namespace ShadowVale.Map01
             BoundWristSpan=Vector3.Distance(left.position,right.position);
             BoundWristReachError=Mathf.Max(Vector3.Distance(left.position,leftTarget),Vector3.Distance(right.position,rightTarget));
         }
+        /// <summary>Report the bound-wrist placement of an authored pose (the paired interrogation) without moving it.</summary>
+        public void MeasureBoundHands(){
+            if(actor==null||!actor.isHuman)return;
+            var hips=actor.GetBoneTransform(HumanBodyBones.Hips);
+            var left=actor.GetBoneTransform(HumanBodyBones.LeftHand);
+            var right=actor.GetBoneTransform(HumanBodyBones.RightHand);
+            var leftLeg=actor.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var rightLeg=actor.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            if(hips==null||left==null||right==null||leftLeg==null||rightLeg==null)return;
+            var across=Vector3.ProjectOnPlane(rightLeg.position-leftLeg.position,Vector3.up).normalized;
+            if(across.sqrMagnitude<.01f)across=transform.right;
+            BoundWristSideOffset=Mathf.Abs(Vector3.Dot((left.position+right.position)*.5f-hips.position,across));
+            BoundWristSpan=Vector3.Distance(left.position,right.position);
+            BoundWristReachError=0;
+        }
         public void EndCaptivePresentation(bool executed){
             captivePresentation=false;boundDead=executed;
             if(executed){down=true;corpsePose?.Dispose();corpsePose=new Map01CinematicPose(actor);corpsePose.Sample(Map01CinematicPose.Clip("Hung_Bound_Execution"),3);corpsePose.Ground(mission.hung.position.y);SampleCaptiveContacts();}
@@ -149,6 +164,10 @@ namespace ShadowVale.Map01
             if (rope != null && rope.activeSelf) BindWrists();
         }
 
+        /// <summary>Lowest point of the baked skin, as the rescue grounding measures it (for the editor check).</summary>
+        public static float BakedSoleY(Animator actor,Mesh scratch)
+            =>Map01CinematicPose.LowestVisibleY(actor.GetComponentsInChildren<SkinnedMeshRenderer>(),scratch,new System.Collections.Generic.List<Vector3>(),true);
+
         public void BeginRescueContacts()
         {
             if(mission==null||down)return;
@@ -179,9 +198,13 @@ namespace ShadowVale.Map01
             float sole=rescueContactActive?float.PositiveInfinity:(skinContact??=new Map01SkinContact(actor)).LowestY();
             if(float.IsInfinity(sole)){
                 if (soleMesh == null) soleMesh = new Mesh();
-                sole=Map01CinematicPose.LowestVisibleY(actor.GetComponentsInChildren<SkinnedMeshRenderer>(),soleMesh,soleVertices,false);
+                // Bake with the renderer's scale: the anatomical V119 export (02/12) carries its body mesh on a node scaled
+                // 100x, and an unscaled bake put the sole metres off (-1.9 m kneeling, +2..4 m standing up), so Hùng sank
+                // out of sight at the untie and shot up from below. With a unit-scaled skin both bakes agree.
+                sole=Map01CinematicPose.LowestVisibleY(actor.GetComponentsInChildren<SkinnedMeshRenderer>(),soleMesh,soleVertices,true);
             }
-            if (!float.IsInfinity(sole)) transform.position += Vector3.up * (ground - sole);
+            // The calibrated sole plane is already under him: a correction is centimetres, never metres.
+            if (!float.IsInfinity(sole)) transform.position += Vector3.up * Mathf.Clamp(ground - sole, -.4f, .4f);
         }
 
         private int Stage => quest != null ? quest.Stage : Map01Quest.BriefingStage;

@@ -39,7 +39,7 @@ namespace ShadowVale.Map01
             foreach(var cue in new[]{"m1_v2_rescue_approach_01","m1_v2_rescue_approach_02","m1_v2_rescue_approach_03","m1_rescue_alarm","m1_rescue_execute_order","m1_rescue_interrogate","m1_story_11","m1_rescue_hung_defiance"})yield return DialogueVoice.Preload(cue);
             yield return Load<Map01SupplyPresentation>("OperationsAnimation/ShelterSupplies/Presentation");
             Map01SupplyPerformance.Warm();yield return null;
-            foreach(var clip in new[]{"Hung_Captive_Recoil","Hung_Bound_Execution","Enemy_Interrogate_Strike","Enemy_Interrogate_Walk","Enemy_Interrogation_Punch","Enemy_Interrogation_Punch_Left","Enemy_Interrogation_Walk","Enemy_Interrogation_Idle"})yield return Load<AnimationClip>("Rescue/Story/"+clip);
+            foreach(var clip in new[]{"Hung_Captive_Recoil","Hung_Bound_Execution","Enemy_Interrogate_Strike","Enemy_Interrogate_Walk","Enemy_Interrogation_Punch","Enemy_Interrogation_Punch_Left","Enemy_Interrogation_Walk","Enemy_Interrogation_Idle","Hung_TraTan_v2","Enemy_TraTan_v2"})yield return Load<AnimationClip>("Rescue/Story/"+clip);
             Ready=true;
         }
         IEnumerator Load<T>(string path) where T:Object

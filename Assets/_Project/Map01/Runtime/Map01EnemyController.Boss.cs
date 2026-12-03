@@ -18,6 +18,15 @@ namespace ShadowVale.Map01
     public sealed partial class Map01EnemyController
     {
         public bool IsBoss { get; private set; }
+        /// <summary>The commander's own takes (Map01CommanderActions): set while he throws, gives an order, calls his men,
+        /// breaks free or crouches behind cover — no rounds then, and the brain's moves wait (<see cref="BrainBody"/>).</summary>
+        public System.Func<bool> HoldsFire { get; set; }
+        private bool HoldFire => HoldsFire != null && HoldsFire();
+        /// <summary>The body the brain drives him through (holds and confinement).</summary>
+        public Map01ConfinedBody BrainBody { get { EnsureBrain(); return _brainBody; } }
+        /// <summary>Where the brain has sent him and whether he is there (the commander's duck behind cover).</summary>
+        public string AssignedRole => Memory.HasAssignment ? Memory.AssignedRole : "";
+        public bool ReachedAssignment => Memory.HasAssignment && Memory.ReachedAssignment;
         /// <summary>
         /// Turns a regular outpost guard clone into the map's commander: no different model yet
         /// (Map 1's briefing doesn't have one), just a tougher, longer-sighted stand its ground.

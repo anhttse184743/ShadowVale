@@ -156,7 +156,8 @@ namespace ShadowVale.Gameplay.Enemies.Boss
             else if (memory.Engaged(now) && !memory.HasAssignment && now >= _coverRetryAt
                      && !Relocate(memory.LastKnownPlayerPosition, "cover"))
                 _coverRetryAt = now + CoverRetrySeconds; // Without a position he would close in on the player.
-            if (d.ThrowGrenade) ThrowGrenade(d.GrenadeTarget);
+            // A map that animates the throw takes it over and launches at the release (ThrowGrenade(target, hand)).
+            if (d.ThrowGrenade && !(GrenadeWindup?.Invoke(d.GrenadeTarget) ?? false)) ThrowGrenade(d.GrenadeTarget);
             UpdatePeek(memory, now);
         }
 
@@ -312,9 +313,18 @@ namespace ShadowVale.Gameplay.Enemies.Boss
 
         private static SquadCoordinator _coordinator;
 
-        public Grenade ThrowGrenade(Vector3 target)
+        /// <summary>
+        /// Set by a map whose commander has a throwing take (Map 1, 02/12/2026): called when the director decides on a
+        /// grenade; true = the map plays the throw and calls <see cref="ThrowGrenade(Vector3, Vector3)"/> from his hand at
+        /// the release (or never, if he is cut short). False or unset: the grenade leaves at once, as before.
+        /// </summary>
+        public Func<Vector3, bool> GrenadeWindup { get; set; }
+
+        public Grenade ThrowGrenade(Vector3 target) => ThrowGrenade(target, _agent.Position + Vector3.up * 1.6f + _agent.Forward * .4f);
+
+        /// <summary>The grenade leaves <paramref name="hand"/> for <paramref name="target"/>.</summary>
+        public Grenade ThrowGrenade(Vector3 target, Vector3 hand)
         {
-            Vector3 hand = _agent.Position + Vector3.up * 1.6f + _agent.Forward * .4f;
             var grenade = Grenade.Launch(hand, target, Profile, _agent.Id);
             GrenadesThrown++;
             EventBus.Publish(new GrenadeThrownEvent(_agent.Id, hand, target));

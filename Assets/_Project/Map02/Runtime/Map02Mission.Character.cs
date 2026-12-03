@@ -66,6 +66,7 @@ namespace ShadowVale.Map01
             CharacterHud=gameObject.AddComponent<Map01Hud>();
             InitializeCharacterEffects();
             Map01NamActions.For(CharacterHudSession.For(gameObject));
+            NamMotionRefresh.Install(CharacterHudSession.For(gameObject));   // the K-54, knife, throwing and jumping takes, as in Map 1
             if(NamProneMotion.Install(CharacterHudSession.For(gameObject))!=null)
             {
                 // Lying prone (Z) belongs to Day 2 / Night 2's stealth; Day 1 and Day 3 / Night 3 are staged without it.
@@ -164,7 +165,12 @@ namespace ShadowVale.Map01
         void TryCharacterInteraction()
         {
             var item=NearestGroundItem();
-            if(item!=null){PickupCharacterItem(item);return;}
+            if(item!=null)
+            {
+                // He stoops for it as in Map 1 (Map01PlayerInteraction.Rummage); walking off cuts it short.
+                if(PickupCharacterItem(item)&&!CharacterGearLocked)Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true);
+                return;
+            }
             if(!CharacterGearLocked&&Bag.NearWorkbench())SetCharacterPanel(4);
         }
         void RestoreCharacter(Snapshot data)

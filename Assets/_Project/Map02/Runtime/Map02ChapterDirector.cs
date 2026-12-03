@@ -20,10 +20,15 @@ namespace ShadowVale.Map01
         public Map02Mission Mission {get;private set;}
         public bool Busy=>EvacuationCaptureActive||EvacuationModal||NightPatrolFailureActive||sceneTask!=null||doingWork||DayActivityActive||UndergroundStore?.IsClimbing==true||stepsCut;   // the dock-steps walk is a cutscene too
         public bool ConversationActive=>sceneTask!=null;
+        /// <summary>The chapter's own pose is on Nam while he still plays (NamMotionRefresh lets go of him).</summary>
+        public bool NamHandsTaken=>handsBusy||ScoutEscortActive||DuckStartled;
         public bool Binoculars=>binocular;
         bool binocularHeld;
         public void HoldBinoculars(bool held){binocularHeld=held;SetBinoculars(held&&!Mission.InputBlocked);}
-        void SetBinoculars(bool held){if(ScoutEscortActive||held&&player?.IsProne==true&&EvacuationChoicesActive&&State.night2EvacuationChoice==1)held=false;if(binocular==held)return;binocular=held;rig?.SetBinoculars(held,held?2:1);}
+        void SetBinoculars(bool held){if(ScoutEscortActive||held&&player?.IsProne==true&&EvacuationChoicesActive&&State.night2EvacuationChoice==1)held=false;if(binocular==held)return;binocular=held;rig?.SetBinoculars(held,held?2:1);
+            // As in Map 1 (Map01Scouting): he raises the glasses to his eyes, standing or crouched.
+            var nam=player!=null?player.GetComponent<Map01NamActions>():null;if(nam==null)return;
+            nam.Hold(Map01NamActions.Binoculars,false);if(held&&!handsBusy&&!player.IsProne)nam.Hold(player.IsSneaking?Map01NamActions.BinocularsCrouch:Map01NamActions.Binoculars,true);}
         public bool LocksInput=>Busy||DayReturningInput||State.finished||Transitioning;
         public bool MovementLocked=>DuckStartled;   // the cover fire (N3_08) holds Nam on his spot through the movement constraint, not here, so he can still aim
         /// <summary>Covering Hùng (N3_08): Nam can shift along the bank, slowly, never sprint.</summary>
