@@ -43,7 +43,7 @@ namespace ShadowVale.Map01
             var crossLegged=DayClip("LoiHuaNam");
             if(performanceNam!=null&&crossLegged!=null)
             {
-                performanceNam.Sample(.5f,crossLegged);
+                performanceNam.Sample(30f,crossLegged);   // the supper take at rest: bowl in his lap, hand on his knee (0.5 s is mid-mouthful since 04/12)
                 nightSeatedMuscles=performanceNam.CaptureMuscles();
             }
             var sit=DayClip("RestHung");

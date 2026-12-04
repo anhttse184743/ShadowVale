@@ -48,10 +48,12 @@ namespace ShadowVale.Map01
             var json=Resources.Load<TextAsset>("Map02DayOne/LoiHuaProps");supperTrack=json!=null?JsonUtility.FromJson<SupperTrack>(json.text):null;supperArt.Clear();
             if(supperTrack?.props==null){Debug.LogError("Map 2 supper props track is missing (Resources/Map02DayOne/LoiHuaProps).",this);return;}
             var ceramic=DayMaterial("Glazed rice bowl",new Color(.78f,.76f,.68f));var clay=DayMaterial("Clay soup pot",new Color(.36f,.2f,.12f));var bamboo=DayMaterial("Bamboo chopsticks",new Color(.72f,.62f,.38f));
+            var fish=DayMaterial("Braised fish",new Color(.55f,.36f,.18f));
             foreach(var prop in supperTrack.props)
             {
-                bool stick=prop.shape=="stick";float r=stick?0:prop.size[0],h=stick?0:prop.size[1];
-                var art=Part(mealRoot,prop.name,Vector3.zero,stick?new Vector3(.006f,.006f,.23f):new Vector3(2*r,h/2,2*r),stick?bamboo:prop.name=="Noi_canh"?clay:ceramic,stick?PrimitiveType.Cube:PrimitiveType.Cylinder);
+                bool stick=prop.shape=="stick",cube=prop.shape=="cube";float r=stick||cube?0:prop.size[0],h=stick||cube?0:prop.size[1];
+                var size=stick?new Vector3(.006f,.006f,.23f):cube?new Vector3(prop.size[0],prop.size[1],prop.size[2]):new Vector3(2*r,h/2,2*r);
+                var art=Part(mealRoot,prop.name,Vector3.zero,size,stick?bamboo:cube?fish:prop.name=="Noi_canh"?clay:ceramic,stick||cube?PrimitiveType.Cube:PrimitiveType.Cylinder);
                 supperArt.Add((prop,art));if(prop.name=="To_ca")fishBowl=art;if(prop.name=="Noi_canh")pot=art;
             }
             SampleSupperProps(0);
@@ -64,6 +66,7 @@ namespace ShadowVale.Map01
             {
                 Vector3 P(int i)=>new Vector3(data.pos[i*3],data.pos[i*3+1],data.pos[i*3+2]);Quaternion Q(int i)=>new Quaternion(data.rot[i*4],data.rot[i*4+1],data.rot[i*4+2],data.rot[i*4+3]);
                 art.SetLocalPositionAndRotation(Vector3.Lerp(P(a),P(b),k),Quaternion.Slerp(Q(a),Q(b),k));
+                if(data.shape=="cube"){var shown=art.localPosition.y>-.1f;var mesh=art.GetComponent<Renderer>();if(mesh!=null&&mesh.enabled!=shown)mesh.enabled=shown;}   // the morsel waits under the mat until it is picked up
             }
         }
         /// <summary>Where an actor's root must stand so his body (the animator the take was made round) lands on the seat.</summary>
@@ -72,8 +75,9 @@ namespace ShadowVale.Map01
             var relative=Quaternion.Inverse(root.rotation)*body.rotation;var offset=Quaternion.Inverse(root.rotation)*(body.position-root.position);
             rootRotation=rotation*Quaternion.Inverse(relative);rootPosition=position-rootRotation*offset;
         }
-        // Hùng's game model is scaled to Nam's height and lifted by its sole offset; the supper was made with both at their
-        // own size on the floor, so for it his body goes back to its native size (under the arrival fade) and comes back after.
+        // Hùng's game model is scaled to Nam's height and lifted by its sole offset. Scenes made with him at his own size on the
+        // floor (the bandage, the shift change) put his body back to its native size and back after. The supper (redone 04/12
+        // on the game's own Hùng at the game's scale) keeps his game size.
         void HungNativeBody(bool native)
         {
             if(native==hungBodyNative)return;var animator=roles["Hùng"].Animator;if(animator==null)return;
@@ -128,10 +132,10 @@ namespace ShadowVale.Map01
                 if(hungArrived)hung.transform.rotation=Quaternion.RotateTowards(hung.transform.rotation,MealFacing,220*Time.deltaTime);
                 SampleSupperProps(0);return;
             }
-            HungNativeBody(true);NamSupperGear(false);LaySupperRifle(true);
+            HungNativeBody(false);NamSupperGear(false);LaySupperRifle(true);
             namPose?.Sample(DayClip("LoiHuaNam")??namCalmIdle,t,false);hung.SamplePerformance(DayClip("LoiHuaHung")??DayClip("RestHung"),t,false);
             AlignBody(hung.transform,hung.Animator.transform,MealSeat(true),MealFacing,out var hp,out var hr);hung.transform.SetPositionAndRotation(hp,hr);
-            SampleSupperProps(t);CorrectMealHands(t);
+            SampleSupperProps(t);   // hands, sticks and bowls are in the takes and the props track (04/12): no runtime hand correction
         }
         void SeatNam()
         {
@@ -143,8 +147,10 @@ namespace ShadowVale.Map01
         {
             float t=MealTime;
             Vector3 e,f;
-            if(t>=32.9f&&t<41.2f||t>=43.6f&&t<46.2f){e=new Vector3(-1.9f,1.1f,0);f=new Vector3(.62f,.72f,0);fov=40;}          // the bump and the joke; "Nói rồi đó nha"
-            else if(t>=58.4f&&t<63.4f){e=new Vector3(-.2f,.7f,-.9f);f=new Vector3(.74f,.8f,-.36f);fov=32;}                    // "Quê tôi... không còn ai đợi": low, under his helmet's brim, his head is bowed
+            if(t>=4.5f&&t<14.6f){e=new Vector3(-1.25f,1.05f,-.25f);f=new Vector3(.45f,.45f,0);fov=38;}                        // the fish passed to Hùng's bowl and back: close on the tray and hands
+            else if(t>=32.9f&&t<41.2f||t>=43.6f&&t<46.2f){e=new Vector3(-1.9f,1.1f,0);f=new Vector3(.62f,.72f,0);fov=40;}     // the bump and the joke; "Nói rồi đó nha"
+            else if(t>=58.4f&&t<63.4f){e=new Vector3(-.2f,.5f,-.8f);f=new Vector3(.74f,.84f,-.2f);fov=40;}                    // "Quê tôi... không còn ai đợi": low under his hat brim, his bowed face, Hùng watching behind
+            else if(t>=63.4f&&t<68.6f){e=new Vector3(-1.5f,1f,.25f);f=new Vector3(.7f,.75f,0);fov=38;}                        // "U tôi là u cậu luôn": both, his hand on Nam's shoulder
             else{e=new Vector3(-4.6f,1.15f,0);f=new Vector3(.5f,.55f,0);fov=30;}                                              // through the doorway
             eye=mealRoot.TransformPoint(e);focus=mealRoot.TransformPoint(f);
         }
