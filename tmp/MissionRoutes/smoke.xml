@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="17" result="Failed(Child)" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 09:00:46Z" end-time="2026-12-05 09:00:51Z" duration="4.5168402">
+  <test-suite type="TestSuite" id="1000" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="1017" result="Failed" site="Child" start-time="2026-12-05 09:00:46Z" end-time="2026-12-05 09:00:51Z" duration="4.516840" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1667" name="ShadowVale.Map01.Tests.dll" fullname="C:/Users/Tai Nguyen/Desktop/ShadowVale/ShadowVale/tmp/MissionRoutes/Library/ScriptAssemblies/ShadowVale.Map01.Tests.dll" runstate="Runnable" testcasecount="524" result="Failed" site="Child" start-time="2026-12-05 09:00:47Z" end-time="2026-12-05 09:00:51Z" duration="4.224551" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28108" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1668" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="524" result="Failed" site="Child" start-time="2026-12-05 09:00:47Z" end-time="2026-12-05 09:00:51Z" duration="4.208109" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1669" name="Map01" fullname="ShadowVale.Map01" runstate="Runnable" testcasecount="524" result="Failed" site="Child" start-time="2026-12-05 09:00:47Z" end-time="2026-12-05 09:00:51Z" duration="4.194657" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="SetUpFixture" id="1561" name="Tests" fullname="ShadowVale.Map01.Tests.SolverForTests" classname="ShadowVale.Map01.Tests.SolverForTests" runstate="Runnable" testcasecount="524" result="Failed" site="Child" start-time="2026-12-05 09:00:47Z" end-time="2026-12-05 09:00:51Z" duration="4.180513" total="17" passed="13" failed="4" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1061" name="C3BedAnimationTests" fullname="ShadowVale.Map01.Tests.C3BedAnimationTests" classname="ShadowVale.Map01.Tests.C3BedAnimationTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-05 08:51:01Z" end-time="2026-12-05 08:51:04Z" duration="3.710873" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1064" name="SleepersAreVisibleOnMeasuredBedsAndOutsidePerceptionAndCoordination" fullname="ShadowVale.Map01.Tests.C3BedAnimationTests.SleepersAreVisibleOnMeasuredBedsAndOutsidePerceptionAndCoordination" methodname="SleepersAreVisibleOnMeasuredBedsAndOutsidePerceptionAndCoordination" classname="ShadowVale.Map01.Tests.C3BedAnimationTests" runstate="Runnable" seed="485599594" result="Passed" start-time="2026-12-05 08:50:38Z" end-time="2026-12-05 08:51:04Z" duration="26.508037" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1081" name="C3MissionTests" fullname="ShadowVale.Map01.Tests.C3MissionTests" classname="ShadowVale.Map01.Tests.C3MissionTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-05 08:51:20Z" end-time="2026-12-05 08:51:32Z" duration="12.126994" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1084" name="TheKiengWakesTheSleepersWhenTheCampIsAlarmed" fullname="ShadowVale.Map01.Tests.C3MissionTests.TheKiengWakesTheSleepersWhenTheCampIsAlarmed" methodname="TheKiengWakesTheSleepersWhenTheCampIsAlarmed" classname="ShadowVale.Map01.Tests.C3MissionTests" runstate="Runnable" seed="730909290" result="Passed" start-time="2026-12-05 08:51:04Z" end-time="2026-12-05 08:51:32Z" duration="27.943845" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1109" name="CommanderRowerTests" fullname="ShadowVale.Map01.Tests.CommanderRowerTests" classname="ShadowVale.Map01.Tests.CommanderRowerTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-05 08:51:47Z" end-time="2026-12-05 08:53:19Z" duration="91.888461" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1110" name="CommanderRowsAndHungSupportsArmAcrossBothMaps" fullname="ShadowVale.Map01.Tests.CommanderRowerTests.CommanderRowsAndHungSupportsArmAcrossBothMaps" methodname="CommanderRowsAndHungSupportsArmAcrossBothMaps" classname="ShadowVale.Map01.Tests.CommanderRowerTests" runstate="Runnable" seed="639678251" result="Passed" start-time="2026-12-05 08:51:32Z" end-time="2026-12-05 08:53:19Z" duration="107.113848" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="600000" />
+                </properties>
+                <output><![CDATA[Main Object Name 'Commander paddle readable source' does not match filename 'Commander_Paddle_Readable'
+Main Object Name 'Commander paddle readable source' does not match filename 'Commander_Paddle_Readable'
+Map 2 arrival complete. Party on dry bank; inventory, health and magazine retained.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1142" name="ExtractionTests" fullname="ShadowVale.Map01.Tests.ExtractionTests" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-12-05 08:54:40Z" end-time="2026-12-05 08:55:09Z" duration="28.263443" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1147" name="GroundedMatchingActorsAndBoardingWithAllEnemiesAlive" fullname="ShadowVale.Map01.Tests.ExtractionTests.GroundedMatchingActorsAndBoardingWithAllEnemiesAlive" methodname="GroundedMatchingActorsAndBoardingWithAllEnemiesAlive" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" seed="87236934" result="Failed" start-time="2026-12-05 08:53:19Z" end-time="2026-12-05 08:53:39Z" duration="19.573472" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Matching standing stature
+  Expected: less than or equal to 0.0199999996f
+  But was:  0.145760193f
+]]></message>
+                  <stack-trace><![CDATA[at ShadowVale.Map01.Tests.ExtractionTests+<GroundedMatchingActorsAndBoardingWithAllEnemiesAlive>d__5.MoveNext () [0x0042e] in C:\Users\Tai Nguyen\Desktop\ShadowVale\ShadowVale\tmp\MissionRoutes\Assets\_Project\Map01\Tests\ExtractionTests.cs:291
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1143" name="NaturalBoardingDepartsBeforeCompletion" fullname="ShadowVale.Map01.Tests.ExtractionTests.NaturalBoardingDepartsBeforeCompletion" methodname="NaturalBoardingDepartsBeforeCompletion" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" seed="587167167" result="Failed" start-time="2026-12-05 08:53:39Z" end-time="2026-12-05 08:54:25Z" duration="46.208572" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at ShadowVale.Map01.Tests.ExtractionTests+<NaturalBoardingDepartsBeforeCompletion>d__0.MoveNext () [0x00bc3] in C:\Users\Tai Nguyen\Desktop\ShadowVale\ShadowVale\tmp\MissionRoutes\Assets\_Project\Map01\Tests\ExtractionTests.cs:98
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Extraction scale Nam=(1.00, 1.00, 1.00) Hung=(1.08, 1.08, 1.08)
+]]></output>
+              </test-case>
+              <test-case id="1145" name="SeatedCoverKillsExistingGuardsWithoutSpendingAmmoOrAddingLoot" fullname="ShadowVale.Map01.Tests.ExtractionTests.SeatedCoverKillsExistingGuardsWithoutSpendingAmmoOrAddingLoot" methodname="SeatedCoverKillsExistingGuardsWithoutSpendingAmmoOrAddingLoot" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" seed="513010536" result="Passed" start-time="2026-12-05 08:54:25Z" end-time="2026-12-05 08:55:09Z" duration="43.345547" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1157" name="ForestFlowTests" fullname="ShadowVale.Map01.Tests.ForestFlowTests" classname="ShadowVale.Map01.Tests.ForestFlowTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-05 08:55:24Z" end-time="2026-12-05 08:55:43Z" duration="18.532593" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1161" name="CommandersOrdersLeadFromHungsRescueToTheRetreat" fullname="ShadowVale.Map01.Tests.ForestFlowTests.CommandersOrdersLeadFromHungsRescueToTheRetreat" methodname="CommandersOrdersLeadFromHungsRescueToTheRetreat" classname="ShadowVale.Map01.Tests.ForestFlowTests" runstate="Runnable" seed="1921676520" result="Passed" start-time="2026-12-05 08:55:09Z" end-time="2026-12-05 08:55:43Z" duration="34.161976" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1305" name="Map01OperationsTests" fullname="ShadowVale.Map01.Tests.Map01OperationsTests" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" testcasecount="21" result="Failed" site="Child" start-time="2026-12-05 08:57:10Z" end-time="2026-12-05 08:57:19Z" duration="9.984408" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1328" name="OfficerNeedsDistantBinocularsAndRestoresCombatBeforeDiscovery" fullname="ShadowVale.Map01.Tests.Map01OperationsTests.OfficerNeedsDistantBinocularsAndRestoresCombatBeforeDiscovery" methodname="OfficerNeedsDistantBinocularsAndRestoresCombatBeforeDiscovery" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" seed="599565315" result="Passed" start-time="2026-12-05 08:55:43Z" end-time="2026-12-05 08:56:08Z" duration="24.781262" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1327" name="RadioFailureCallsOnlyOneSavedSquadAndSuccessDoesNotExtract" fullname="ShadowVale.Map01.Tests.Map01OperationsTests.RadioFailureCallsOnlyOneSavedSquadAndSuccessDoesNotExtract" methodname="RadioFailureCallsOnlyOneSavedSquadAndSuccessDoesNotExtract" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" seed="1138864174" result="Passed" start-time="2026-12-05 08:56:08Z" end-time="2026-12-05 08:56:54Z" duration="46.761220" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <output><![CDATA[V41 mocap sampled on existing rig: 0.5 s, 62 bones
+]]></output>
+              </test-case>
+              <test-case id="1326" name="SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" fullname="ShadowVale.Map01.Tests.Map01OperationsTests.SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" methodname="SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" seed="31786707" result="Failed" start-time="2026-12-05 08:56:54Z" end-time="2026-12-05 08:57:19Z" duration="25.143534" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: PathComplete
+  But was:  PathPartial
+]]></message>
+                  <stack-trace><![CDATA[at ShadowVale.Map01.Tests.Map01OperationsTests+<SupplyFlow>d__27.MoveNext () [0x00324] in C:\Users\Tai Nguyen\Desktop\ShadowVale\ShadowVale\tmp\MissionRoutes\Assets\_Project\Map01\Tests\Map01OperationsTests.cs:182
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1413" name="NamMotionRefreshTests" fullname="ShadowVale.Map01.Tests.NamMotionRefreshTests" classname="ShadowVale.Map01.Tests.NamMotionRefreshTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-05 08:57:59Z" end-time="2026-12-05 08:58:16Z" duration="17.795595" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1420" name="ActualJumpUsesPhysicsAndWaitsForLandingAfterTheNominalFlight" fullname="ShadowVale.Map01.Tests.NamMotionRefreshTests.ActualJumpUsesPhysicsAndWaitsForLandingAfterTheNominalFlight" methodname="ActualJumpUsesPhysicsAndWaitsForLandingAfterTheNominalFlight" classname="ShadowVale.Map01.Tests.NamMotionRefreshTests" runstate="Runnable" seed="476937934" result="Passed" start-time="2026-12-05 08:57:20Z" end-time="2026-12-05 08:57:42Z" duration="22.518769" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1421" name="WalkingJumpLandsOnAFootThatStaysWhereItIs" fullname="ShadowVale.Map01.Tests.NamMotionRefreshTests.WalkingJumpLandsOnAFootThatStaysWhereItIs" methodname="WalkingJumpLandsOnAFootThatStaysWhereItIs" classname="ShadowVale.Map01.Tests.NamMotionRefreshTests" runstate="Runnable" seed="1920209517" result="Passed" start-time="2026-12-05 08:57:42Z" end-time="2026-12-05 08:58:16Z" duration="34.264986" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <output><![CDATA[LANDING STEPS run False 0.52 slide 4.7 cm, knee 79, hip 54, side 10, ankle 92-126
+LANDING STEPS run True 0.55 slide 4.1 cm, knee 112, hip 51, side 12, ankle 90-114
+LANDING STEPS run True 0.62 slide 4.0 cm, knee 112, hip 51, side 10, ankle 90-114
+LANDING STEPS run True 0.72 slide 3.7 cm, knee 120, hip 47, side 11, ankle 81-113
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1482" name="RescueMotionTests" fullname="ShadowVale.Map01.Tests.RescueMotionTests" classname="ShadowVale.Map01.Tests.RescueMotionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:58:33Z" end-time="2026-12-05 08:58:48Z" duration="15.365799" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1483" name="UntieAndRiseKeepTheRenderedSkinOnTheJetty" fullname="ShadowVale.Map01.Tests.RescueMotionTests.UntieAndRiseKeepTheRenderedSkinOnTheJetty" methodname="UntieAndRiseKeepTheRenderedSkinOnTheJetty" classname="ShadowVale.Map01.Tests.RescueMotionTests" runstate="Runnable" seed="955188586" result="Passed" start-time="2026-12-05 08:58:16Z" end-time="2026-12-05 08:58:48Z" duration="31.644556" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="180000" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1494" name="RescueTests" fullname="ShadowVale.Map01.Tests.RescueTests" classname="ShadowVale.Map01.Tests.RescueTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-05 08:59:34Z" end-time="2026-12-05 08:59:55Z" duration="21.669878" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1503" name="HungKeepsWalkingHomeAndCallsForCoverWhenPursuersArrive" fullname="ShadowVale.Map01.Tests.RescueTests.HungKeepsWalkingHomeAndCallsForCoverWhenPursuersArrive" methodname="HungKeepsWalkingHomeAndCallsForCoverWhenPursuersArrive" classname="ShadowVale.Map01.Tests.RescueTests" runstate="Runnable" seed="279123405" result="Passed" start-time="2026-12-05 08:58:48Z" end-time="2026-12-05 08:59:19Z" duration="30.562303" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1501" name="ThreeWavesSpawnOnlyOnceOffscreenAndReloadKeepsDefeatedEnemies" fullname="ShadowVale.Map01.Tests.RescueTests.ThreeWavesSpawnOnlyOnceOffscreenAndReloadKeepsDefeatedEnemies" methodname="ThreeWavesSpawnOnlyOnceOffscreenAndReloadKeepsDefeatedEnemies" classname="ShadowVale.Map01.Tests.RescueTests" runstate="Runnable" seed="1474992365" result="Passed" start-time="2026-12-05 08:59:19Z" end-time="2026-12-05 08:59:55Z" duration="36.884124" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <output><![CDATA[V41 mocap sampled on existing rig: 0.5 s, 62 bones
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1518" name="ShelterEntranceTests" fullname="ShadowVale.Map01.Tests.ShelterEntranceTests" classname="ShadowVale.Map01.Tests.ShelterEntranceTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-05 09:00:09Z" end-time="2026-12-05 09:00:33Z" duration="23.555461" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1521" name="PlayerWalksDownAndBackUpThePhysicalRamp" fullname="ShadowVale.Map01.Tests.ShelterEntranceTests.PlayerWalksDownAndBackUpThePhysicalRamp" methodname="PlayerWalksDownAndBackUpThePhysicalRamp" classname="ShadowVale.Map01.Tests.ShelterEntranceTests" runstate="Runnable" seed="1818674775" result="Failed" start-time="2026-12-05 08:59:55Z" end-time="2026-12-05 09:00:33Z" duration="37.160922" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Doorway and rocks must not block walking.
+  Expected: less than 0.200000003f
+  But was:  2.54950976f
+]]></message>
+                  <stack-trace><![CDATA[at ShadowVale.Map01.Tests.ShelterEntranceTests+<PlayerWalksDownAndBackUpThePhysicalRamp>d__2.MoveNext () [0x002e3] in C:\Users\Tai Nguyen\Desktop\ShadowVale\ShadowVale\tmp\MissionRoutes\Assets\_Project\Map01\Tests\ShelterEntranceTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1654" name="WetGroundTests" fullname="ShadowVale.Map01.Tests.WetGroundTests" classname="ShadowVale.Map01.Tests.WetGroundTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-05 09:00:47Z" end-time="2026-12-05 09:00:51Z" duration="3.784138" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1659" name="WalkingThroughARutPlaysWaterStepsAndMakesRipples" fullname="ShadowVale.Map01.Tests.WetGroundTests.WalkingThroughARutPlaysWaterStepsAndMakesRipples" methodname="WalkingThroughARutPlaysWaterStepsAndMakesRipples" classname="ShadowVale.Map01.Tests.WetGroundTests" runstate="Runnable" seed="1781295881" result="Passed" start-time="2026-12-05 09:00:33Z" end-time="2026-12-05 09:00:51Z" duration="18.280878" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Tai Nguyen/AppData/LocalLow/DefaultCompany/ShadowVale\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,1 @@
+motion=jump_pistol frame=6839 root=(-67.50, 4.22, -66.50) hand=(-67.15, 5.44, -66.74) foot=(-67.51, 4.34, -66.74) modelLocal=(0.00, 0.00, 0.00) grounded=True

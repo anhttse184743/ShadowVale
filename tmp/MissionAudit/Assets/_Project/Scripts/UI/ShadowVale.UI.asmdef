@@ -1,0 +1,14 @@
+{
+    "name": "ShadowVale.UI",
+    "rootNamespace": "ShadowVale.UI",
+    "references": ["ShadowVale.Core","ShadowVale.Data","ShadowVale.Gameplay","UnityEngine.UI","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
