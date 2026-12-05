@@ -12,6 +12,39 @@ namespace ShadowVale.Map01.Tests
     public sealed class WetGroundTests : ForestSceneTestBase
     {
         [Test]
+        public void ForestWoodTouchesMudAndAddsNoMovementObstacles()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var water = new SerializedObject(Object.FindFirstObjectByType<Map01ShallowWater>());
+            var ground = (MeshCollider)water.FindProperty("ground").objectReferenceValue;
+            var floor = GameObject.Find("Mangrove forest floor");
+            Assert.IsEmpty(floor.GetComponentsInChildren<Collider>());
+            var tiles = floor.GetComponentsInChildren<MeshFilter>();
+            Assert.IsNotEmpty(tiles);
+            Physics.SyncTransforms();
+            foreach (var tile in tiles)
+            {
+                var material = tile.GetComponent<Renderer>().sharedMaterial;
+                Assert.IsNotNull(material.GetTexture("_BumpMap"));
+                Assert.IsTrue(material.IsKeywordEnabled("_NORMALMAP"));
+                var mesh = tile.sharedMesh;
+                Assert.Greater(mesh.vertexCount, 0);
+                Assert.AreEqual(mesh.vertexCount, mesh.tangents.Length);
+                float low = float.MaxValue, high = float.MinValue;
+                foreach (var vertex in mesh.vertices)
+                {
+                    var p = tile.transform.TransformPoint(vertex);
+                    if (!ground.Raycast(new Ray(p+Vector3.up,Vector3.down),out var hit,2))
+                        Assert.Fail("Missing ground under " + p);
+                    low = Mathf.Min(low,p.y-hit.point.y);
+                    high = Mathf.Max(high,p.y-hit.point.y);
+                }
+                Assert.That(low,Is.InRange(-.35f,0f));
+                Assert.That(high,Is.InRange(.08f,.62f));
+            }
+        }
+
+        [Test]
         public void ShelterRoofMeetsTheMudOutsideTheStairwell()
         {
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
