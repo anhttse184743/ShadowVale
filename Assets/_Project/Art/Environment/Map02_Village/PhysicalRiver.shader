@@ -30,18 +30,19 @@ Shader "ShadowVale/Map 2 Physical River"
     float _WaveAmplitude, _FlowSpeed, _RiverTime;
    CBUFFER_END
    float4 _Ripples[16];
-   struct A {float4 p:POSITION;float2 uv:TEXCOORD0;};
-   struct V {float4 p:SV_POSITION;float3 world:TEXCOORD0;float2 uv:TEXCOORD1;half fog:TEXCOORD2;};
+   struct A {float4 p:POSITION;float2 uv:TEXCOORD0;float2 waterProfile:TEXCOORD1;};
+   struct V {float4 p:SV_POSITION;float3 world:TEXCOORD0;float2 uv:TEXCOORD1;half fog:TEXCOORD2;half damping:TEXCOORD3;};
    float Hash(float2 p){return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453);}
    float Noise(float2 p){float2 c=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(Hash(c),Hash(c+float2(1,0)),f.x),lerp(Hash(c+float2(0,1)),Hash(c+1),f.x),f.y);}
    V Vert(A a){V o;float3 w=TransformObjectToWorld(a.p.xyz);float t=_RiverTime;
-    w.y+=_WaveAmplitude*(sin(w.x*.72+w.z*.31-t*1.35)+.45*sin(w.x*-.38+w.z*1.12-t*1.85));
+    o.damping=saturate(a.waterProfile.y);
+    w.y+=_WaveAmplitude*(1-o.damping)*(sin(w.x*.72+w.z*.31-t*1.35)+.45*sin(w.x*-.38+w.z*1.12-t*1.85));
     o.world=w;o.p=TransformWorldToHClip(w);o.uv=a.uv;o.fog=ComputeFogFactor(o.p.z);return o;
    }
    half4 Frag(V i):SV_Target {
     float t=_RiverTime;float2 p=i.world.xz;
     float a=p.x*.72+p.y*.31-t*1.35,b=p.x*-.38+p.y*1.12-t*1.85;
-    float2 slope=_WaveAmplitude*float2(.72*cos(a)-.171*cos(b),.31*cos(a)+.504*cos(b));
+    float2 slope=_WaveAmplitude*(1-i.damping)*float2(.72*cos(a)-.171*cos(b),.31*cos(a)+.504*cos(b));
     float fine=sin(p.x*5.1+p.y*2.7+t*2.1)*.014;
     slope+=float2(fine,sin(p.y*7.7-p.x*1.9+t*2.7)*.014);
     float ringFoam=0;
@@ -62,6 +63,7 @@ Shader "ShadowVale/Map 2 Physical River"
     float2 bend=normal.xz*.012*saturate(thickness*2);
     half3 refracted=SampleSceneColor(saturate(screenUV+bend));
     half3 tint=lerp(_ShallowColor.rgb,_DeepColor.rgb,saturate(thickness/2.8));
+    tint=lerp(tint,half3(.23,.23,.12),i.damping*.62);
     half3 water=lerp(refracted*tint*1.5,tint,.68);
     half fresnel=.035+.65*pow(1-saturate(dot(normal,view)),5);
     half3 reflection=GlossyEnvironmentReflection(reflect(-view,normal),.13,1);
@@ -71,6 +73,7 @@ Shader "ShadowVale/Map 2 Physical River"
     float streak=Noise(float2(i.uv.x*43,i.uv.y*.8+t*_FlowSpeed))*Noise(float2(i.uv.x*19,i.uv.y*1.7+t*_FlowSpeed*1.4));
     float bank=pow(abs(i.uv.x*2-1),18);
     half foam=saturate((bank*.40+shore*.3)*smoothstep(.24,.67,streak)+ringFoam);
+    foam*=1-i.damping*.86;
     water=lerp(water,half3(.69,.77,.64),foam);water+=streak*.025;
     water*=.78+.22*sun.shadowAttenuation;
     return half4(MixFog(water,i.fog),lerp(.68,.96,saturate(thickness*1.5)));

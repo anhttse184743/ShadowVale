@@ -57,12 +57,21 @@ namespace ShadowVale.Map01
         /// a timer needing to know how fast anyone is going.
         /// </para>
         /// </summary>
+        private Map01ShallowWater shallowWater;
+
+        private FootSurface FootstepSurface() =>
+            IsWading || (shallowWater != null && shallowWater.TryGetSurface(player.position, out _))
+                ? FootSurface.Water : FootSurface.Grass;
+
         public void NotifyFootstep(PlayerFootsteps.Footstep step)
         {
-            if (Stopped || Hidden) return;
+            if (Stopped) return;
+            if (step.Surface == FootSurface.Water && shallowWater != null)
+                shallowWater.Step(step.Position, step.Landing);
+            if (Hidden) return;
 
             float radius = step.Landing ? LandingNoiseRadius : FootstepNoiseRadius(step.Stance);
-            if (step.Surface == FootSurface.Water) radius *= WadingNoiseScale;
+            if (step.Surface == FootSurface.Water && IsWading) radius *= WadingNoiseScale;
             if (Stealth != null) radius *= Stealth.NoiseScale;
             EmitNoise(step.Position, radius, step.Landing ? NoiseKind.Landing : NoiseKind.Footstep);
         }

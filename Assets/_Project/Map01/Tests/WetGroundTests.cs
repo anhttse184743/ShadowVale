@@ -1,0 +1,98 @@
+using System.Collections;
+using NUnit.Framework;
+using ShadowVale.Gameplay.Audio;
+using ShadowVale.Gameplay.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace ShadowVale.Map01.Tests
+{
+    public sealed class WetGroundTests : ForestSceneTestBase
+    {
+        [Test]
+        public void WaterPoolsAndRutsHaveCollisionBeds()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var water = Object.FindFirstObjectByType<Map01ShallowWater>();
+            Assert.IsNotNull(water);
+            var data = new SerializedObject(water);
+            var ground = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            Assert.AreSame(ground.sharedMesh, ground.GetComponent<MeshFilter>().sharedMesh);
+            var basins = data.FindProperty("basins");
+            Assert.GreaterOrEqual(basins.arraySize, 20);
+            var surface = (RiverWater)data.FindProperty("ripples").objectReferenceValue;
+            Assert.Greater(surface.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0), 0u);
+            Assert.GreaterOrEqual(GameObject.Find("Termite mounds").GetComponentsInChildren<MeshCollider>().Length, 4);
+            Physics.SyncTransforms();
+            for (int i = 0; i < basins.arraySize; i++)
+            {
+                var basin = basins.GetArrayElementAtIndex(i);
+                var foot = OnBed(ground, basin);
+                Assert.IsTrue(water.TryGetSurface(foot, out float level), $"Basin {i} needs shallow water.");
+                Assert.That(level - foot.y, Is.InRange(.025f, .17f));
+                Assert.IsFalse(water.TryGetSurface(foot + Vector3.up * .3f, out _), "An airborne foot is dry.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WalkingThroughARutPlaysWaterStepsAndMakesRipples()
+        {
+            Map01OpeningCutscene.CancelPending();
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();
+            yield return WaitForMap01Ready();
+            var mission = Object.FindFirstObjectByType<Map01Mission>();
+            mission.GetComponent<Map01Story>().Progress.rescueAccepted = true;
+            mission.GetComponent<Map01Rescue>().MarkIntroSeen();
+            var water = mission.GetComponent<Map01ShallowWater>();
+            var data = new SerializedObject(water);
+            var ground = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            var basins = data.FindProperty("basins");
+            var rut = FirstRut(basins);
+            var body = mission.player.GetComponent<CharacterController>();
+            var foot = OnBed(ground, rut);
+            body.enabled = false;
+            mission.player.position = foot + Vector3.up * .03f;
+            body.enabled = true;
+            Physics.SyncTransforms();
+
+            var footsteps = mission.player.GetComponent<PlayerFootsteps>();
+            Assert.AreEqual(FootSurface.Water, footsteps.SurfaceProbe());
+            Assert.IsTrue(footsteps.Bank.Resolve(FootSurface.Water, MoveStance.Walk, true, out _, out _, out _, out _));
+            Assert.IsTrue(footsteps.Bank.Resolve(FootSurface.Water, MoveStance.Walk, false, out _, out _, out _, out _));
+            Assert.AreEqual(1f, mission.MovementSurfaceMultiplier, .001f, "A shallow rut should not slow normal movement.");
+            var ripples = (RiverWater)data.FindProperty("ripples").objectReferenceValue;
+            int before = ripples.RippleCount;
+            var direction = rut.FindPropertyRelative("direction").vector2Value;
+            for (int i = 0; i < 12; i++)
+            {
+                body.Move(new Vector3(direction.x * .14f, -.05f, direction.y * .14f));
+                yield return null;
+            }
+            Assert.Greater(ripples.RippleCount, before, "A real footstep in the water should leave a ripple.");
+            yield return new ExitPlayMode();
+        }
+
+        private static SerializedProperty FirstRut(SerializedProperty basins)
+        {
+            for (int i = 0; i < basins.arraySize; i++)
+            {
+                var basin = basins.GetArrayElementAtIndex(i);
+                if (basin.FindPropertyRelative("radius").vector2Value.x > 4)
+                    return basin;
+            }
+            throw new System.InvalidOperationException("No water rut in the scene.");
+        }
+
+        private static Vector3 OnBed(MeshCollider ground, SerializedProperty basin)
+        {
+            var center = basin.FindPropertyRelative("center").vector2Value;
+            float top = ground.bounds.max.y + 1f;
+            Assert.IsTrue(ground.Raycast(new Ray(new Vector3(center.x, top, center.y), Vector3.down),
+                out var hit, ground.bounds.size.y + 2f));
+            return hit.point;
+        }
+    }
+}

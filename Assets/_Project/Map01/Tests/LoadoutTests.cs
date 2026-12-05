@@ -185,6 +185,7 @@ namespace ShadowVale.Map01.Tests
             Assert.Less(Vector3.Distance(pile.position, mission.player.position), 2f, "It lies at Nam's feet.");
             var point = mission.Interactables.Single(p => p.id != null && p.id.StartsWith(Map01Drops.IdPrefix));
             Assert.IsNotNull(point.GetComponentInChildren<Renderer>(), "It is shown in the world.");
+            AssertDropTouchesSupport(point, pile.position);
 
             // A save keeps it lying there and the bag as arranged (saved to a slot of the test's own, then loaded).
             int moved = Map01Inventory.BagSize - 1;
@@ -204,6 +205,7 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(1, drops.Piles.Count(), "The pile is still on the ground after loading.");
             Assert.AreEqual("cloth", inventory.Cell(moved)?.id, "The bag comes back as it was arranged.");
             point = mission.Interactables.Single(p => p.id != null && p.id.StartsWith(Map01Drops.IdPrefix));
+            AssertDropTouchesSupport(point, drops.Piles.Single().position);
 
             // [E] at the pile picks it up again.
             mission.GetComponent<Map01PlayerInteraction>().Interact(point);
@@ -212,6 +214,14 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(0, drops.Piles.Count(), "The pile is gone.");
             Assert.AreEqual("cloth", inventory.Cell(moved).id, "Cells keep the place they were given.");
             yield return new ExitPlayMode();
+        }
+
+        private static void AssertDropTouchesSupport(ForestPoint point, Vector3 at)
+        {
+            var bottom = point.GetComponentsInChildren<Renderer>().Min(renderer => renderer.bounds.min.y);
+            Assert.AreEqual(at.y, bottom, .015f, point.id + " visibly rests on its support.");
+            var hits = Physics.RaycastAll(at + Vector3.up * .05f, Vector3.down, .1f, ~0, QueryTriggerInteraction.Ignore);
+            Assert.IsTrue(hits.Any(hit => hit.normal.y > .4f && Mathf.Abs(hit.point.y - at.y) < .015f), point.id);
         }
 
         [UnityTest]

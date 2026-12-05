@@ -115,7 +115,8 @@ namespace ShadowVale.Map01.Tests
             for(int i=0;i<3;i++)
             {
                 var b=Bed(i);Assert.IsTrue(b.Sleeping&&b.Visual.activeInHierarchy&&b.Guard.gameObject.activeInHierarchy);
-                Assert.AreEqual(8.59f,b.BedFrame.position.y,.01f);Assert.IsFalse(b.Guard.enabled);Assert.IsFalse(b.Guard.GetComponent<NavMeshAgent>().enabled);
+                float foundation = GameObject.Find("C3 / Mission art").transform.position.y;
+                Assert.AreEqual(foundation + (8.59f - 8.25f), b.BedFrame.position.y, .01f);Assert.IsFalse(b.Guard.enabled);Assert.IsFalse(b.Guard.GetComponent<NavMeshAgent>().enabled);
                 Assert.IsFalse(M.Enemies.Contains(b.Guard));Assert.IsFalse(AgentRegistry.All.Contains(b.Guard));
                 Assert.IsFalse(b.Guard.Hear(b.BodyPoint,20,NoiseKind.Stone));Assert.IsFalse(b.Guard.SeesPlayer);
                 var head=b.Visual.GetComponentsInChildren<Transform>().Single(t=>t.name=="Head");
@@ -245,15 +246,18 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(C.Capture().sleepersKilled[0],"The normal enemy snapshot owns this combat corpse.");
             yield return new ExitPlayMode();
         }
+        private Vector3 AboveOriginalC3(float x, float y, float z) =>
+            new Vector3(x, y + C.Data.sleepers[0].floorY - 8.59f, z);
+
         [UnityTest] public IEnumerator CaptureActualUnitySleepWakeAndExecutionAt1080p()
         {
             Open();yield return new EnterPlayMode();yield return WaitForMap01Ready();yield return null;Quiet();PrepareKnife();
             SetPreviewResolution(1920,1080);
             var follow=M.gameCamera.GetComponent<ShadowVale.Gameplay.Player.ThirdPersonCamera>();follow.enabled=false;
-            PlaceNam(M,new Vector3(68,8.59f,50));
-            M.gameCamera.transform.position=new Vector3(56.9f,10.1f,60.3f);M.gameCamera.transform.LookAt(new Vector3(54.82f,9.4f,62.8f));
+            PlaceNam(M,C.At(68,50));
+            M.gameCamera.transform.position=AboveOriginalC3(56.9f,10.1f,60.3f);M.gameCamera.transform.LookAt(AboveOriginalC3(54.82f,9.4f,62.8f));
             yield return null;yield return null;Picture(Work+"/Unity_West_TwoSleepers.png");
-            M.gameCamera.transform.position=new Vector3(79f,10.1f,57.4f);M.gameCamera.transform.LookAt(new Vector3(77.02f,9.4f,59.68f));
+            M.gameCamera.transform.position=AboveOriginalC3(79f,10.1f,57.4f);M.gameCamera.transform.LookAt(AboveOriginalC3(77.02f,9.4f,59.68f));
             yield return null;yield return null;Picture(Work+"/Unity_East_Sleeper.png");
             M.gameCamera.transform.position=Bed(0).BedFrame.TransformPoint(new Vector3(-1.9f,1.45f,1.4f));
             M.gameCamera.transform.LookAt(Bed(0).BedFrame.TransformPoint(new Vector3(-.35f,.95f,-.2f)));M.gameCamera.fieldOfView=53;
@@ -266,8 +270,8 @@ namespace ShadowVale.Map01.Tests
             }
             Time.captureFramerate=0;Assert.IsFalse(Bed(0).Guard.Alive);Assert.AreEqual(2,M.ModernCombat.MagazineRounds(WeaponKind.Pistol));
             yield return WaitGameSeconds(.2f);Assert.IsFalse(Action.Active||M.Cinematic);
-            C.Restore(null);PlaceNam(M,new Vector3(68,8.59f,50));
-            M.gameCamera.transform.position=new Vector3(57.2f,10.05f,60.3f);M.gameCamera.transform.LookAt(new Vector3(54.82f,9.4f,62.8f));
+            C.Restore(null);PlaceNam(M,C.At(68,50));
+            M.gameCamera.transform.position=AboveOriginalC3(57.2f,10.05f,60.3f);M.gameCamera.transform.LookAt(AboveOriginalC3(54.82f,9.4f,62.8f));
             Time.captureFramerate=60;C.CallReinforcements();
             for(int f=1;f<=240;f++)
             {
@@ -282,8 +286,8 @@ namespace ShadowVale.Map01.Tests
         {
             Open();yield return new EnterPlayMode();yield return WaitForMap01Ready();yield return null;Quiet();PrepareKnife();
             SetPreviewResolution(1920,1080);M.gameCamera.GetComponent<ShadowVale.Gameplay.Player.ThirdPersonCamera>().enabled=false;
-            PlaceNam(M,new Vector3(68,8.59f,50));
-            M.gameCamera.transform.position=new Vector3(79.1f,10.05f,60.1f);M.gameCamera.transform.LookAt(Bed(2).BodyPoint);
+            PlaceNam(M,C.At(68,50));
+            M.gameCamera.transform.position=AboveOriginalC3(79.1f,10.05f,60.1f);M.gameCamera.transform.LookAt(Bed(2).BodyPoint);
             yield return null;Picture(Work+"/Unity_East_Sleeper.png");
             PlaceNam(M,Bed(2).Approach);Physics.SyncTransforms();Assert.IsTrue(Action.TryBegin(Bed(2)));
             Time.captureFramerate=60;

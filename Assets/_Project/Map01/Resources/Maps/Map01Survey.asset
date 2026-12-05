@@ -19,4 +19,4 @@ MonoBehaviour:
     y: -100
     width: 220
     height: 200
-  safeCamp: {x: -65, y: 0.12, z: -63}
+  safeCamp: {x: -65, y: -3.5300002, z: -63}
