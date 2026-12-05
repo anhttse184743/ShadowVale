@@ -153,6 +153,42 @@ namespace ShadowVale.Tests.EditMode.Telemetry
             Assert.AreEqual(1, result.Rejected);
             Assert.IsEmpty(queue.Pending());
             Assert.AreEqual(Upload("partial"), File.ReadAllText(Path.Combine(queue.RejectedDirectory, "partial.json")));
+            CollectionAssert.AreEqual(
+                new[] { "[Telemetry] session partial: events 2 accepted, 0 duplicate, 1 rejected; re-plans 0 accepted, 0 duplicate, 0 rejected" },
+                result.Acknowledgements, "The log names the session and what the backend kept.");
+        }
+
+        [Test]
+        public void TheUploadLogLineTracesTheSessionToTheDashboard()
+        {
+            const string ack = "{\"events\":{\"accepted\":120,\"duplicate\":3,\"rejected\":0},\"coordinationResults\":{\"accepted\":14,\"duplicate\":0,\"rejected\":0}}";
+            Assert.AreEqual("[Telemetry] session 6f1c: events 120 accepted, 3 duplicate, 0 rejected; re-plans 14 accepted, 0 duplicate, 0 rejected",
+                TelemetryUploader.Describe("6f1c", ack));
+            Assert.IsNull(TelemetryUploader.Describe("6f1c", "not json"));
+        }
+
+        [Test]
+        public void TheUploadWaitsLongEnoughForASleepingRenderBackend()
+            => Assert.GreaterOrEqual(TelemetryPipeline.UploadTimeout.TotalSeconds, 45, "Render's free tier needs ~25 s to wake up.");
+
+        [Test]
+        public void AFailedFlushIsRetriedInTheBackgroundAfterTheSessionHasGone()
+        {
+            var statuses = new ConcurrentQueue<int>(new[] { 503, 201 });
+            using var server = new FakeBackend(statuses, new ConcurrentQueue<(string, string, string)>());
+            var config = new TelemetryConfig { ApiBaseUrl = server.Url, GameKey = Key, RootDirectory = Path.Combine(_root, "telemetry") };
+            TelemetryPipeline.Store(new ShadowVale.Data.Telemetry.TelemetrySessionDto { SessionId = "late" }, config, Upload("late"));
+
+            var first = TelemetryPipeline.TryFlush(config, force: true);
+            Assert.IsTrue(first.Wait(5000));
+            Assert.AreEqual(1, first.Result.Waiting, "The backend was still waking up.");
+
+            // Nobody calls TryFlush again (the map is gone): the pipeline's own timer does, after the 5 s back-off
+            var clock = Stopwatch.StartNew();
+            while ((new DiskQueue(config.RootDirectory).Pending().Count > 0 || TelemetryPipeline.SentCount == 0) && clock.Elapsed < TimeSpan.FromSeconds(15))
+                Thread.Sleep(100);
+            Assert.IsEmpty(new DiskQueue(config.RootDirectory).Pending());
+            Assert.AreEqual(1, TelemetryPipeline.SentCount);
         }
 
         [Test]
