@@ -10,7 +10,9 @@ namespace ShadowVale.Map01
         public struct Basin
         {
             public Vector2 center, direction, radius;
-            public float level, phase, depth;
+            public float level, phase, depth, bend;
+
+            public float BendAt(float along) => bend * Mathf.Sin(along * 4.8f);
 
             public float RadiusAt(Vector3 point)
             {
@@ -18,7 +20,7 @@ namespace ShadowVale.Map01
                 float along = Vector2.Dot(delta, direction) / radius.x;
                 var cross = new Vector2(-direction.y, direction.x);
                 float lateral = Vector2.Dot(delta, cross) / radius.y;
-                lateral -= Mathf.Sin(along * 4f + phase) * .16f;
+                lateral -= Mathf.Sin(along * 4f + phase) * .16f + BendAt(along);
                 float irregular = 1 + .1f * Mathf.Sin(along * 11f + phase)
                     + .07f * Mathf.Cos(lateral * 6f - phase);
                 return new Vector2(along, lateral).magnitude / irregular;
@@ -28,6 +30,8 @@ namespace ShadowVale.Map01
         [SerializeField] private MeshCollider ground;
         [SerializeField] private RiverWater ripples;
         [SerializeField] private Basin[] basins = Array.Empty<Basin>();
+
+        public System.Collections.Generic.IReadOnlyList<Basin> Basins => basins;
 
         public void Configure(MeshCollider terrain, RiverWater water, Basin[] shapes)
         {

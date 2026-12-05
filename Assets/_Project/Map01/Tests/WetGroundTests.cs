@@ -12,6 +12,65 @@ namespace ShadowVale.Map01.Tests
     public sealed class WetGroundTests : ForestSceneTestBase
     {
         [Test]
+        public void ShelterRoofMeetsTheMudOutsideTheStairwell()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var data = new SerializedObject(Object.FindFirstObjectByType<Map01ShallowWater>());
+            var ground = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            var roof = GameObject.Find("Ground roof surface").GetComponent<Renderer>();
+            Assert.AreSame(ground.GetComponent<Renderer>().sharedMaterial,roof.sharedMaterial);
+            Physics.SyncTransforms();
+            var box = roof.transform.parent.Find("Earth covered roof").GetComponent<Collider>();
+            Assert.AreEqual(box.bounds.max.y,roof.bounds.max.y,.001f);
+            foreach (var axis in new[] { Vector3.left,Vector3.right,Vector3.forward,Vector3.back })
+            for (int i = -31; i <= 31; i++)
+            {
+                var offset = Vector3.Scale(roof.bounds.extents,
+                    axis + Vector3.Cross(axis,Vector3.up) * (i/32f));
+                if (axis == Vector3.back && Mathf.Abs(offset.x)<3) continue;
+                var p = roof.bounds.center + offset + axis*.01f + Vector3.up;
+                Assert.IsTrue(ground.Raycast(new Ray(p,Vector3.down),out var hit,2),p.ToString());
+                Assert.AreEqual(box.bounds.max.y,hit.point.y,.01f,p.ToString());
+            }
+        }
+
+        [Test]
+        public void CurvedChannelsHaveWetBedsAndVisibleSurfaces()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var water = Object.FindFirstObjectByType<Map01ShallowWater>();
+            var data = new SerializedObject(water);
+            var bed = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            var surface = (RiverWater)data.FindProperty("ripples").objectReferenceValue;
+            var probe = surface.gameObject.AddComponent<MeshCollider>();
+            try
+            {
+                probe.sharedMesh = surface.GetComponent<MeshFilter>().sharedMesh;
+                Physics.SyncTransforms();
+                int count = 0;
+                foreach (var b in water.Basins)
+                {
+                    if (b.bend == 0) continue;
+                    count++;
+                    for (int i = -4; i <= 4; i++)
+                    {
+                        float a = i * .1f;
+                        var side = new Vector2(-b.direction.y, b.direction.x);
+                        var p = b.center + b.direction * (a * b.radius.x)
+                            + side * ((b.BendAt(a) + .16f * Mathf.Sin(a*4+b.phase)) * b.radius.y);
+                        var ray = new Ray(new Vector3(p.x,b.level+1,p.y),Vector3.down);
+                        Assert.IsTrue(bed.Raycast(ray,out var foot,2));
+                        Assert.IsTrue(water.TryGetSurface(foot.point,out float y), $"Dry channel at {p}");
+                        Assert.IsTrue(probe.Raycast(ray,out var visible,2), $"Missing surface at {p}");
+                        Assert.AreEqual(visible.point.y,y,.001f);
+                    }
+                }
+                Assert.GreaterOrEqual(count,18);
+            }
+            finally { Object.DestroyImmediate(probe); }
+        }
+
+        [Test]
         public void WaterPoolsAndRutsHaveCollisionBeds()
         {
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");

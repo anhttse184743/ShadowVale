@@ -13,7 +13,7 @@ using Basin = ShadowVale.Map01.Map01ShallowWater.Basin;
 
 namespace ShadowVale.Map01.Editor
 {
-    public static class Map01WetGround
+    public static partial class Map01WetGround
     {
         private const string ScenePath = "Assets/_Project/Scenes/Maps/Map 1.unity";
         private const string Folder = "Assets/_Project/Art/Environment/Map01_Mangrove/";
@@ -229,7 +229,7 @@ namespace ShadowVale.Map01.Editor
             return true;
         }
 
-        private static Mesh ShapeGround(MeshCollider ground, RiverWater river, List<Basin> basins)
+        private static Mesh ShapeGround(MeshCollider ground, RiverWater river, List<Basin> basins, bool addRoughness = true)
         {
             var source = ground.sharedMesh;
             var vertices = source.vertices.ToList();
@@ -295,7 +295,7 @@ namespace ShadowVale.Map01.Editor
                 float open = OpenGround(river, p);
                 float rough = (Mathf.PerlinNoise(p.x * .73f + 63, p.z * .73f + 78) - .5f) * .072f
                     + (Mathf.PerlinNoise(p.x * .24f + 29, p.z * .24f + 27) - .5f) * .07f;
-                p.y += rough * open;
+                if (addRoughness) p.y += rough * open;
                 foreach (var basin in basins)
                 {
                     if (!Near(basin, p, .6f))
@@ -323,7 +323,7 @@ namespace ShadowVale.Map01.Editor
         {
             var d = new Vector2(p.x, p.z) - basin.center;
             return Mathf.Abs(Vector2.Dot(d, basin.direction)) < basin.radius.x * 1.24f + margin &&
-                Mathf.Abs(Vector2.Dot(d, new Vector2(-basin.direction.y, basin.direction.x))) < basin.radius.y * 1.33f + margin;
+                Mathf.Abs(Vector2.Dot(d, new Vector2(-basin.direction.y, basin.direction.x))) < basin.radius.y * (1.33f + basin.bend) + margin;
         }
 
         private static RiverWater MakeWater(GameObject go, MeshCollider terrain, RiverWater river, List<Basin> basins)
@@ -343,7 +343,7 @@ namespace ShadowVale.Map01.Editor
                 for (int x = 0; x <= width; x++)
                 {
                     float a = Mathf.Lerp(-1.18f, 1.18f, z/(float)length);
-                    float b = Mathf.Lerp(-1.22f, 1.22f, x/(float)width);
+                    float b = Mathf.Lerp(-1.22f, 1.22f, x/(float)width) + basin.BendAt(a);
                     var at = basin.center + basin.direction * (a * basin.radius.x) + side * (b * basin.radius.y);
                     var point = new Vector3(at.x, basin.level, at.y);
                     points.Add(go.transform.InverseTransformPoint(point));
@@ -370,6 +370,11 @@ namespace ShadowVale.Map01.Editor
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            if (go.TryGetComponent<RiverWater>(out var existingWater))
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = Save(mesh);
+                return existingWater;
+            }
             go.AddComponent<MeshFilter>().sharedMesh = Save(mesh);
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;

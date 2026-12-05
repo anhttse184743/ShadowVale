@@ -1,5 +1,5 @@
 """Build the three Map 1 mangroves in Blender and export Unity FBX meshes."""
-from math import cos, pi, sin
+from math import cos, pi, sin, sqrt
 from pathlib import Path
 from random import Random
 from struct import pack
@@ -10,6 +10,7 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).parent
+LEAF_AREA_SCALE = sqrt(1.15)
 EXPORT = ROOT / "Assets/_Project/Art/Environment/Map01_Mangrove"
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
@@ -80,7 +81,10 @@ class Plant:
         across = across*cos(twist) + up*sin(twist)
         mid = origin+direction*.51
         k = len(self.vertices)
-        self.vertices.extend((origin, mid-across*width, tip, mid+across*width, mid+up*width*.21))
+        # Uniform scaling about the blade center changes its area without moving
+        # the branch, root, or sampled leaf position in the crown.
+        leaf = (origin, mid-across*width, tip, mid+across*width, mid+up*width*.21)
+        self.vertices.extend(mid + (point-mid)*LEAF_AREA_SCALE for point in leaf)
         for a, b in ((0,1),(1,2),(2,3),(3,0)):
             self.face((k+a,k+b,k+4), slot)
 
