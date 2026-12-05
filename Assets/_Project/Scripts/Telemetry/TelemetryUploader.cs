@@ -23,6 +23,7 @@ namespace ShadowVale.Telemetry
     /// body being the session's <c>SessionUpload</c> (<see cref="SessionUploadMapper"/>). Off the main thread,
     /// never throws, never blocks gameplay. The backend stores events and plan rows by their ids, so a retry
     /// after a lost response stores nothing twice. 400/409/413/422 and partial acceptance set a batch aside.
+    /// Every answered upload is logged with its session id and accepted / duplicate / rejected counts.
     /// Temporary failures (offline, no key, 401, 404, 429, 5xx) leave it queued. A file in the pre-backend format (snake_case,
     /// no installId) can never be accepted and is set aside without being sent.
     /// </summary>
@@ -37,22 +38,47 @@ namespace ShadowVale.Telemetry
             _timeout = timeout ?? TimeSpan.FromSeconds(10);
         }
 
-        public async Task<UploadOutcome> SendAsync(string sessionId, string json, CancellationToken ct = default)
+        public async Task<UploadOutcome> SendAsync(string sessionId, string json, CancellationToken ct = default) =>
+            (await SendWithAcknowledgementAsync(sessionId, json, ct).ConfigureAwait(false)).Outcome;
+
+        /// <summary>The outcome plus, when the backend answered with counts, a one-line summary for the log.</summary>
+        private async Task<(UploadOutcome Outcome, string Summary)> SendWithAcknowledgementAsync(string sessionId, string json, CancellationToken ct)
         {
-            if (!json.Contains("\"installId\"")) return UploadOutcome.Rejected;
+            if (!json.Contains("\"installId\"")) return (UploadOutcome.Rejected, null);
             var response = await _client.SendJsonAsync(HttpMethod.Put, Endpoints.Session(_client.ApiBaseUrl, sessionId), json, _timeout, ct)
                 .ConfigureAwait(false);
             var outcome = Classify(response.Status);
-            if (outcome != UploadOutcome.Sent || string.IsNullOrWhiteSpace(response.Text)) return outcome;
+            if (outcome != UploadOutcome.Sent || string.IsNullOrWhiteSpace(response.Text)) return (outcome, null);
 
             try
             {
                 var acknowledgement = JObject.Parse(response.Text);
                 int eventsRejected = (int?)acknowledgement["events"]?["rejected"] ?? 0;
                 int resultsRejected = (int?)acknowledgement["coordinationResults"]?["rejected"] ?? 0;
-                return eventsRejected > 0 || resultsRejected > 0 ? UploadOutcome.Rejected : UploadOutcome.Sent;
+                return (eventsRejected > 0 || resultsRejected > 0 ? UploadOutcome.Rejected : UploadOutcome.Sent,
+                    Describe(sessionId, acknowledgement));
             }
-            catch (JsonException) { return UploadOutcome.RetryLater; }
+            catch (JsonException) { return (UploadOutcome.RetryLater, null); }
+        }
+
+        /// <summary>
+        /// "[Telemetry] session {id}: events 120 accepted, 0 duplicate, 0 rejected; re-plans 14 accepted, …" — the
+        /// session id and the backend's counts, so an upload can be traced to the web dashboard and its CSV export.
+        /// </summary>
+        public static string Describe(string sessionId, string acknowledgementJson)
+        {
+            try { return Describe(sessionId, JObject.Parse(acknowledgementJson)); }
+            catch (JsonException) { return null; }
+        }
+
+        private static string Describe(string sessionId, JObject acknowledgement)
+        {
+            string Counts(string key)
+            {
+                var c = acknowledgement[key];
+                return $"{(int?)c?["accepted"] ?? 0} accepted, {(int?)c?["duplicate"] ?? 0} duplicate, {(int?)c?["rejected"] ?? 0} rejected";
+            }
+            return $"[Telemetry] session {sessionId}: events {Counts("events")}; re-plans {Counts("coordinationResults")}";
         }
 
         public static UploadOutcome Classify(int status) => BackendClient.Classify(status) switch
@@ -75,7 +101,13 @@ namespace ShadowVale.Telemetry
                 string json;
                 try { json = System.IO.File.ReadAllText(path); }
                 catch (System.IO.IOException) { continue; } // Being written this very moment; next flush.
-                var outcome = await SendAsync(DiskQueue.SessionIdOf(path), json, ct).ConfigureAwait(false);
+                string sessionId = DiskQueue.SessionIdOf(path);
+                var (outcome, summary) = await SendWithAcknowledgementAsync(sessionId, json, ct).ConfigureAwait(false);
+                if (summary != null)
+                {
+                    result.Acknowledgements.Add(summary);
+                    UnityEngine.Debug.Log(summary);
+                }
                 try
                 {
                     if (outcome == UploadOutcome.Sent) { queue.Complete(path); result.Sent++; }
@@ -91,6 +123,8 @@ namespace ShadowVale.Telemetry
         public sealed class FlushResult
         {
             public int Sent, Rejected, Waiting;
+            /// <summary>One <see cref="Describe(string, string)"/> line per session the backend answered with counts.</summary>
+            public readonly System.Collections.Generic.List<string> Acknowledgements = new System.Collections.Generic.List<string>();
             public bool Drained => Waiting == 0;
         }
     }
