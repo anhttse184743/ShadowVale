@@ -159,7 +159,13 @@ namespace ShadowVale.AI.Coordination
         {
             bool online;
             try { online = await SidecarLauncher.EnsureRunningAsync(profile, url).ConfigureAwait(false); }
-            catch (Exception) { online = false; }
+            catch (Exception e)
+            {
+                // Swallowed silently before: a sidecar that never started looked like a slow solver in the telemetry
+                UnityEngine.Debug.LogWarning($"[Sidecar] check failed at {url}: {e.Message}");
+                online = false;
+            }
+            if (!online) UnityEngine.Debug.LogWarning($"[Sidecar] offline at {url}: re-plans of remote solvers use the greedy fallback.");
             if (online) await RemoteSolverClient.WarmUpAsync(url).ConfigureAwait(false);
             else RemoteSolverClient.MarkOffline();
             Volatile.Write(ref _sidecarState, online ? Online : Offline);
