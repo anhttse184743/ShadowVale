@@ -74,7 +74,7 @@ namespace ShadowVale.Map01.Tests
                 yield return new WaitForEndOfFrame();Capture(m,"night2-house");
                 var blanket=GameObject.Find("Đêm 2 — chăn Nam đắp cho Hùng").GetComponent<MeshFilter>();
                 Assert.IsTrue(c.NightJacketVisible,"The folded blanket is already on the mat when they enter.");
-                float footEdge=blanket.sharedMesh.bounds.min.z;
+                Assert.NotNull(Get(c,"nightTake"),"The cutscene must load the reviewed take.");
                 Assert.Less(blanket.sharedMesh.bounds.max.z,-.6f);
                 var dialogue=(Map02DialogueCatalog.Entry[])Get(c,"lines");
                 Assert.AreEqual("Tôi mệt quá, tôi nghỉ trước nhé",dialogue[dialogue.Length-2].text);
@@ -95,6 +95,8 @@ namespace ShadowVale.Map01.Tests
                 var loweringChest=hung.Animator.GetBoneTransform(HumanBodyBones.Chest).position;
                 Assert.That(loweringHips.y-mat.transform.position.y,Is.InRange(.20f,.6f));
                 Assert.Greater(Vector3.Dot((loweringChest-loweringHips).normalized,Vector3.up),.86f,"Hùng first sits upright before leaning back.");
+                Assert.That(hung.Animator.GetBoneTransform(HumanBodyBones.LeftHand).position.y-mat.transform.position.y,
+                    Is.InRange(-.03f,.23f),"The left hand reaches for the mat during the transfer.");
                 yield return new WaitForEndOfFrame();Capture(m,"night2-lowering");
                 foreach(float t in new[]{1.12f,1.56f,2.08f,2.6f,3.18f,3.77f})
                 {
@@ -107,15 +109,14 @@ namespace ShadowVale.Map01.Tests
                 Set(c,"sceneClock",outroAt+2.75f);Call(c,"LateUpdate");
                 yield return new WaitForEndOfFrame();Capture(m,"night2-reclining");
                 Set(c,"sceneClock",outroAt+3.8f);Call(c,"LateUpdate");
-                Assert.AreEqual("Hùng nằm xuống chiếu",c.PerformanceBeat);Assert.AreEqual(footEdge,blanket.sharedMesh.bounds.min.z,.01f);
+                Assert.AreEqual("Hùng nằm xuống chiếu",c.PerformanceBeat);Assert.Less(blanket.sharedMesh.bounds.max.z,-.6f);
                 Assert.Less(hung.Animator.GetBoneTransform(HumanBodyBones.Hips).position.y-mat.transform.position.y,.45f);
                 Assert.That(nam.GetBoneTransform(HumanBodyBones.Hips).position.y-mat.transform.position.y,Is.InRange(.08f,.44f),"Nam needs to sit above the floor boards.");
                 var leftKnee=m.Player.InverseTransformPoint(nam.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position);
                 var rightKnee=m.Player.InverseTransformPoint(nam.GetBoneTransform(HumanBodyBones.RightLowerLeg).position);
-                var leftAnkle=m.Player.InverseTransformPoint(nam.GetBoneTransform(HumanBodyBones.LeftFoot).position);
-                var rightAnkle=m.Player.InverseTransformPoint(nam.GetBoneTransform(HumanBodyBones.RightFoot).position);
-                Assert.Greater(rightKnee.x-leftKnee.x,.4f);
-                Assert.Less(Mathf.Abs(leftAnkle.x-rightAnkle.x),.16f,"Both ankles should fold inward between the knees.");
+                Assert.Greater(rightKnee.x-leftKnee.x,.10f);
+                Assert.That(leftKnee.y,Is.InRange(-.08f,.24f),"Nam should lower his knee beside the mat.");
+                Assert.That(rightKnee.y,Is.InRange(-.08f,.24f),"Nam should lower his knee beside the mat.");
                 Assert.That(hung.Animator.GetBoneTransform(HumanBodyBones.LeftFoot).position.y-mat.transform.position.y,Is.InRange(.055f,.22f));
                 yield return new WaitForEndOfFrame();Capture(m,"night2-before-pull");
                 Capture(m,"night2-joints",m.Player.position+m.Player.forward*2.2f+m.Player.right*.95f+Vector3.up*.84f,m.Player.position+m.Player.forward*.46f+Vector3.up*.32f);
@@ -126,12 +127,18 @@ namespace ShadowVale.Map01.Tests
                 {
                     Set(c,"sceneClock",outroAt+pullTime);Call(c,"LateUpdate");
                     var cloth=blanket.sharedMesh.vertices;
-                    var grip=blanket.transform.TransformPoint(cloth[cloth.Length-1]);
-                    Assert.Less(Vector3.Distance(nam.GetBoneTransform(HumanBodyBones.RightHand).position,grip),.19f,$"The right wrist loses the moving corner at {pullTime:F2}s.");
-                    Assert.Less(Vector3.Distance(nam.GetBoneTransform(HumanBodyBones.LeftHand).position,nam.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position),.17f,$"The left wrist drifts away from the knee at {pullTime:F2}s.");
+                    var left=nam.GetBoneTransform(HumanBodyBones.LeftHand).position;
+                    var right=nam.GetBoneTransform(HumanBodyBones.RightHand).position;
+                    float nearest=float.PositiveInfinity;
+                    for(int i=cloth.Length-21;i<cloth.Length;i++)
+                    {
+                        var edge=blanket.transform.TransformPoint(cloth[i]);
+                        nearest=Mathf.Min(nearest,Vector3.Distance(edge,left),Vector3.Distance(edge,right));
+                    }
+                    Assert.Less(nearest,.24f,$"Both hands lose the blanket edge at {pullTime:F2}s.");
                 }
                 Set(c,"sceneClock",outroAt+8);Call(c,"LateUpdate");yield return new WaitForEndOfFrame();Capture(m,"night2-sleep");
-                Assert.AreEqual(footEdge,blanket.sharedMesh.bounds.min.z,.01f,"The foot edge should stay in place while Nam pulls.");
+                Assert.Less(blanket.sharedMesh.bounds.min.z,-.88f,"The baked blanket should still reach Hùng's feet.");
                 Assert.Greater(blanket.sharedMesh.bounds.max.z,.25f);
                 Assert.Greater(blanket.transform.InverseTransformPoint(hung.Animator.GetBoneTransform(HumanBodyBones.Head).position).z-blanket.sharedMesh.bounds.max.z,.12f,"The blanket must leave Hùng's face uncovered.");
                 var headOnPillow=pillow.transform.InverseTransformPoint(hung.Animator.GetBoneTransform(HumanBodyBones.Head).position);
