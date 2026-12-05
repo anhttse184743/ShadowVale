@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.9524963">
+  <test-suite type="TestSuite" id="1000" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="1017" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.952496" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1667" name="ShadowVale.Map01.Tests.dll" fullname="C:/Users/Tai Nguyen/Desktop/ShadowVale/ShadowVale/tmp/MissionRoutes/Library/ScriptAssemblies/ShadowVale.Map01.Tests.dll" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.743646" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17776" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1668" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.729624" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1669" name="Map01" fullname="ShadowVale.Map01" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.715609" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="SetUpFixture" id="1561" name="Tests" fullname="ShadowVale.Map01.Tests.SolverForTests" classname="ShadowVale.Map01.Tests.SolverForTests" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.702134" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1142" name="ExtractionTests" fullname="ShadowVale.Map01.Tests.ExtractionTests" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-05 12:59:05Z" end-time="2026-12-05 12:59:38Z" duration="32.672502" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1143" name="NaturalBoardingDepartsBeforeCompletion" fullname="ShadowVale.Map01.Tests.ExtractionTests.NaturalBoardingDepartsBeforeCompletion" methodname="NaturalBoardingDepartsBeforeCompletion" classname="ShadowVale.Map01.Tests.ExtractionTests" runstate="Runnable" seed="209646072" result="Passed" start-time="2026-12-05 12:58:46Z" end-time="2026-12-05 12:59:38Z" duration="51.296366" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Extraction scale Nam=(1.00, 1.00, 1.00) Hung=(1.08, 1.08, 1.08)
+Departure standard deadline: phase=Departing, clock=17.33164, voiceIndex=3
+Departure after extra wait: phase=Complete, stage=9
+Saving results to: C:/Users/Tai Nguyen/AppData/LocalLow/DefaultCompany/ShadowVale\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

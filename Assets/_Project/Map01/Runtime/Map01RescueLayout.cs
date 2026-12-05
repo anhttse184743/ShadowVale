@@ -6,6 +6,8 @@ namespace ShadowVale.Map01
     {
         public Transform[] guardPosts, patrolRoutes, pursuitSites, shelterRun;
         public Transform safeEntry, shelterDoor, reportPoint;
+        [Tooltip("Walkable world-space waypoints on the Map 1 footpath from the captive post to the shelter.")]
+        public Vector3[] escortTrail;
         public AnimationClip namRun, hungRun, namIdle, hungIdle;
         public AnimationClip namWalk,hungWalk,namKnifeWalk;
         [Tooltip("Shelter cutscene only: walking speed and minimum separation between passengers.")]
@@ -47,6 +49,27 @@ namespace ShadowVale.Map01
         public float takedownHintRange=3.2f;
         public float killCameraSeconds = .9f, shelterSeconds = 8, spawnClearance = 18;
         public float[] waveThresholds = { .8f, .55f, .3f };
+
+        public int NextEscortPoint(Vector3 position)
+        {
+            if (escortTrail == null || escortTrail.Length < 2) return -1;
+            float nearest = float.PositiveInfinity;
+            int next = 1;
+            for (int i = 1; i < escortTrail.Length; i++)
+            {
+                Vector3 from = escortTrail[i - 1];
+                Vector3 segment = escortTrail[i] - from;
+                if (segment.sqrMagnitude < .0001f) continue;
+                float along = Mathf.Clamp01(Vector3.Dot(position - from, segment) / segment.sqrMagnitude);
+                float distance = (position - from - segment * along).sqrMagnitude;
+                if (distance > nearest) continue;
+                nearest = distance;
+                next = i;
+            }
+            while (next < escortTrail.Length - 1 && (position - escortTrail[next]).sqrMagnitude < .55f * .55f)
+                next++;
+            return next;
+        }
         private void OnDrawGizmosSelected()
         {
             if(safeEntry!=null){Gizmos.color=Color.green;Gizmos.DrawWireSphere(safeEntry.position,safeRadius);}

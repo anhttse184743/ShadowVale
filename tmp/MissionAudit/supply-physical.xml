@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.8237746">
+  <test-suite type="TestSuite" id="1000" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="1017" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.823775" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1667" name="ShadowVale.Map01.Tests.dll" fullname="C:/Users/Tai Nguyen/Desktop/ShadowVale/ShadowVale/tmp/MissionAudit/Library/ScriptAssemblies/ShadowVale.Map01.Tests.dll" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.625129" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28828" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1668" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.609399" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1669" name="Map01" fullname="ShadowVale.Map01" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.594376" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="SetUpFixture" id="1561" name="Tests" fullname="ShadowVale.Map01.Tests.SolverForTests" classname="ShadowVale.Map01.Tests.SolverForTests" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.579053" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1305" name="Map01OperationsTests" fullname="ShadowVale.Map01.Tests.Map01OperationsTests" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-05 13:00:16Z" end-time="2026-12-05 13:00:35Z" duration="18.549546" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1326" name="SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" fullname="ShadowVale.Map01.Tests.Map01OperationsTests.SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" methodname="SupplyRequiresKeyPuzzleReportAndPhysicalHandoff" classname="ShadowVale.Map01.Tests.Map01OperationsTests" runstate="Runnable" seed="1589099011" result="Passed" start-time="2026-12-05 12:59:59Z" end-time="2026-12-05 13:00:35Z" duration="35.958367" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C1 approach (37.200, 0.700, -76.650) chest (38.960, 0.862, -77.970)
+C1 path (37.200, 0.796, -76.650); (37.436, 0.836, -76.862)
+C1 physical walk ended at (38.759, 0.860, -77.819) versus chest marker (38.960, 0.862, -77.970)
+Saving results to: C:/Users/Tai Nguyen/AppData/LocalLow/DefaultCompany/ShadowVale\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

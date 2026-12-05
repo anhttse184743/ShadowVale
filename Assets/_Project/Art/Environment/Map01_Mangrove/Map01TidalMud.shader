@@ -4,6 +4,7 @@ Shader "ShadowVale/Map 1 Tidal Mud"
     {
         _Shoal("Stone and silt crossing", Range(0,1)) = 0
         _TermiteClay("Weathered termite clay", Range(0,1)) = 0
+        _EscortFootpath("Compacted footpath", 2D) = "black" {}
     }
     SubShader
     {
@@ -19,6 +20,9 @@ Shader "ShadowVale/Map 1 Tidal Mud"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_EscortFootpath);
+            SAMPLER(sampler_EscortFootpath);
 
             CBUFFER_START(UnityPerMaterial)
                 float _Shoal;
@@ -78,6 +82,12 @@ Shader "ShadowVale/Map 1 Tidal Mud"
                 half3 stone = lerp(half3(.071,.070,.058), half3(.203,.178,.139), strata);
                 soil = lerp(soil, stone, _Shoal) * lerp(.77,1.15,grain);
                 soil *= lerp(1, .69, dampness);
+                // World-space mask baked from the same centreline Hùng follows.
+                float footpath = SAMPLE_TEXTURE2D(_EscortFootpath, sampler_EscortFootpath,
+                    (p + float2(110,100)) / float2(220,200)).r;
+                half3 packedSoil = lerp(half3(.177,.128,.084), half3(.252,.191,.127),
+                    silt*.65 + grain*.35);
+                soil = lerp(soil, packedSoil, footpath * (1 - _Shoal) * .9);
                 float clayGrain = Noise(rock * 42) * .64 + Noise(rock * 15) * .36;
                 half3 clay = lerp(half3(.088,.067,.043), half3(.255,.206,.145), clayGrain);
                 soil = lerp(soil, clay * lerp(.73, 1.25, strata), _TermiteClay);

@@ -1,0 +1,1 @@
+motion=jump_f1 frame=7677.764 root=(-67.50, 13.56, -66.50) hand=(-67.13, 14.81, -66.76) foot=(-67.49, 13.77, -66.63) modelLocal=(0.00, 0.00, 0.00) grounded=False

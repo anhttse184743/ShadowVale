@@ -230,10 +230,14 @@ namespace ShadowVale.Map01
             if(visual!=null&&visual.IsRising)return;
             agent.speed=Map01HungVisual.EscortSpeed;
             agent.stoppingDistance=Mathf.Min(.5f,Layout.doorRadius*.25f);
-            agent.autoBraking=true;
             if(Time.time<nextHomePathCheck)return;
-            nextHomePathCheck=Time.time+.75f;
-            if(NavMesh.SamplePosition(Layout.shelterDoor.position,out var home,3,NavMesh.AllAreas)
+            int waypoint=Layout.NextEscortPoint(agent.nextPosition);
+            Vector3 target=waypoint>=0?Layout.escortTrail[waypoint]:Layout.shelterDoor.position;
+            bool intermediate=waypoint>=0&&waypoint<Layout.escortTrail.Length-1;
+            nextHomePathCheck=Time.time+(intermediate?.22f:.75f);
+            agent.autoBraking=!intermediate;
+            if(intermediate)agent.stoppingDistance=.08f;
+            if(NavMesh.SamplePosition(target,out var home,waypoint>=0?.35f:3,agent.areaMask)
                 &&agent.CalculatePath(home.position,homePath)&&homePath.status==NavMeshPathStatus.PathComplete){
                 agent.SetPath(homePath);agent.isStopped=false;
             }else{agent.ResetPath();agent.isStopped=true;}
