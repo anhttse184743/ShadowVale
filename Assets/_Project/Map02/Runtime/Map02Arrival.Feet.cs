@@ -74,15 +74,23 @@ namespace ShadowVale.Map01
                 if(Application.isPlaying)Destroy(mesh);else DestroyImmediate(mesh);
             }
             for(int side=0;side<2;side++)ankleOffsets[index,side]=float.IsInfinity(soles[side])?.10f:Mathf.Clamp(feet[side].position.y-soles[side],.03f,.24f);
-            if(shoeContacts[index].Count==0)for(int side=0;side<2;side++)shoeContacts[index].Add((feet[side],feet[side].InverseTransformPoint(feet[side].position-Vector3.up*ankleOffsets[index,side])));
+            var forward=actors[index].transform.forward;
             for(int side=0;side<2;side++) {
-                var points=shoeContacts[index].Where(c=>c.bone==feet[side]||c.bone==toes[side])
+                var foot=feet[side];
+                var points=shoeContacts[index].Where(c=>c.bone==foot||c.bone==toes[side])
                     .Select(c=>c.bone.TransformPoint(c.point)).ToArray();
-                float lo=points.Min(p=>Vector3.Dot(p-feet[side].position,actors[index].transform.forward));
-                float hi=points.Max(p=>Vector3.Dot(p-feet[side].position,actors[index].transform.forward));
+                if(points.Length==0) {
+                    var sole=foot.position-Vector3.up*ankleOffsets[index,side];
+                    shoeContacts[index].Add((foot,foot.InverseTransformPoint(sole)));
+                    points=new[]{sole};
+                }
+
+                float AlongFoot(Vector3 point)=>Vector3.Dot(point-foot.position,forward);
+                float lo=points.Min(AlongFoot),hi=points.Max(AlongFoot);
                 for(int end=0;end<2;end++) {
-                    var region=points.Where(p=>end==0?Vector3.Dot(p-feet[side].position,actors[index].transform.forward)<Mathf.Lerp(lo,hi,.35f):
-                        Vector3.Dot(p-feet[side].position,actors[index].transform.forward)>Mathf.Lerp(lo,hi,.65f)).ToArray();
+                    float cutoff=Mathf.Lerp(lo,hi,end==0?.35f:.65f);
+                    // Include the endpoints when all samples share one forward coordinate.
+                    var region=points.Where(p=>end==0?AlongFoot(p)<=cutoff:AlongFoot(p)>=cutoff).ToArray();
                     float low=region.Min(p=>p.y);
                     var bottom=region.Where(p=>p.y<low+.008f).ToArray();
                     var point=bottom.Aggregate(Vector3.zero,(sum,p)=>sum+p)/bottom.Length;
