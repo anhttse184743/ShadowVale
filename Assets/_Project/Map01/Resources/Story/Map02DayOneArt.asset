@@ -43,10 +43,6 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 124476d29a14bd14380f3d41ddbd6c32, type: 2}
   - id: RestHung
     clip: {fileID: 7400000, guid: 2b59fbcd923b6b94b90a62e7d2488d9d, type: 2}
-  - id: LoiHuaNam
-    clip: {fileID: -623603649343465320, guid: 2ce340af6a39be74db08513531d810a4, type: 3}
-  - id: LoiHuaHung
-    clip: {fileID: -623603649343465320, guid: f8e0db7c16ff7584bb15ce7a1eaa7837, type: 3}
   - id: HungArmWalk
     clip: {fileID: -623603649343465320, guid: 9fd11bf4f2ff87d4aa91ca30986b7957, type: 3}
   - id: HungStartleGrab
@@ -79,6 +75,10 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 036e46df531246a429f4289678bdb2bd, type: 3}
   - id: NamDoHung
     clip: {fileID: -623603649343465320, guid: c8366eef278e2b14281bf865fe1d46b2, type: 3}
+  - id: LoiHuaNam
+    clip: {fileID: -623603649343465320, guid: 2ce340af6a39be74db08513531d810a4, type: 3}
+  - id: LoiHuaHung
+    clip: {fileID: -623603649343465320, guid: f8e0db7c16ff7584bb15ce7a1eaa7837, type: 3}
   assistSpeed: 1.25
   bandageSeconds: 24
   shiftSeconds: 12

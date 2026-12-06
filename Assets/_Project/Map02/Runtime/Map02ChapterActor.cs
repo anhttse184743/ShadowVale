@@ -46,7 +46,7 @@ namespace ShadowVale.Map01
             else if(walkWeight>=1)SamplePerformance(dayWalk,dayPoseClock,true);
             else{pose??=new Map01CinematicPose(animator,null,true);pose.SampleBlend(rest,dayPoseClock,dayWalk,dayPoseClock,walkWeight,true);}
             // Like LateUpdate's visual correction: the NavMesh socket can sit above the rendered floor.
-            pose?.Ground(RenderedFloor(out var floor)?floor:transform.position.y);
+            if(role!="Hùng")pose?.Ground(RenderedFloor(out var floor)?floor:transform.position.y);
         }
         public void PrimeLocomotion()=>DayLocomotion(false);
         public void Bind(Transform existing)
@@ -71,7 +71,12 @@ namespace ShadowVale.Map01
         void LateUpdate()
         {
             if(PairedEscort)return;
-            if(CinematicVisualPlacement||dayIdle!=null||visual==null||!visual.gameObject.activeInHierarchy)return;
+            if(CinematicVisualPlacement||visual==null||!visual.gameObject.activeInHierarchy)return;
+            if(dayIdle!=null) {
+                // Hùng's visible skin can sit above the cached bone contacts after the pose is sampled.
+                if(role=="Hùng")pose?.Ground(RenderedFloor(out var ground)?ground:transform.position.y,useRenderedSole:true);
+                return;
+            }
             // NavMesh sockets can sit a little above the rendered village floor.
             // Correct only the visual, keeping navigation and saved actor coordinates unchanged.
             RenderedFloor(out var floor);

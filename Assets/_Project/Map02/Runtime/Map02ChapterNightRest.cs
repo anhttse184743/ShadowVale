@@ -43,7 +43,7 @@ namespace ShadowVale.Map01
             var crossLegged=DayClip("LoiHuaNam");
             if(performanceNam!=null&&crossLegged!=null)
             {
-                performanceNam.Sample(.5f,crossLegged);
+                performanceNam.Sample(30f,crossLegged);   // the supper take at rest: bowl in his lap, hand on his knee (0.5 s is mid-mouthful since 04/12)
                 nightSeatedMuscles=performanceNam.CaptureMuscles();
             }
             var sit=DayClip("RestHung");
@@ -72,6 +72,7 @@ namespace ShadowVale.Map01
                 nightHungSide=Vector3.Dot(nightHungStart-nightNamStart,side)>=0?1:-1;
             }
             nightHungWalk=Resources.Load<AnimationClip>("Rescue/Hung_Shelter_Walk")??ordinaryWalk;
+            nightTake=NightTake.Load();
             BuildNightRestProps();
         }
 
@@ -144,6 +145,11 @@ namespace ShadowVale.Map01
             performanceNam.Sample(sceneClock,namCalmIdle,true);
             PerformanceBeat=outro<=0?"Trò chuyện trong nhà":outro<4?"Hùng nằm xuống chiếu":"Nam đắp chăn cho Hùng";
             if(outro<=0)return;
+            if(nightTake!=null)
+            {
+                SampleNightTake(outro);
+                return;
+            }
 
             float brace=Mathf.SmoothStep(0,1,(outro-.72f)/.64f);
             float openPalm=brace*(1-lying);
@@ -292,6 +298,12 @@ namespace ShadowVale.Map01
             float unfold=Mathf.SmoothStep(0,1,(outro-4.65f)/2.05f);
             float lift=Mathf.SmoothStep(0,1,(outro-4.1f)/.55f)*(1-Mathf.SmoothStep(0,1,(outro-6.32f)/.55f));
             var grip=ShapeNightBlanket(unfold,lift,outro>3.75f?hung:null);
+            PlayNightBlanketSound(outro);
+            return grip;
+        }
+
+        void PlayNightBlanketSound(float outro)
+        {
             if(outro>=4.65f&&!jacketSoundPlayed)
             {
                 jacketSoundPlayed=true;
@@ -299,7 +311,6 @@ namespace ShadowVale.Map01
                 nightTheme.clip=Layout.hungThemeNightTwo!=null?Layout.hungThemeNightTwo:Resources.Load<AudioClip>("OperationsAudio/hung_theme_night2");
                 if(nightTheme.clip!=null)nightTheme.Play();
             }
-            return grip;
         }
 
         void SamplePerformanceCamera()
@@ -362,7 +373,8 @@ namespace ShadowVale.Map01
             nightJacket.transform.SetParent(nightRestProps,false);
             jacketMaterial=NightRestMaterial("Chăn vải",new Color(.33f,.275f,.185f));
             jacketMaterial.SetFloat("_Cull",0);
-            const int rows=BlanketRows,columns=BlanketColumns;
+            int rows=nightTake==null?BlanketRows:NightTake.Rows-1;
+            int columns=nightTake==null?BlanketColumns:NightTake.Columns-1;
             blanketDraped=new Vector3[(rows+1)*(columns+1)];
             var triangles=new int[rows*columns*6];
             int k=0;
@@ -374,7 +386,8 @@ namespace ShadowVale.Map01
             nightJacket.AddComponent<MeshFilter>().sharedMesh=jacketMesh;
             nightJacket.AddComponent<MeshRenderer>().sharedMaterial=jacketMaterial;
             nightJacket.transform.SetPositionAndRotation(nightMatCenter,nightRestProps.rotation);
-            ShapeNightBlanket(0,0,null);
+            if(nightTake==null)ShapeNightBlanket(0,0,null);
+            else SetNightTakeBlanket(0);
             EnsurePerformanceAudio();
         }
 
@@ -382,7 +395,7 @@ namespace ShadowVale.Map01
         {
             nightPillow=new GameObject("Gối tre đan").transform;
             nightPillow.SetParent(nightRestProps,false);
-            nightPillow.localPosition=new Vector3(0,.094f,NightPillowDistance());
+            nightPillow.localPosition=new Vector3(0,.094f,nightTake?.PillowDistance??NightPillowDistance());
             nightPillowReed=NightRestMaterial("Tre đan vàng nhạt",new Color(.68f,.50f,.24f));
             nightPillowBand=NightRestMaterial("Viền tre đỏ đất",new Color(.51f,.20f,.13f));
             const int rings=40,sides=48;
@@ -479,6 +492,7 @@ namespace ShadowVale.Map01
             nightRestProps=nightRestHouse=null;
             nightMatMaterial=nightMatTrim=nightLampMetal=nightLampGlow=null;
             nightPairPath=Array.Empty<Vector3>();nightHungWalk=null;
+            nightTake=null;
             blanketDraped=null;nightSeatedMuscles=nightHungSitMuscles=null;
             nightPairDistance=nightWalkUntil=0;
         }

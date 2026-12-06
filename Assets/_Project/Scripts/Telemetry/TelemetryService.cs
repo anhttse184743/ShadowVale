@@ -169,8 +169,9 @@ namespace ShadowVale.Telemetry
             return Result;
         }
 
-        // Quitting: store only; the process is going away, the next launch uploads it.
-        private void OnApplicationQuit() => End(upload: false);
+        // Quitting a player: store only, the process is going away and the next launch uploads it. The editor's Stop
+        // also lands here, but the editor keeps running, so it uploads right away (and retries in the background).
+        private void OnApplicationQuit() => End(upload: Application.isEditor);
 
         private void OnDestroy() => End();
 

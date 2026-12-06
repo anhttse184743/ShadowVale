@@ -417,7 +417,13 @@ namespace ShadowVale.Map01.Editor
             return path.corners;
         }
 
-        private static bool NearWay(Vector3[] corners, Vector3 point, float within)
+        internal static Vector3[][] WalkingRoutes()
+        {
+            var plan = Survey();
+            return Legs(plan, Encounters(plan)).Select(leg => leg.corners).ToArray();
+        }
+
+        internal static bool NearWay(Vector3[] corners, Vector3 point, float within)
         {
             for (int i = 1; i < corners.Length; i++)
             {

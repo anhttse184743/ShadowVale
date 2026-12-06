@@ -45,19 +45,30 @@ namespace ShadowVale.AI.Solvers.Remote
         /// <summary>True once /health answers; false if it could not be reached or started in time.</summary>
         public static async Task<bool> EnsureRunningAsync(SolverProfileConfig profile, string baseUrl, CancellationToken ct = default)
         {
+            // Application.dataPath is main-thread only: read it before the first await moves this method to the thread pool
+            string root = Directory.GetParent(Application.dataPath)?.FullName ?? ".";
             if (await IsHealthyAsync(baseUrl, ct).ConfigureAwait(false)) return true;
             if (profile == null || !profile.AutoLaunchSidecar) return false;
             if (_process == null || _process.HasExited)
             {
-                string exe = FindExecutable(profile);
+                string exe = FindExecutable(profile, root);
                 if (exe == null) { Debug.LogWarning("[Sidecar] no svl-solver executable found; remote solvers fall back to greedy."); return false; }
                 int port = new Uri(baseUrl).Port;
                 // --parent-pid: the sidecar ends itself when the game ends, crash included. Killing
                 // _process alone would leave the server running: the packaged exe is a launcher
                 // whose child is the server (and its solver worker).
                 int self = Process.GetCurrentProcess().Id;
-                _process = Process.Start(new ProcessStartInfo(exe, $"--port {port} --log-level warning --parent-pid {self}")
-                    { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) });
+                try
+                {
+                    _process = Process.Start(new ProcessStartInfo(exe, $"--port {port} --log-level warning --parent-pid {self}")
+                        { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) });
+                }
+                catch (Exception e)
+                {
+                    // e.g. Windows Smart App Control blocking the unsigned exe: say so instead of failing silently
+                    Debug.LogWarning($"[Sidecar] could not start {exe}: {e.Message}; remote solvers fall back to greedy.");
+                    return false;
+                }
                 Application.quitting -= Stop;
                 Application.quitting += Stop;
                 Debug.Log($"[Sidecar] started {exe} on port {port}");
@@ -71,9 +82,8 @@ namespace ShadowVale.AI.Solvers.Remote
             return false;
         }
 
-        private static string FindExecutable(SolverProfileConfig profile)
+        private static string FindExecutable(SolverProfileConfig profile, string root)
         {
-            string root = Directory.GetParent(Application.dataPath)?.FullName ?? ".";
             string[] candidates =
             {
                 Environment.GetEnvironmentVariable("SVL_SIDECAR_EXE"),

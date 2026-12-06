@@ -99,9 +99,9 @@ namespace ShadowVale.Map01 {
             if(controller!=null)for(int i=0;i<Mathf.Min(layers.Length,actor.layerCount);i++)actor.SetLayerWeight(i,layers[i]);
             if(actor.isActiveAndEnabled)actor.Update(0);
         }
-        public void Ground(float floor) {
+        public void Ground(float floor,bool useRenderedSole=false) {
             if(disposed||actor==null||skins==null)return;
-            float sole=contact?.LowestY()??float.PositiveInfinity;
+            float sole=useRenderedSole?float.PositiveInfinity:contact?.LowestY()??float.PositiveInfinity;
             if(float.IsInfinity(sole))sole=LowestVisibleY(skins,baked,bakedVertices,bakeWithScale);
             if(!float.IsInfinity(sole))actor.transform.position+=Vector3.up*Mathf.Clamp(floor-sole,-.4f,.4f);
         }

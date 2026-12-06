@@ -9,12 +9,14 @@ namespace ShadowVale.Map01.Editor
     public static class Map02MocapImport
     {
         const string Folder="Assets/_Project/Art/Map02DayOne/Mocap/";
+        // The supper was redone 04/12 on the game's own Hùng (V119): it copies that avatar and its importer scale.
+        const string HungV119Avatar="Assets/_Project/Art/Characters/NPCs/Hung_Meshy/Hung_V119_model_va_clip.fbx";
         const string NamAvatar="Assets/_Project/Art/Characters/Player/Player.fbx",HungAvatar="Assets/_Project/Art/Characters/NPCs/hung.fbx",LanhAvatar="Assets/_Project/Art/Map02DayOne/Chị Lành.fbx",SauAvatar="Assets/_Project/Art/Map02DayOne/Ông 6.fbx",TiAvatar="Assets/_Project/Art/Map02DayOne/Bé Tí.fbx",BayAvatar="Assets/_Project/Art/Map02DayOne/Ông 7 chèo thuyền.fbx";
         // id, file, avatar, loop. The seated and startle takes keep the body where Blender had it round the actor's origin
         // (all root motion baked, based on the original); the walk was exported in place, so it is baked the same way.
         static readonly (string id,string file,string avatar,bool loop)[] Takes=
         {
-            ("LoiHuaNam","LoiHua_Nam",NamAvatar,false),("LoiHuaHung","LoiHua_Hung",HungAvatar,false),
+            ("LoiHuaNam","LoiHua_Nam",NamAvatar,false),("LoiHuaHung","LoiHua_Hung",HungV119Avatar,false),
             ("HungArmWalk","Hung_DiOmTay",HungAvatar,true),("HungStartleGrab","Hung_GiatMinh_ChopVai",HungAvatar,false),("HungStartle","Hung_GiatMinh",HungAvatar,false),
             // Group B (2026-10-25): D1_02 the bandage, on Khoa's chị Lành (exported at her FBX's own size; the game scales her)
             ("HungThayBang","Hung_ThayBang",HungAvatar,false),("LanhThayBang","Lanh_ThayBang",LanhAvatar,false),
@@ -30,16 +32,21 @@ namespace ShadowVale.Map01.Editor
             ("HungHutChan","Hung_HutChan",HungAvatar,false),("NamDoHung","Nam_DoHung",NamAvatar,false),
         };
         [MenuItem("ShadowVale/Map 2/Import Night 1 motion capture")]
-        public static void Run()
+        public static void Run()=>Run(null);
+        /// <summary>Imports the named takes only (all when null).</summary>
+        public static void Run(string[] only)
         {
             var data=AssetDatabase.LoadAssetAtPath<Map02DayOneArt>("Assets/_Project/Map01/Resources/Story/Map02DayOneArt.asset");
             var actions=data.actions.ToList();
             foreach(var take in Takes)
             {
+                if(only!=null&&!only.Contains(take.id))continue;
                 string path=Folder+take.file+".fbx";AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
                 var avatar=AssetDatabase.LoadAllAssetsAtPath(take.avatar).OfType<Avatar>().Single();
                 var importer=(ModelImporter)AssetImporter.GetAtPath(path);
                 importer.animationType=ModelImporterAnimationType.Human;importer.avatarSetup=ModelImporterAvatarSetup.CopyFromOther;importer.sourceAvatar=avatar;
+                if(take.avatar==HungV119Avatar)importer.globalScale=((ModelImporter)AssetImporter.GetAtPath(take.avatar)).globalScale;   // same skeleton, same size
+                importer.SaveAndReimport();   // the take list only shows once the rig matches the avatar
                 importer.importAnimation=true;importer.animationCompression=ModelImporterAnimationCompression.Off;importer.materialImportMode=ModelImporterMaterialImportMode.None;importer.importCameras=false;importer.importLights=false;
                 var clips=importer.defaultClipAnimations;if(clips.Length==0)throw new InvalidOperationException("No take in "+path);
                 var clip=clips[0];clip.name=take.id;clip.loopTime=take.loop;clip.loopPose=false;

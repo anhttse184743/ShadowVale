@@ -166,27 +166,29 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(900u, video.height);
             Assert.IsNotNull(video.texture);
             Assert.AreSame(video.texture, backdrop.GetValue(menu));
-            Assert.AreEqual(360UL, video.frameCount, "The six shots occupy twelve seconds at 30 fps.");
+            const int framesPerShot = 60, shotCount = 7;
+            const int totalFrames = framesPerShot * shotCount;
+            Assert.AreEqual((ulong)totalFrames, video.frameCount, "Each of the seven shots lasts two seconds.");
 
             int loops = 0, scenesSeen = 0;
             long previous = video.frame;
             float lastAdvance = Time.realtimeSinceStartup;
-            deadline = lastAdvance + 34;
+            deadline = lastAdvance + 40;
             while (Time.realtimeSinceStartup < deadline && (loops < 2 || video.frame < 30)) {
                 yield return null;
                 long current = video.frame;
                 if (current < 0) continue;
-                if (current + 180 < previous) loops++;
+                if (current + totalFrames / 2 < previous) loops++;
                 if (current != previous) {
                     previous = current;
                     lastAdvance = Time.realtimeSinceStartup;
                 }
-                int scene = (int)(current / 60);
-                if (scene < 6) scenesSeen |= 1 << scene;
+                int scene = (int)(current / framesPerShot);
+                if (scene < shotCount) scenesSeen |= 1 << scene;
                 Assert.Less(Time.realtimeSinceStartup - lastAdvance, 3f,
                     $"Menu background stopped advancing at frame {current}, loop {loops + 1}.");
             }
-            Assert.AreEqual(0b111111, scenesSeen, "The background must reach all six shots.");
+            Assert.AreEqual((1 << shotCount) - 1, scenesSeen, "The background must reach all seven shots.");
             Assert.GreaterOrEqual(loops, 2, "The background must keep advancing after two loop boundaries.");
             Assert.GreaterOrEqual(video.frame, 30, "The current loop must keep advancing after the reset.");
             Directory.CreateDirectory("Logs/MenuPreview");
