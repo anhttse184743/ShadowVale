@@ -1,0 +1,681 @@
+{
+ "solver": {
+  "tests": 125,
+  "failed": 0,
+  "skipped": 0,
+  "seconds": 21.414,
+  "started": "2026-12-06T09:13:41.594839+07:00",
+  "by_module": {
+   "test_api": {
+    "tests": 8,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_api_lifetime": {
+    "tests": 1,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_brute_force_hand": {
+    "tests": 4,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_cover_quality": {
+    "tests": 3,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_exact": {
+    "tests": 11,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_external": {
+    "tests": 5,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_game_records": {
+    "tests": 4,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_generator_determinism": {
+    "tests": 6,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_m6_solvers": {
+    "tests": 25,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_penalty_dominates": {
+    "tests": 14,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_qiea": {
+    "tests": 13,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_qubo_matches_objective": {
+    "tests": 12,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_replay": {
+    "tests": 6,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_stats": {
+    "tests": 9,
+    "failed": 0,
+    "skipped": 0
+   },
+   "test_tune": {
+    "tests": 4,
+    "failed": 0,
+    "skipped": 0
+   }
+  }
+ },
+ "bll": {
+  "tests": 227,
+  "failed": 0,
+  "skipped": 0,
+  "seconds": 5.5,
+  "started": "2026-12-06T09:12:54.0511119+07:00",
+  "by_class": {
+   "AdminContentVersionTests": {
+    "tests": 37,
+    "failed": 0,
+    "skipped": 0
+   },
+   "AdminSeederTests": {
+    "tests": 3,
+    "failed": 0,
+    "skipped": 0
+   },
+   "AuthServiceTests": {
+    "tests": 20,
+    "failed": 0,
+    "skipped": 0
+   },
+   "ContentBundleComparisonTests": {
+    "tests": 2,
+    "failed": 0,
+    "skipped": 0
+   },
+   "ContentBundleValidatorTests": {
+    "tests": 8,
+    "failed": 0,
+    "skipped": 0
+   },
+   "ContentVersionServiceTests": {
+    "tests": 34,
+    "failed": 0,
+    "skipped": 0
+   },
+   "CsvWriterTests": {
+    "tests": 7,
+    "failed": 0,
+    "skipped": 0
+   },
+   "DatabaseErrorsTests": {
+    "tests": 8,
+    "failed": 0,
+    "skipped": 0
+   },
+   "EnumParsingTests": {
+    "tests": 8,
+    "failed": 0,
+    "skipped": 0
+   },
+   "ExceptionTests": {
+    "tests": 3,
+    "failed": 0,
+    "skipped": 0
+   },
+   "GameSessionValidatorTests": {
+    "tests": 25,
+    "failed": 0,
+    "skipped": 0
+   },
+   "SchemaMappingTests": {
+    "tests": 4,
+    "failed": 0,
+    "skipped": 0
+   },
+   "SolverAssignmentTests": {
+    "tests": 10,
+    "failed": 0,
+    "skipped": 0
+   },
+   "SolverConfigurationServiceTests": {
+    "tests": 14,
+    "failed": 0,
+    "skipped": 0
+   },
+   "SolverParamsValidatorTests": {
+    "tests": 12,
+    "failed": 0,
+    "skipped": 0
+   },
+   "TokenServiceTests": {
+    "tests": 9,
+    "failed": 0,
+    "skipped": 0
+   },
+   "UserServiceTests": {
+    "tests": 23,
+    "failed": 0,
+    "skipped": 0
+   }
+  }
+ },
+ "frontend": {
+  "passed": 4,
+  "failed": 0,
+  "failed_files": [
+   "gameDelivery.test.ts",
+   "workflow.test.ts"
+  ],
+  "missing_packages": [
+   "ajv"
+  ]
+ },
+ "unity": {
+  "total": 1048,
+  "passed": 927,
+  "failed": 113,
+  "skipped": 8,
+  "inconclusive": 0,
+  "seconds": 23.2350077,
+  "started": "2026-12-06 12:00:24Z",
+  "ended": "2026-12-06 12:00:47Z",
+  "by_assembly": {
+   "ShadowVale.Map01.Tests": {
+    "total": 547,
+    "passed": 457,
+    "failed": 85,
+    "skipped": 5,
+    "inconclusive": 0,
+    "seconds": 4.755145
+   },
+   "ShadowVale.Map02.Tests": {
+    "total": 254,
+    "passed": 227,
+    "failed": 27,
+    "skipped": 0,
+    "inconclusive": 0,
+    "seconds": 5.27545
+   },
+   "ShadowVale.Tests.EditMode": {
+    "total": 247,
+    "passed": 243,
+    "failed": 1,
+    "skipped": 3,
+    "inconclusive": 0,
+    "seconds": 16.098206
+   }
+  },
+  "failures": [
+   {
+    "name": "ShadowVale.Map01.Tests.BoatAudioRegressionTests.MosinStaysSingleAcrossNaturalBoatAndReplacementBody",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BoatAudioRegressionTests.QuietSingleWaterBedDucksUnderDialogueAndPauses",
+    "message": "Expected: in range (0,06,0,066)"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BoatAudioRegressionTests.RifleStaysSingleAcrossNaturalBoatAndReplacementBody",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BoatMotionHullTests.NaturalLiveCoverAndArrivalMotionReview",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BoatPostDemoTests.RecordBoatAndVerifyCarry",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BoatPostDemoTests.RecordPostsWithActualMouseAndKeyboard",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BodyDiscoveryReview.FilmJetty",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.BodyDiscoveryTests.AtTheJettyTheSquadSearchesAndHungIsNotExecuted",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.C3DialogueVoiceTests.EveryApprovedRetakeHasExactCaptionChannelAndImportedAudio",
+    "message": "m1_c3_mosin_order"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CampChestTests.ChestStaysLockedUntilItsCampFallsThenOpensToShowAndTakesInTwoPresses",
+    "message": "In front of the chest, it is what [E] offers."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CommanderRowerTests.CommanderRowsAndHungSupportsArmAcrossBothMaps",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CommanderScaleReviewTests.Map1_Briefing",
+    "message": "Scene actor stature must match target"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CommanderScaleReviewTests.Map2_Day2",
+    "message": "Scene actor stature must match target"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ExtractionTests.GroundedMatchingActorsAndBoardingWithAllEnemiesAlive",
+    "message": "Matching standing stature"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ExtractionTests.NaturalBoardingDepartsBeforeCompletion",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ExtractionTransitionRegressionTests.CompleteCheckpointWithExistingGripChannelsReachesMap2Gameplay",
+    "message": "System.InvalidOperationException : Sequence contains no matching element"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ForestFlowTests.StartsWithWeaponsOnlyThenLootSuppliesAmmoAndHerb",
+    "message": "[H] must spend one looted bandage."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ForestMenuIntegrationTests.DirectPlayFromTitleShowsExactlyOneMenu",
+    "message": "Expected: null"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.FullGameAudioTests.ApprovedCommanderRecordingsCompletePlayback",
+    "message": "Expected: 49"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.GuardApproachTests.CrouchedRearApproachGivesTimeForOneKnifeKill",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.HungPa2ReviewTests.CaptureOldAndNew",
+    "message": "System.InvalidOperationException : Sequence contains more than one element"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.KnifeWristLureTests.NeutralWristsInKnifeSneakAndStanding",
+    "message": "The hand's finger axis must stay close to the forearm, not kink sideways."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.KnifeWristLureTests.RealStoneFlightAndCrouchedApproachCanFinishOverseer",
+    "message": "Expected: greater than 0.0f"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.M16BalanceTests.ActualM16NeedsFourHitsForAGuardAndCannotReachPastEightyMetres",
+    "message": "Expected: 58"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.M16BalanceTests.CaptureCurrentRuntimeC3AndResourceLayoutForTheProposal",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map01AmbienceTests.RealMapInstallsOneAmbientBed",
+    "message": "Expected: False"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map01InteractionReviewTests.ExecutionUsesOneSpokenCueAimsAtCaptiveAndKeepsRopes",
+    "message": "Expected: 1"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map01RevisionTests.EarlyOfficerDeathCannotSkipPointThree",
+    "message": "Expected: 7"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map01RevisionTests.RevisedAudioHasExactCaptionsAndRetiresObsoleteOrders",
+    "message": "Expected: 2.48000002f +/- 0.0399999991f"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map01StoryTests.RescueApproachAndExecutionNeverCutAwayFromNam",
+    "message": "Expected: less than 0.00100000005f"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MinimapDiscoveryTests.DiscoverySurvivesSaveLoadAndBothLayoutsShowRealTerrain",
+    "message": "Walking into a region must reveal it automatically."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinBalanceTests.HeadAndTorsoShotsKillAt35_80_120_199MetresIncludingHeavyAndCommanderHealth",
+    "message": "distance=35 hit=torso"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinBalanceTests.MaxRangeCoverAndCinematicProtectionStillApplyAndScopeShowsTheActualTarget",
+    "message": "unprotected target after cover/protection removed"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.ActualSightStillFindsNamAndHiddenSniperDamageKeepsThePreviousContact",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.CloseShotIsHeardByEveryListenerAndRemembersTheShotRatherThanNamMoving",
+    "message": "Expected: 105.0d +/- 0.0099999997764825821d"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.DistantMosinKillAtRadioTriggersBodySearchAndResponseWithoutKnowingNam",
+    "message": "Expected: False"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.HitEvidenceSurvivesWeaponSwitchAndOtherDamageIsNotMisclassifiedAsMosin",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.QueuedMosinKeepsItsIdentityWhenSwitchedBeforeTheFinalShotPass",
+    "message": "Damage must identify the weapon that fired, even though Nam now holds AK."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.RealMosinShotsAt35_50_70MetresNeverInventSightOrSquadContact",
+    "message": "The production Mosin kills on the first real hit."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.SaveFileReloadKeepsAnUnknownSniperAttackUnknown",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.MosinStealthTests.TheCommanderAlsoGetsNoContactFromAnUnseenDistantMosinHit",
+    "message": "Expected: 605.0d +/- 0.0099999997764825821d"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamA2WalkLowAuditTests.RecordRifleLowWalk",
+    "message": "Real keys must move Nam: AK low F"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamApprovedWalkReviewTests.InstalledPlayerOverridesOnlyTheApprovedForwardWalk",
+    "message": "Only the approved forward walk may be replaced."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamApprovedWalkTransitionTests.AimTransitionsAcrossAllEightDirections",
+    "message": "No walk motion for W+D"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamApprovedWalkVisualTransitionTests.CaptureEightDirectionTransitions",
+    "message": "No walk motion for W+D"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamB1C2ReviewTests.RecordB1C2OldAndNew",
+    "message": "C did not enable crouch"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamB1C2ReviewTests.RifleRunToStopPlaysInGame",
+    "message": "Rifle_RunToStop never played after releasing W from a sprint"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamCrouchReloadReviewTests.CrouchAndReloadsInTheRealGame",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamCVoiceTests.BothMapsUseNamCAndOpeningReplyMatchesTheApprovedVoice",
+    "message": "m2v3_reconcile_11"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.OpeningCutsceneTests.AuthoredSaluteSweepsEveryBakedFrame",
+    "message": "Nam must begin and finish the salute with a straight arm, including the listening idle."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.OpeningCutsceneTests.GameplayCameraStaysAboveRiverWhenWading",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Replay.ReplayHarnessTests.ASingleReplayRunPlaysTheBotAndWritesARecord",
+    "message": "A replay follows the same script."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueBushTests.BushSuccessAndEscapeKeepEnemyAliveUntilFinisherAndRestoreControls",
+    "message": "Expected: 2"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueBushTests.ExecutionShowsBoundDeathThenReturnsToNam",
+    "message": "Establishing and reaction shots stay near Nam."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueBushTests.IntroAndExecutionStayBoundAndPresentDeathBeforeFailure",
+    "message": "Expected: Alarm"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueMotionTests.UntieAndRiseKeepTheRenderedSkinOnTheJetty",
+    "message": "Rendered knee/shoe support must stay within 2 cm through the rise."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescuePresentationTests.CaptiveShotIsVisibleAndReturnsNamToStealth",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescuePresentationTests.CommanderRemainsSeatedOnBoatAfterShelterHandoff",
+    "message": "Boots remain inside the port side."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueTests.RealGunshotCommitsExecutionBeforeLethalHitscanAndRetryRestoresItems",
+    "message": "Expected: False"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.RescueVisualTests.RecordRescueAndRealEscortAndNaturalShelterReturn",
+    "message": "Guard 0: distance 22,32481, angle 60,34555, engaged False"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ScoutingTests.GuardsSpotNamOnlyInTheirConeAndNeverInstantly",
+    "message": "Crouching keeps Nam unseen beyond the shortened range. (crouched=True sneaking=True suspicion=1,00 distance=0,7 sight=14,0)"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ScoutingTests.NearingAMannedCampWarnsNam",
+    "message": "About 20 m from a manned camp: warned."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ShelterEntranceTests.PlayerWalksDownAndBackUpThePhysicalRamp",
+    "message": "Doorway and rocks must not block walking."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ShelterReturnTests.HungAlreadyBehindWalksAtASafeDistanceAndSettles",
+    "message": "Expected: same as <AC_Player (UnityEngine.AnimatorController)>"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ShelterReturnTests.KnifeReturnKeepsSteppingThroughTheShelterAndRestoresGameplay",
+    "message": "Expected: same as <AC_Player (UnityEngine.AnimatorController)>"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ShelterReturnTests.RifleReturnKeepsSteppingThroughTheShelterAndRestoresGameplay",
+    "message": "Expected: same as <AC_Player (UnityEngine.AnimatorController)>"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.SightCoverTests.AGuardDoesNotSeeNamBehindABushUntilItIsGone",
+    "message": "In the open, he is seen."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.SkinContactTests.BakedSamplesMatchTheModelsInUse",
+    "message": "Player/Player_LeftHand: no baked samples for its mesh. Bake the ground contacts again."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.StoneSiteTests.StonesArePickedUpToTheBagsLimitAndTheRiverBringsMore",
+    "message": "Standing at the stones, they are what [E] offers."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.StoneThrowTests.AimingShowsTheArcAndTheRingsOfTheGuardsWhoWouldHear",
+    "message": "The guard in sight shows his hearing ring."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.StoneThrowTests.KnifeFromBehindTakesDownAnUnawareGuardSilently",
+    "message": "One stab from behind takes an unaware guard down."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.T005fActualMapCaptureTests.CaptureT005fOnActualMap",
+    "message": "SetUp : System.ArgumentNullException : Value cannot be null."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.T007InstallTests.ApprovedClipsAndControllerAreIdempotent",
+    "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialAnimationPolishTests.GameplayPosesAndSideBySideSizeReview",
+    "message": "The visible rifle must point along the aiming view."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialAnimationPolishTests.HungMatchesNamsStandingSizeAndGroundContact",
+    "message": "Measure the same standing pose, not the captive NPC bounds."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialCaptureFilmTests.CaptureFilmUsesTheRequestedFramingContactsAndEnding",
+    "message": "Expected: less than 40.0f"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialCaptureFilmTests.FeetStayAboveDeckAndSlopingGroundThroughoutCapture",
+    "message": "Foot mesh samples must be included for the non-readable model."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialSceneTests.NewGameChoiceCanStartTheTutorial",
+    "message": "Tutorial not ready: playing=True, scene=Map00_Tutorial"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialSceneTests.StartsAsHungWithLoadoutAndNoMapOneQuestOrSave",
+    "message": "Expected string length 9 but was 25. Strings differ at index 0."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.TutorialSceneTests.TutorialPreservesTheOriginalTerrainShelterAndScenery",
+    "message": "Do not remove scenery to change the tutorial route."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ZzMocapVideoTests.RecordBlenderK54",
+    "message": "System.ArgumentException : Object of type 'ShadowVale.Map01.Map01Mission' cannot be converted to type 'ShadowVale.Map01.CharacterHudSession'."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.ZzMocapVideoTests.RecordMocapLocomotion",
+    "message": "System.ArgumentException : Object of type 'ShadowVale.Map01.Map01Mission' cannot be converted to type 'ShadowVale.Map01.CharacterHudSession'."
+   },
+   {
+    "name": "T036InstallTests.ClipRetainsIdentityAndValidHumanoid(0)",
+    "message": "System.ArgumentNullException : Value cannot be null."
+   },
+   {
+    "name": "T036InstallTests.ClipRetainsIdentityAndValidHumanoid(1)",
+    "message": "System.ArgumentNullException : Value cannot be null."
+   },
+   {
+    "name": "T036InstallTests.ExistingControllerAndStoryStillResolve",
+    "message": "Expected: <Hung_DungDay (UnityEngine.AnimationClip)>"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CurrentC1BlenderTests.DirectTakeMatchesTheBlenderJointsWithoutRetargeting(\"Hung\")",
+    "message": "Hung frame 0 Hips must reproduce Blender within 3 mm."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.CurrentC1BlenderTests.HungShoesMatchTheAuthoredSkinThroughoutTheRise",
+    "message": "The Unity shoe shape must match the Blender source; see shoe-bounds.txt."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.HungChangesDemoTests.RecordCleanArrival",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArmSceneQaTests.CaptureMealAndSleepArms",
+    "message": "N1_01 0s Nam right wrist"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalMisstepTests.HungMissesTheLastStairAndNamHelpsHimUp",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalMisstepTests.RecordMisstepContactReview",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalMisstepTests.SkippingWhileThePackIsDownRestoresTheWornPack",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalMovieTests.RecordNaturalArrivalForFlowVideo",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalTests.CompletedCheckpointTransfersVisibleBoatAndKeepsRowersHandsFree",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalTests.FullGameViewDepartureKeepsBoatVisibleAfterSceneLoad",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalTests.FullNaturalDepartureKeepsBoatVisibleAfterSceneLoad",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalTests.NaturalArrivalPreservesPartyAndEquipment",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02ArrivalTests.SkippedArrivalUsesSameDrySpawn",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02BoatVisualQaTests.ActualDepartureAndArrivalKeepHungAboveTheHull",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02DayOneCompletionTests.RadioClearsTheActualShirtAndFollowsTheSignaller",
+    "message": "The measurement must actually intersect the shirt, rather than pass with no geometry."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02DayTwoStateTests.LiveWireEscortAndPatrolSaveLoadKeepTheirContracts",
+    "message": "Expected: True"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02FlowMovieTests.RecordEveryTaskFromLandingToDawn",
+    "message": "D1_05 did not complete"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02InteractionQaTests.HammerCommitsAtContactRetainsLastStakeAndHonoursPauseCloseAndRelease",
+    "message": "Expected: 3"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02PerformanceTests.DayTwoReactionAndNightSleepRestoreTheirActorsOnFinishSkipAndCancel",
+    "message": "Expected: less than 0.449999988f"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02PresentationTests.ActualFamilyCargoAndPostPresentation",
+    "message": "Nam has pushed the fish dish over toward Hùng."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02PresentationTests.CarryFramesAreForwardAndHungUsesTheMapOneAsset",
+    "message": "Expected: 0.0d +/- 0.0010000000474974513d"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02PresentationTests.LiveWalkingMealApproachAndDockControls",
+    "message": "Hùng at his own size for the supper, as it was made."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.Map02SuppliesAndCastTests.TheCastStandsAsTallAsNamWithTheirFeetOnTheGround",
+    "message": "Hùng's planted foot is on the ground, not above it."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamMap02FeetTests.C1RespectsTheOriginalBackpackVisibility",
+    "message": "System.NullReferenceException : Object reference not set to an instance of an object"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamMap02FeetTests.ChapterPerformanceGroundsNewSkinAtCorrectScale",
+    "message": "System.MissingMethodException : Constructor on type 'ShadowVale.Map01.Map02ChapterDirector+PerformanceActor' not found."
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamMap02FeetTests.NaturalC1UsesNewNamWithoutRevivingBackpack",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Map01.Tests.NamMap02FeetTests.SkippedArrivalPlacesNewSandalsOnDryGround",
+    "message": "Unhandled log message: '[Exception] InvalidOperationException: Sequence contains no elements'. Use UnityEngine.TestTools.LogAssert.Expect"
+   },
+   {
+    "name": "ShadowVale.Tests.EditMode.Coordination.RemoteSolverClientTests.ASlowSidecarIsCutOffAtTheBudget",
+    "message": "Budget 60 ms + margin, not the sidecar's 600 ms."
+   }
+  ]
+ }
+}
