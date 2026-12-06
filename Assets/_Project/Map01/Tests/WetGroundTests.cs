@@ -128,6 +128,117 @@ namespace ShadowVale.Map01.Tests
             }
         }
 
+        [Test]
+        public void TidalFloodCoversOnlyItsBanksAndShallowsAtTheDryShore()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var water = Object.FindFirstObjectByType<Map01ShallowWater>();
+            var data = new SerializedObject(water);
+            var ground = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            var mask = (Texture2D)data.FindProperty("tidalMask").objectReferenceValue;
+            var sheet = (RiverWater)data.FindProperty("tidalRipples").objectReferenceValue;
+            Assert.IsNotNull(mask);
+            Assert.IsNotNull(sheet);
+            Assert.AreSame(mask, sheet.waterRenderer.sharedMaterial.GetTexture("_FloodMask"));
+            Assert.AreSame(ground.sharedMesh, sheet.GetComponent<MeshFilter>().sharedMesh);
+            Assert.Less((sheet.transform.position-ground.transform.position-Vector3.up*.02f).magnitude,.001f);
+            Assert.IsNull(sheet.GetComponent<Collider>(), "The existing mud remains the only solid surface.");
+            Physics.SyncTransforms();
+            int samples = 0;
+            for (int z = -80; z <= 42; z += 7)
+            for (int x = -43; x <= 20; x += 4)
+            {
+                var p = new Vector3(x,0,z);
+                if (FloodCoverage(mask,p) < .99f) continue;
+                var foot = TerrainFoot(ground,p);
+                Assert.IsTrue(water.TryGetSurface(foot,out float surface),p.ToString());
+                Assert.AreEqual(.02f,surface-foot.y,.0003f);
+                Assert.IsFalse(water.TryGetSurface(foot+Vector3.up*.16f,out _), "A raised foot stays dry.");
+                samples++;
+            }
+            Assert.Greater(samples, 100);
+            foreach (var p in new[] { new Vector3(-14,0,60),new Vector3(68,0,58),
+                new Vector3(0,0,0),new Vector3(29,0,-32),new Vector3(-54,0,-34) })
+                Assert.AreEqual(0,FloodCoverage(mask,p),p.ToString());
+
+            // Cross the outer west bank, away from the river and the jetty.
+            float previous = 0;
+            float maximumRisePerStep = 0;
+            for (int i = 0; i < 19; i++)
+            {
+                float depth = .02f*FloodCoverage(mask,new Vector3(-53.5f+i*.24f,0,-34.1f));
+                Assert.That(depth,Is.GreaterThanOrEqualTo(previous-.001f));
+                maximumRisePerStep = Mathf.Max(maximumRisePerStep,depth-previous);
+                previous=depth;
+            }
+            Assert.AreEqual(.02f,previous,.0003f);
+            Assert.Less(maximumRisePerStep,.006f,"Depth should change gradually into the dry shore.");
+        }
+
+        [UnityTest]
+        public IEnumerator WalkingInTidalFloodPlaysWaterStepsWithoutSlowingNam()
+        {
+            Map01OpeningCutscene.CancelPending();
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();
+            yield return WaitForMap01Ready();
+            var mission = Object.FindFirstObjectByType<Map01Mission>();
+            mission.GetComponent<Map01Story>().Progress.rescueAccepted = true;
+            mission.GetComponent<Map01Rescue>().MarkIntroSeen();
+            var data = new SerializedObject(mission.GetComponent<Map01ShallowWater>());
+            var ground = (MeshCollider)data.FindProperty("ground").objectReferenceValue;
+            var mask = (Texture2D)data.FindProperty("tidalMask").objectReferenceValue;
+            var sheet = (RiverWater)data.FindProperty("tidalRipples").objectReferenceValue;
+            var body = mission.player.GetComponent<CharacterController>();
+            body.enabled = false;
+            mission.player.position = FindWetRun(ground,mask)+Vector3.up*.03f;
+            body.enabled = true;
+            Physics.SyncTransforms();
+            var steps = mission.player.GetComponent<PlayerFootsteps>();
+            for (int i = 0; i < 18; i++)
+            {
+                Assert.AreEqual(FootSurface.Water,steps.SurfaceProbe());
+                Assert.AreEqual(1f,mission.MovementSurfaceMultiplier,.001f);
+                body.Move(new Vector3(0,-.045f,.14f));
+                yield return null;
+            }
+            Assert.Greater(sheet.RippleCount,0,"A real footstep should send a ripple through the flooded area.");
+            yield return new ExitPlayMode();
+        }
+
+        private static Vector3 FindWetRun(MeshCollider ground, Texture2D mask)
+        {
+            for (int z = -28; z < 20; z += 4)
+            for (int x = -32; x < -14; x += 2)
+            {
+                Vector3 start = new(x,0,z);
+                bool clear = true;
+                for (int step = 0; step <= 12; step++)
+                {
+                    var p = start + Vector3.forward * (.25f*step);
+                    if (FloodCoverage(mask,p) < .98f) { clear = false; break; }
+                    var foot = TerrainFoot(ground,p);
+                    if (Physics.CheckCapsule(foot+Vector3.up*.5f,foot+Vector3.up*1.45f,.4f,~0,
+                        QueryTriggerInteraction.Ignore)) { clear = false; break; }
+                }
+                if (clear) return TerrainFoot(ground,start);
+            }
+            throw new System.InvalidOperationException("No clear 3 m run in the flooded forest.");
+        }
+
+        private static float FloodCoverage(Texture2D mask, Vector3 p)
+        {
+            var uv=Map01ShallowWater.TidalUv(p);
+            return mask.GetPixelBilinear(uv.x,uv.y).r;
+        }
+
+        private static Vector3 TerrainFoot(MeshCollider ground, Vector3 position)
+        {
+            var origin = new Vector3(position.x,ground.bounds.max.y+1,position.z);
+            Assert.IsTrue(ground.Raycast(new Ray(origin,Vector3.down),out var hit,ground.bounds.size.y+2));
+            return hit.point;
+        }
+
         [UnityTest]
         public IEnumerator WalkingThroughARutPlaysWaterStepsAndMakesRipples()
         {

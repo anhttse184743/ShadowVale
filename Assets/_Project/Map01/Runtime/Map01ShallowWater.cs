@@ -30,6 +30,12 @@ namespace ShadowVale.Map01
         [SerializeField] private MeshCollider ground;
         [SerializeField] private RiverWater ripples;
         [SerializeField] private Basin[] basins = Array.Empty<Basin>();
+        [SerializeField] private Texture2D tidalMask;
+        [SerializeField] private RiverWater tidalRipples;
+
+        public const float TidalDepth = .02f;
+        public const float TidalWetThreshold = .25f;
+        public static Vector2 TidalUv(Vector3 point) => new((point.x + 110f) / 220f, (point.z + 100f) / 200f);
 
         public System.Collections.Generic.IReadOnlyList<Basin> Basins => basins;
 
@@ -40,9 +46,19 @@ namespace ShadowVale.Map01
             basins = shapes;
         }
 
-        public bool TryGetSurface(Vector3 foot, out float elevation)
+        public void ConfigureTidalFlood(Texture2D mask, RiverWater surface)
+        {
+            tidalMask = mask;
+            tidalRipples = surface;
+        }
+
+        public bool TryGetSurface(Vector3 foot, out float elevation) =>
+            TryGetSurface(foot, out elevation, out _);
+
+        private bool TryGetSurface(Vector3 foot, out float elevation, out RiverWater surface)
         {
             elevation = 0;
+            surface = ripples;
             foreach (var basin in basins)
             {
                 if (foot.y > basin.level + .018f || foot.y < basin.level - basin.depth - .18f ||
@@ -56,13 +72,23 @@ namespace ShadowVale.Map01
                     return true;
                 }
             }
-            return false;
+            var uv = TidalUv(foot);
+            if (tidalMask == null || uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1)
+                return false;
+            float depth = TidalDepth * tidalMask.GetPixelBilinear(uv.x, uv.y).r;
+            if (depth < TidalDepth * TidalWetThreshold ||
+                !Map01PickupGround.TryTerrain(ground, foot, out var mud) ||
+                foot.y - mud.point.y > depth + .065f || foot.y < mud.point.y - .10f)
+                return false;
+            elevation = mud.point.y + depth;
+            surface = tidalRipples;
+            return true;
         }
 
         public void Step(Vector3 foot, bool landing)
         {
-            if (ripples != null && TryGetSurface(foot, out float level))
-                ripples.AddSurfaceRipple(new Vector3(foot.x, level, foot.z), landing ? .65f : .34f);
+            if (TryGetSurface(foot, out float level, out var surface) && surface != null)
+                surface.AddSurfaceRipple(new Vector3(foot.x, level, foot.z), landing ? .65f : .34f);
         }
     }
 }
