@@ -10,6 +10,8 @@ namespace ShadowVale.Map01
     /// </summary>
     public sealed class Map01BunkerHold : MonoBehaviour
     {
+        public const string OutpostCollisionName = "Command outpost collision";
+
         private Map01Mission mission;
         private Map01Quest quest;
         private Vector3 lastInside;
@@ -26,9 +28,14 @@ namespace ShadowVale.Map01
             owner.gameObject.AddComponent<Map01BunkerHold>().mission = owner;
         }
 
-        /// <summary>Under a roof: anything solid within a few metres straight above his head.</summary>
-        private static bool Roofed(Vector3 feet) =>
-            Physics.Raycast(feet + Vector3.up * 1.2f, Vector3.up, 6f, ~0, QueryTriggerInteraction.Ignore);
+        private static bool Roofed(Vector3 feet)
+        {
+            if (!Physics.Raycast(feet + Vector3.up * 1.2f, Vector3.up, out var hit, 6f, ~0,
+                    QueryTriggerInteraction.Ignore)) return false;
+
+            // The surface hut has its own roof above the original bunker slab.
+            return hit.collider.transform.parent?.name != OutpostCollisionName;
+        }
 
         private void LateUpdate()
         {
