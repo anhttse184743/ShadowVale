@@ -58,6 +58,69 @@ namespace ShadowVale.Map01.Tests
         }
         private static float RouteLength(Vector3[] points)
         {float d=0;for(int i=1;i<points.Length;i++)d+=Vector3.Distance(points[i-1],points[i]);return d;}
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator HungFollowsFootpathFromJettyToShelter()
+        {
+            Map01OpeningCutscene.CancelPending();
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();
+            yield return WaitForMap01Ready();
+            yield return ClearAndFree();
+            var trail = Rescue.Layout.escortTrail;
+            Assert.That(trail.Length, Is.GreaterThan(2));
+            PlayerAt(Rescue.RetryPoint, Quaternion.identity);
+            var hung = Mission.hung;
+            var mud = GameObject.Find("Continuous hills — 220 x 200").GetComponent<MeshRenderer>().sharedMaterial;
+            var footpath = mud.GetTexture("_EscortFootpath") as Texture2D;
+            Assert.IsNotNull(footpath, "The forest floor should show the same route used by Hùng.");
+            float timer = Time.time + RouteLength(trail) / Map01HungVisual.EscortSpeed + 45;
+            float widest = 0;
+            float lightestTrackSample = 1;
+            float lastSample = -1;
+            float originalSpeed = Time.timeScale;
+            try
+            {
+                Time.timeScale = 4;
+                while (Rescue.CurrentPhase == Map01Rescue.Phase.Escorting && Time.time < timer)
+                {
+                    foreach (var enemy in Rescue.Pursuers)
+                        if (enemy.enabled) enemy.enabled = false;
+                    if (Time.time >= lastSample + .3f)
+                    {
+                        widest = Mathf.Max(widest, FootpathOffset(trail, hung.position));
+                        var at = hung.position;
+                        float track = footpath.GetPixelBilinear((at.x+110)/220, (at.z+100)/200).r;
+                        lightestTrackSample = Mathf.Min(track,lightestTrackSample);
+                        lastSample = Time.time;
+                    }
+                    yield return null;
+                }
+            }
+            finally { Time.timeScale = originalSpeed; }
+            Assert.AreEqual(Map01Rescue.Phase.EnteringShelter, Rescue.CurrentPhase, hung.position.ToString("F2"));
+            Assert.LessOrEqual(widest, .7f, "Hùng must remain close to the centre of the marked footpath.");
+            Assert.GreaterOrEqual(lightestTrackSample, .7f, "Hùng must stay on the visibly compacted mud.");
+            Mission.GetComponent<Map01RescueCinematic>().Skip();
+            Assert.AreEqual(Map01Rescue.Phase.Delivered, Rescue.CurrentPhase);
+            yield return new ExitPlayMode();
+        }
+
+        private static float FootpathOffset(Vector3[] trail, Vector3 position)
+        {
+            position.y = 0;
+            float nearest = float.PositiveInfinity;
+            for (int i = 1; i < trail.Length; i++)
+            {
+                Vector3 start = trail[i - 1], end = trail[i];
+                start.y = end.y = 0;
+                Vector3 segment = end - start;
+                if (segment.sqrMagnitude < .0001f) continue;
+                float along = Mathf.Clamp01(Vector3.Dot(position - start, segment) / segment.sqrMagnitude);
+                nearest = Mathf.Min(nearest, Vector3.Distance(position, start + segment * along));
+            }
+            return nearest;
+        }
         private static Vector3 Along(Vector3[] points,float fraction)
         {
             float d=RouteLength(points)*fraction;

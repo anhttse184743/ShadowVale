@@ -73,7 +73,9 @@ namespace ShadowVale.Map01.Tests
             Assert.IsNotNull(c3.Data, "Resources/Missions/Map01C3Layout.json loads.");
             foreach (var role in new[] { "tower", "gate", "rover", "porch", "patrolSouth", "patrolNorth" })
                 Assert.IsNotNull(c3.Guard(role), role + " has a guard.");
-            Assert.AreEqual(12.53f, c3.Guard("tower").transform.position.y, .05f, "The sentry stands on the tower's platform.");
+            float foundation = GameObject.Find("C3 / Mission art").transform.position.y;
+            Assert.AreEqual(foundation + (12.53f - 8.25f), c3.Guard("tower").transform.position.y, .05f,
+                "The sentry stands on the tower's platform.");
             Assert.Less(Vector3.Distance(c3.Guard("gate").transform.position, new Vector3(68, c3.Guard("gate").transform.position.y, 44)), 1.5f);
 
             // The commander: one actor from the start, at home, never cloned at a stage change.

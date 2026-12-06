@@ -44,7 +44,7 @@ namespace ShadowVale.Map01
                 var point = stoneSites.Point(i);
                 float plain = StoneMarker(point);
                 if (plain <= 0) continue;
-                var view = mission.gameCamera.WorldToViewportPoint(point.transform.position + Vector3.up * .35f);
+                var view = mission.gameCamera.WorldToViewportPoint(point.transform.position + Vector3.up * .15f);
                 if (view.z <= 0 || view.x < 0 || view.x > 1 || view.y < 0 || view.y > 1) continue;
                 GUI.color = new Color(.88f, .85f, .76f, plain * .9f);
                 GUI.DrawTexture(new Rect(view.x * width - 7, (1 - view.y) * height - 7, 14, 14), stoneDot);

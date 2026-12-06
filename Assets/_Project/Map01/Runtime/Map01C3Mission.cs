@@ -116,6 +116,20 @@ namespace ShadowVale.Map01
             var asset = Resources.Load<TextAsset>(ResourcePath);
             if (asset == null) { enabled = false; return; }
             Data = JsonUtility.FromJson<Layout>(asset.text);
+            // The layout records heights for the original C3 platform. The art root moves
+            // with its foundation, so carry the sentry, sleepers and anchored wire with it.
+            var camp = GameObject.Find("C3 / Mission art");
+            if (camp != null)
+            {
+                float elevationShift = camp.transform.position.y - 8.25f;
+                foreach (var role in Data.roles)
+                    if (role.deck != 0)
+                        role.deck += elevationShift;
+                foreach (var sleeper in Data.sleepers)
+                    if (sleeper.floorY != 0)
+                        sleeper.floorY += elevationShift;
+                Data.phone.hqEnd[1] += elevationShift;
+            }
             ground = GameObject.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None).FirstOrDefault(c => c.name.StartsWith("Continuous hills", StringComparison.Ordinal));
             Current.checkInRemaining = Data.checkInSeconds;
             Current.sleepersAwake = Array.Empty<bool>();

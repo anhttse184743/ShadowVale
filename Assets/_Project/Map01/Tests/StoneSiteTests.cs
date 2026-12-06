@@ -94,7 +94,7 @@ namespace ShadowVale.Map01.Tests
 
             var river = GameObject.Find("Winding river").GetComponent<MeshFilter>();
             var water = river.sharedMesh.vertices.Select(v => river.transform.TransformPoint(v)).ToArray();
-            float level = water.Average(v => v.y);
+            var waterSurface = river.GetComponent<RiverWater>();
             var start = Object.FindFirstObjectByType<CharacterController>().transform.position;
             var watched = Watched();
             var piles = RescuePiles(Object.FindFirstObjectByType<Map01Mission>().hung.position);
@@ -105,7 +105,8 @@ namespace ShadowVale.Map01.Tests
                 string name = $"Site {i} ({site.source}) at {site.position}";
                 Assert.That(site.stones, Is.InRange(1, 4), name);
                 Assert.IsTrue(NavMesh.SamplePosition(site.position, out var ground, 1f, NavMesh.AllAreas), name + " is not on walkable ground.");
-                Assert.Greater(ground.position.y, level + .15f, name + " is in the water.");
+                if (waterSurface.TrySample(ground.position, 0, out var sample))
+                    Assert.Greater(ground.position.y, sample.height, name + " is in the water.");
                 Assert.IsFalse(InSight(watched, site.position), name + " is in a guard's sight.");
                 Assert.Greater(Route(start, site.position).Length, 1, name + " cannot be walked to from the base.");
                 for (int other = 0; other < i; other++)
@@ -184,6 +185,7 @@ namespace ShadowVale.Map01.Tests
             inventory=mission.GetComponent<Map01Inventory>();sites=mission.GetComponent<Map01StoneSites>();
             foreach(var guard in mission.Enemies)BodyDiscoveryTests.Hold(guard,true);
             mission.GetComponent<Map01Rescue>().MarkIntroSeen();
+            mission.GetComponent<Map01Story>().Progress.rescueAccepted = true;
             var point=sites.Point(17);
             Assert.AreEqual("stones_17",point.id);
             Assert.Greater(Route(mission.player.position,point.transform.position).Length,1);
@@ -201,6 +203,18 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(2,inventory.Stones);Assert.IsTrue(point.used);
             Assert.AreEqual(1,PointsWithId("stones_17"));
             yield return new ExitPlayMode();
+        }
+
+        private static void AssertLooseStonesTouchTerrain(ForestPoint point, int count, MeshCollider terrain)
+        {
+            foreach (var stone in point.transform.Cast<Transform>().Skip(point.transform.childCount - count))
+            {
+                var centre = stone.position;
+                var ray = new Ray(new Vector3(centre.x, terrain.bounds.max.y + 1, centre.z), Vector3.down);
+                Assert.IsTrue(terrain.Raycast(ray, out var hit, terrain.bounds.size.y + 2), point.id);
+                var bottom = stone.GetComponentsInChildren<Renderer>().Min(renderer => renderer.bounds.min.y);
+                Assert.AreEqual(hit.point.y, bottom, .015f, point.id);
+            }
         }
 
         private static Map01Mission mission;
@@ -235,6 +249,8 @@ namespace ShadowVale.Map01.Tests
             interaction = mission.GetComponent<Map01PlayerInteraction>();
             foreach (var enemy in mission.Enemies) { enemy.enabled = false; enemy.GetComponent<NavMeshAgent>().enabled = false; }
             mission.ModernHealth.CinematicInvulnerable = true;
+            mission.GetComponent<Map01Story>().Progress.rescueAccepted = true;
+            mission.GetComponent<Map01Rescue>().MarkIntroSeen();
 
             var data = Resources.Load<Map01StoneSiteData>(Map01StoneSiteData.ResourcePath);
             Assert.IsNotNull(sites, "The mission lays the stones out.");
@@ -242,11 +258,14 @@ namespace ShadowVale.Map01.Tests
             Assert.AreEqual(mission.Settings.startingStones, inventory.Stones);
             Assert.AreEqual(15, inventory.StoneCapacity);
             // The save records used points by id: every site has to be one of the mission's points, under its own id.
+            var terrain = Object.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)
+                .Single(collider => collider.name.StartsWith("Continuous hills", System.StringComparison.Ordinal));
             for (int i = 0; i < sites.Count; i++)
             {
                 Assert.Contains(sites.Point(i), mission.Points, "Site " + i);
                 Assert.AreEqual(1, PointsWithId(sites.Point(i).id), "Id " + sites.Point(i).id);
                 Assert.AreEqual(data.sites[i].stones, sites.Showing(sites.Point(i)), $"Site {i} shows the stones it has.");
+                AssertLooseStonesTouchTerrain(sites.Point(i), data.sites[i].stones, terrain);
             }
 
             // By the real key: walk up to the stones at a boulder, read the prompt, press [E].

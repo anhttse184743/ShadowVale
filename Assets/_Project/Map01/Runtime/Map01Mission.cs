@@ -267,9 +267,8 @@ namespace ShadowVale.Map01
             }
             if (player.TryGetComponent(out PlayerFootsteps footsteps))
             {
-                // The river is already tracked for the movement slowdown, so the footsteps ask
-                // the same question rather than raycasting for a surface underneath.
-                footsteps.SurfaceProbe = () => IsWading ? FootSurface.Water : FootSurface.Grass;
+                shallowWater = GetComponent<Map01ShallowWater>();
+                footsteps.SurfaceProbe = FootstepSurface;
                 footsteps.Stepped -= NotifyFootstep;
                 footsteps.Stepped += NotifyFootstep;
             }
