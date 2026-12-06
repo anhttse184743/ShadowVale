@@ -337,7 +337,8 @@ static float RenderedSoleHeight(Transform passenger)
     {
         foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => r.enabled && !r.forceRenderingOff))
         {
-            skin.BakeMesh(mesh, replacement != null);
+            // With scale for everyone: Hùng's V119 body mesh sits on a node scaled 100x (06/12).
+            skin.BakeMesh(mesh, true);
             foreach (var vertex in mesh.vertices)
                 lowest = Mathf.Min(lowest, skin.transform.TransformPoint(vertex).y);
         }

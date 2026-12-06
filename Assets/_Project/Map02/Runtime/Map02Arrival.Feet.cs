@@ -60,7 +60,10 @@ namespace ShadowVale.Map01
             var soles=new[]{float.PositiveInfinity,float.PositiveInfinity};
             foreach(var skin in actors[index].GetComponentsInChildren<SkinnedMeshRenderer>()) {
                 if(replacement!=null&&!skin.transform.IsChildOf(replacement))continue;
-                var mesh=new Mesh();if(replacement!=null)skin.BakeMesh(mesh,true);else skin.BakeMesh(mesh);
+                // Always bake with the renderer's scale (as Map01CinematicPose.LowestVisibleY does). Hùng's V119 export
+                // carries his body mesh on a node scaled 100x: an unscaled bake put every vertex metres from his feet,
+                // left him no shoe samples and broke the Map 2 load (06/12). With a unit-scaled skin both bakes agree.
+                var mesh=new Mesh();skin.BakeMesh(mesh,true);
                 foreach(var vertex in mesh.vertices){
                     var point=skin.transform.TransformPoint(vertex);
                     float left=Vector3.ProjectOnPlane(point-feet[0].position,Vector3.up).sqrMagnitude;
@@ -74,7 +77,9 @@ namespace ShadowVale.Map01
                 if(Application.isPlaying)Destroy(mesh);else DestroyImmediate(mesh);
             }
             for(int side=0;side<2;side++)ankleOffsets[index,side]=float.IsInfinity(soles[side])?.10f:Mathf.Clamp(feet[side].position.y-soles[side],.03f,.24f);
-            if(shoeContacts[index].Count==0)for(int side=0;side<2;side++)shoeContacts[index].Add((feet[side],feet[side].InverseTransformPoint(feet[side].position-Vector3.up*ankleOffsets[index,side])));
+            // A shoe with no skin samples stands on one point an ankle below its foot bone.
+            for(int side=0;side<2;side++)if(!shoeContacts[index].Any(c=>c.bone==feet[side]||c.bone==toes[side]))
+                shoeContacts[index].Add((feet[side],feet[side].InverseTransformPoint(feet[side].position-Vector3.up*ankleOffsets[index,side])));
             for(int side=0;side<2;side++) {
                 var points=shoeContacts[index].Where(c=>c.bone==feet[side]||c.bone==toes[side])
                     .Select(c=>c.bone.TransformPoint(c.point)).ToArray();
@@ -83,6 +88,7 @@ namespace ShadowVale.Map01
                 for(int end=0;end<2;end++) {
                     var region=points.Where(p=>end==0?Vector3.Dot(p-feet[side].position,actors[index].transform.forward)<Mathf.Lerp(lo,hi,.35f):
                         Vector3.Dot(p-feet[side].position,actors[index].transform.forward)>Mathf.Lerp(lo,hi,.65f)).ToArray();
+                    if(region.Length==0)region=points;   // a single contact (lo==hi) is both heel and toe
                     float low=region.Min(p=>p.y);
                     var bottom=region.Where(p=>p.y<low+.008f).ToArray();
                     var point=bottom.Aggregate(Vector3.zero,(sum,p)=>sum+p)/bottom.Length;
