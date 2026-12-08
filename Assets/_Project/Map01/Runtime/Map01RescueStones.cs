@@ -33,17 +33,22 @@ namespace ShadowVale.Map01 {
                 var visual=new GameObject("Pickable stones");visual.transform.SetParent(root.transform,false);
                 for(int n=0;n<3;n++){
                     var offset=new Vector3((n-1)*.13f,0,n%2==0?0:.12f);
+                    GameObject rock;
                     if(source!=null){
-                        var rock=new GameObject("Stone "+n);rock.transform.SetParent(visual.transform,false);
+                        rock=new GameObject("Stone "+n);rock.transform.SetParent(visual.transform,false);
                         var mesh=source.sharedMesh;var bounds=mesh.bounds;float scale=.22f/Mathf.Max(.001f,Mathf.Max(bounds.size.x,Mathf.Max(bounds.size.y,bounds.size.z)));
                         rock.transform.localScale=Vector3.one*scale;rock.transform.localPosition=offset-new Vector3(bounds.center.x,bounds.min.y,bounds.center.z)*scale;
                         rock.AddComponent<MeshFilter>().sharedMesh=mesh;rock.AddComponent<MeshRenderer>().sharedMaterials=source.GetComponent<Renderer>().sharedMaterials;
                     }else{
-                        var rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);rock.name="Stone "+n;Destroy(rock.GetComponent<Collider>());rock.transform.SetParent(visual.transform,false);
+                        rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);rock.name="Stone "+n;
+                        var collider=rock.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
+                        rock.transform.SetParent(visual.transform,false);
                         rock.transform.localScale=new Vector3(.2f,.12f,.16f);rock.transform.localPosition=offset+Vector3.up*.06f;
                         if(owner.fallback==null){owner.fallback=new Material(Shader.Find("Universal Render Pipeline/Lit"));owner.fallback.color=new Color(.51f,.48f,.40f);}
                         rock.GetComponent<Renderer>().sharedMaterial=owner.fallback;
                     }
+                    var sample = ground.point + offset + Vector3.up * .25f;
+                    Map01PickupGround.Rest(rock, Map01PickupGround.TrySupport(sample, out var support, .6f) ? support.point.y : ground.point.y);
                 }
                 mission.RegisterPoint(point);owner.piles.Add((point,visual));
             }

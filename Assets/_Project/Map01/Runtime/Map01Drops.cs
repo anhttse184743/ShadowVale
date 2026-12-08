@@ -46,7 +46,7 @@ namespace ShadowVale.Map01
             int around = lying.Count(l => l.point != null && !l.point.used && Vector3.Distance(l.pile.position, player.position) < 2f);
             float angle = around * 47f;
             Vector3 spot = player.position + Quaternion.Euler(0, angle, 0) * (player.forward * .75f) + Vector3.up * .5f;
-            Spawn(new Pile { id = id, count = count, position = Ground(spot), yaw = player.eulerAngles.y + 20f + angle, condition = condition });
+            Spawn(new Pile { id = id, count = count, position = spot, yaw = player.eulerAngles.y + 20f + angle, condition = condition });
         }
 
         /// <summary>A gun a fallen guard dropped, lying where he fell under <paramref name="pointId"/>. Laid again (after a
@@ -70,7 +70,7 @@ namespace ShadowVale.Map01
                 there.point.label = Label(there.pile);
                 return;
             }
-            Spawn(new Pile { id = gun.item_id, count = gun.count, position = Ground(near + Vector3.up * .5f), yaw = yaw, condition = gun.condition }, pointId);
+            Spawn(new Pile { id = gun.item_id, count = gun.count, position = near + Vector3.up * .5f, yaw = yaw, condition = gun.condition }, pointId);
         }
 
         /// <summary>A guard is back at his post (the camp was reinforced): his guns are gone from the ground.</summary>
@@ -91,6 +91,8 @@ namespace ShadowVale.Map01
 
         private void Spawn(Pile pile, string fixedId = null)
         {
+            if (Map01PickupGround.TrySupport(pile.position, out var support, 32f))
+                pile.position = support.point;
             if (root == null) root = new GameObject("Dropped items").transform;
             var go = new GameObject("Drop " + pile.id);
             go.transform.SetParent(root, false);
@@ -114,8 +116,15 @@ namespace ShadowVale.Map01
                 var r = view.GetComponent<Renderer>();
                 if (r != null) r.material.color = new Color(.34f, .31f, .22f);
             }
-            foreach (var c in view.GetComponentsInChildren<Collider>()) Destroy(c);   // nothing to trip on
-            if (Map01Inventory.HasCondition(pile.id)) LayFlat(view, go.transform.position);
+            foreach (var collider in view.GetComponentsInChildren<Collider>())
+            {
+                collider.enabled = false;
+                Destroy(collider);
+            }
+            if (Map01Inventory.HasCondition(pile.id))
+                LayFlat(view, pile.position);
+            else
+                Map01PickupGround.Rest(view, pile.position.y);
             var point = go.AddComponent<ForestPoint>();
             point.id = fixedId ?? IdPrefix + System.Guid.NewGuid().ToString("N").Substring(0, 10);   // never one a save marked used
             point.kind = ForestPointKind.Loot;
@@ -194,15 +203,8 @@ namespace ShadowVale.Map01
             var world = new Bounds(); first = true;
             foreach (var r in view.GetComponentsInChildren<Renderer>())
                 if (first) { world = r.bounds; first = false; } else world.Encapsulate(r.bounds);
-            if (!first) view.transform.position += new Vector3(spot.x - world.center.x, spot.y + .01f - world.min.y, spot.z - world.center.z);
+            if (!first) view.transform.position += new Vector3(spot.x - world.center.x, spot.y - world.min.y, spot.z - world.center.z);
         }
 
-        private static Vector3 Ground(Vector3 point)
-        {
-            foreach (var hit in Physics.RaycastAll(point + Vector3.up * 1.5f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
-                // The raised ray may start above a shelter roof. Loot belongs below its placement point.
-                if (hit.point.y <= point.y + .05f && (hit.collider is TerrainCollider || hit.collider.GetComponentInParent<Animator>() == null && hit.normal.y > .6f)) return hit.point;
-            return point - Vector3.up * .5f;
-        }
     }
 }

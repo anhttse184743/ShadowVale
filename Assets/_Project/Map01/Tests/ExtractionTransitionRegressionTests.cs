@@ -16,7 +16,15 @@ public sealed class ExtractionTransitionRegressionTests:ForestSceneTestBase {
   Map01Mission m=null;Animator commander=null;float end=Time.realtimeSinceStartup+90;
   while(Time.realtimeSinceStartup<end){m=Object.FindFirstObjectByType<Map01Mission>();commander=Object.FindObjectsByType<Animator>(FindObjectsSortMode.None).FirstOrDefault(a=>a.name==Map01OpeningCutscene.CommanderVisualName);if(m!=null&&m.IsInitialized&&commander!=null)break;yield return null;}
   Assert.NotNull(commander);Assert.True(m.IsInitialized);
-  var readable=Resources.Load<Mesh>("Cutscenes/Commander_Paddle_Readable");var skin=commander.GetComponentsInChildren<SkinnedMeshRenderer>().First(s=>s.sharedMesh.vertexCount==readable.vertexCount);
+  var fallback=Resources.Load<Mesh>("Cutscenes/Commander_Paddle_Readable");
+  var leftHand=commander.GetBoneTransform(HumanBodyBones.LeftHand);
+  var rightHand=commander.GetBoneTransform(HumanBodyBones.RightHand);
+  Assert.NotNull(leftHand);Assert.NotNull(rightHand);
+  var skin=commander.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(s=>s.sharedMesh!=null
+   && (s.sharedMesh.isReadable||fallback!=null&&fallback.isReadable&&s.sharedMesh.vertexCount==fallback.vertexCount)
+   && s.bones.Contains(leftHand)&&s.bones.Contains(rightHand));
+  Assert.NotNull(skin,"The active commander's hands must have a readable skinned mesh for the pre-existing grip channels.");
+  var readable=skin.sharedMesh.isReadable?skin.sharedMesh:fallback;
   var seed=Object.Instantiate(readable);seed.ClearBlendShapes();var zero=new Vector3[seed.vertexCount];
   seed.AddBlendShapeFrame("PaddleGripLeft",100,zero,zero,zero);seed.AddBlendShapeFrame("PaddleGripRight",100,zero,zero,zero);skin.sharedMesh=seed;
   var source=Map01Extraction.Get(m);Assert.NotNull(source);m.GetComponent<Map01Quest>().RestoreStage(Map01Quest.CompleteStage);

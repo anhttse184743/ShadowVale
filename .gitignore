@@ -53,6 +53,9 @@ Assets/_Project/**/GeneratedContent/
 # Batchmode logs
 *.log
 
+# Local Unity project copies for QA
+/tmp/
+
 # Unity unpacks FBX-embedded textures here during extraction. Pure duplicates of
 # whatever ended up in the model's own Textures folder, ~30 MB per character.
 *.fbm/

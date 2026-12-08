@@ -28,7 +28,7 @@ namespace ShadowVale.Map01
             public MapExplorationState exploration;
             public float hp, stamina;
             public Vector3 player, hung;
-            public bool alarmed, crouched;
+            public bool alarmed, crouched, tidalTerrain;
             public string[] used;
             public ForestIngredient[] items;
             public string crafting;
@@ -237,6 +237,7 @@ namespace ShadowVale.Map01
             return new CheckpointData
             {
                 story = GetComponent<Map01Story>()?.Capture(),
+                tidalTerrain = tidalElevationOffsets != null,
                 stage = quest.Stage, stones = inventory.Stones, hp = mission.PlayerHealth, stamina = mission.Stamina,
                 player = mission.player.position, hung = mission.hung.position, alarmed = mission.Alarmed,
                 used = mission.Points.Where(p => p.used).Select(p => p.id).ToArray(),

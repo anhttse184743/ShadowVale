@@ -66,13 +66,14 @@ namespace ShadowVale.Map01
         private void Spawn(Map01StoneSiteData data)
         {
             var root = new GameObject("Stone sites").transform;
+            var terrain = Map01PickupGround.FindTerrain(mission.gameObject.scene);
             for (int i = 0; i < data.sites.Length; i++)
             {
                 var entry = data.sites[i];
                 var random = new System.Random(7919 * (i + 1));
                 var site = new GameObject($"Stone site {i:00} ({entry.source})");
                 site.transform.SetParent(root, false);
-                site.transform.position = OnGround(entry.position, out Vector3 normal);
+                site.transform.position = OnGround(terrain, entry.position, out _);
 
                 var point = site.AddComponent<ForestPoint>();
                 point.id = IdPrefix + i.ToString("00");
@@ -89,9 +90,9 @@ namespace ShadowVale.Map01
                     // somewhere stones lie even once the loose ones are gone (and from further off).
                     int bed = entry.source == Map01StoneSiteData.Source.Riverbank ? 7 : 4;
                     for (int k = 0; k < bed; k++)
-                        Pebble(data, random, site.transform, normal, Range(random, .35f, .85f), Range(random, .75f, 1.25f), -.35f);
+                        Pebble(data, random, site.transform, terrain, Range(random, .35f, .85f), Range(random, .75f, 1.25f), -.35f);
                     for (int k = 0; k < entry.stones; k++)
-                        record.stones[k] = Pebble(data, random, site.transform, normal, Range(random, .05f, .3f), Range(random, .42f, .5f), .02f);
+                        record.stones[k] = Pebble(data, random, site.transform, terrain, Range(random, .05f, .3f), Range(random, .42f, .5f), 0f);
                 }
                 else for (int k = 0; k < entry.stones; k++)
                 {
@@ -99,8 +100,10 @@ namespace ShadowVale.Map01
                     var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     Destroy(ball.GetComponent<Collider>());
                     ball.transform.SetParent(site.transform, false);
-                    ball.transform.localPosition = Quaternion.Euler(0, Range(random, 0, 360), 0) * Vector3.forward * Range(random, .05f, .3f) + Vector3.up * .07f;
+                    var offset = Quaternion.Euler(0, Range(random, 0, 360), 0) * Vector3.forward * Range(random, .05f, .3f);
+                    ball.transform.position = OnGround(terrain, site.transform.position + offset, out _);
                     ball.transform.localScale = Vector3.one * .15f;
+                    Map01PickupGround.Rest(ball, ball.transform.position.y);
                     ball.GetComponent<Renderer>().material.color = new Color(.46f, .44f, .39f);
                     record.stones[k] = ball;
                 }
@@ -113,27 +116,27 @@ namespace ShadowVale.Map01
         private static float Range(System.Random random, float low, float high) => low + (high - low) * (float)random.NextDouble();
 
         /// <summary>One pebble model <paramref name="away"/> metres from the site's centre, <paramref name="sink"/> of its height into the ground.</summary>
-        private static GameObject Pebble(Map01StoneSiteData data, System.Random random, Transform site, Vector3 normal, float away, float scale, float sink)
+        private static GameObject Pebble(Map01StoneSiteData data, System.Random random, Transform site, MeshCollider terrain, float away, float scale, float sink)
         {
             var prefab = data.pebbles[random.Next(data.pebbles.Length)];
             Vector3 at = site.position + Quaternion.Euler(0, Range(random, 0, 360), 0) * Vector3.forward * away;
-            at = OnGround(at, out Vector3 here);
+            at = OnGround(terrain, at, out Vector3 here);
             var pebble = Instantiate(prefab, at, Quaternion.FromToRotation(Vector3.up, here) * Quaternion.Euler(0, Range(random, 0, 360), 0), site);
             pebble.transform.localScale = Vector3.one * scale;
-            var bounds = new Bounds(at, Vector3.zero);
-            foreach (var renderer in pebble.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
-            pebble.transform.position += Vector3.up * (at.y - bounds.min.y + bounds.size.y * sink);
+            Map01PickupGround.Rest(pebble, at.y, sink);
             return pebble;
         }
 
-        /// <summary>The ground under a point (not a guard or a prop standing on it), and which way it faces.</summary>
-        private static Vector3 OnGround(Vector3 point, out Vector3 normal)
+        private static Vector3 OnGround(MeshCollider terrain, Vector3 point, out Vector3 normal)
         {
+            if (Map01PickupGround.TryTerrain(terrain, point, out var hit) ||
+                Map01PickupGround.TrySupport(point + Vector3.up * .5f, out hit, 30f))
+            {
+                normal = hit.normal.y > .5f ? hit.normal : Vector3.up;
+                return hit.point;
+            }
             normal = Vector3.up;
-            if (!Physics.Raycast(point + Vector3.up * 1.5f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)) return point;
-            if (hit.collider.GetComponentInParent<Animator>() != null || hit.collider.attachedRigidbody != null) return point;
-            if (hit.normal.y > .5f) normal = hit.normal;
-            return hit.point;
+            return point;
         }
 
         /// <summary>What [E] offers at this site: how many of its stones still fit in the bag.</summary>

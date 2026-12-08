@@ -138,6 +138,7 @@ namespace ShadowVale.Map01
                 Explode(landing);
                 yield break;
             }
+            Map01PickupGround.Rest(stone, landing.y);
             int heard = mission.EmitNoise(landing, mission.Settings.stoneNoise, NoiseKind.Stone);
             mission.Say(heard > 0
                 ? $"Cạch! {heard} lính nghe thấy tiếng đá và bỏ vị trí đi kiểm tra — tranh thủ lúc này."

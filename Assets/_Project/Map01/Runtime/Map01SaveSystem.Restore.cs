@@ -54,6 +54,7 @@ namespace ShadowVale.Map01
                 mission.SetPlaySeconds(pendingSeconds);
                 if (data == null || data.version < 4 || data.items == null || data.used == null) throw new IOException();
                 if (data.version < LayoutVersion) { mission.Say(OldLayoutMessage, 8); return; }
+                RestoreTerrainElevation(data);
                 var controller = mission.player.GetComponent<CharacterController>();
                 if (controller != null) { controller.enabled = false; mission.player.position = data.player; controller.enabled = true; }
                 else mission.player.position = data.player;

@@ -53,7 +53,7 @@ namespace ShadowVale.Map01.Tests
             var survey=Resources.Load<Map01MapSurvey>("Maps/Map01Survey");
             Assert.NotNull(survey);Assert.NotNull(survey.chart);Assert.AreEqual(Bounds,survey.bounds);
             Assert.AreEqual(1100,survey.chart.width);Assert.AreEqual(1000,survey.chart.height);
-            Assert.Less(Vector3.Distance(survey.safeCamp,new Vector3(-65,.12f,-63)),.01f);
+            Assert.Less(Vector2.Distance(new Vector2(survey.safeCamp.x, survey.safeCamp.z), new Vector2(-65, -63)), .01f);
         }
     }
 }

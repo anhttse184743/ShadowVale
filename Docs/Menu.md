@@ -60,7 +60,7 @@ Không tự lưu khi tải bản khác hoặc nhấn Chơi mới. Tắt cưỡng
 
 ## Nguồn nền
 
-`Assets/StreamingAssets/Video/ShadowVale_Menu.mp4` phát lặp sáu cảnh từ hai map ở 1600×900, 30 fps.
+`Assets/StreamingAssets/Video/ShadowVale_Menu.mp4` phát lặp bảy cảnh trong 14 giây ở 1600×900, 30 fps. Video mở đầu bằng hầm chỉ huy và hòa dần về khung đầu ở cuối vòng lặp.
 `Assets/_Project/Map01/Resources/Menu/VideoOpening.png` là khung đầu của video, hiển thị trong lúc Unity chuẩn bị phát.
 
 ## Kiểm tra

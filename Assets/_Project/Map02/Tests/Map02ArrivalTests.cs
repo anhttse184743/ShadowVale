@@ -262,7 +262,7 @@ if(chapter?.CurrentScene?.id=="D1_01"){
 VerifyGameplayRifle(Nam());
 InputSystem.RemoveDevice(mouse);RestoreInputRouting(routing);
 Assert.AreEqual(Map02Arrival.Phase.Gameplay,arrival.CurrentPhase);AssertCarriedAnimationDriversReady(arrival);
-AssertDryPartySpawn(arrival);
+yield return AssertDryPartyAfterLateUpdate(arrival);
 AssertGameplayCameraDirections(Nam());
 ShotTracerLifecycleTests.FireAfterArrival(Nam().GetComponent<PlayerCombat>());
 yield return new ExitPlayMode();
@@ -299,11 +299,16 @@ static void DumpCheckpointSoles(Map02Arrival arrival) {
 var lines=new System.Collections.Generic.List<string>();var mission=Object.FindFirstObjectByType<Map02Mission>();
 var remaining=typeof(Map02Arrival).GetField("groundHandoffRemaining",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(arrival);
 lines.Add($"missionReady={mission?.Ready} chapter={mission?.Chapter!=null} scene={mission?.Chapter?.CurrentScene?.id} remaining={remaining} speed={arrival.Passengers[0].GetComponent<ShadowVale.Gameplay.Player.PlayerController>().PlanarSpeed} controllerVelocity={arrival.Passengers[0].GetComponent<CharacterController>().velocity}");
-for(int i=0;i<3;i++){
-float sole=RenderedSoleHeight(arrival.Passengers[i]);
-var animator=arrival.Passengers[i].GetComponentInChildren<Animator>();
-lines.Add($"actor={i} sole={sole:F5} spawn={arrival.SpawnPoints[i]} root={arrival.Passengers[i].position} visual={animator.transform.position} hips={animator.GetBoneTransform(HumanBodyBones.Hips).position} slot={arrival.Passengers[i].parent?.position}");}
-Directory.CreateDirectory("Logs/Map02/Checkpoint");File.WriteAllLines("Logs/Map02/Checkpoint/sole-contacts.txt",lines);
+var party=mission!=null&&mission.PlaysVillageNam&&mission.Chapter!=null
+     ?new[]{mission.Player,mission.Chapter.Actor("Anh Thành").transform,mission.Chapter.Actor("Hùng").transform}
+     :arrival.Passengers;
+ for(int i=0;i<3;i++){
+     var actor=party[i];
+     float sole=RenderedSoleHeight(actor);
+     var animator=actor.GetComponentInChildren<Animator>();
+     lines.Add($"actor={i} sole={sole:F5} spawn={arrival.SpawnPoints[i]} root={actor.position} visual={animator.transform.position} hips={animator.GetBoneTransform(HumanBodyBones.Hips).position} slot={actor.parent?.position}");
+ }
+ Directory.CreateDirectory("Logs/Map02/Checkpoint");File.WriteAllLines("Logs/Map02/Checkpoint/sole-contacts.txt",lines);
 }
 static void AssertDryPartySpawn(Map02Arrival arrival) {
 // Once Map 2 has taken over, the party on the bank is the village's own Nam, Thành and Hùng (26/11/2026).
