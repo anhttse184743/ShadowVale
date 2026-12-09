@@ -66,13 +66,16 @@ namespace ShadowVale.Map01.Editor
                 var loop=route.Cast<Transform>().ToArray();
                 for(int j=0;j<loop.Length;j++)if(Map01Rescue.Path(loop[j].position,loop[(j+1)%loop.Length].position).Length<2)throw new Exception("Disconnected patrol "+i);
             }
-            layout.safeEntry=Marker("Safe area before shelter",Land(new Vector3(-63.54f,3.36f,-78.12f),1));
-            layout.shelterDoor=Marker("Shelter cinematic trigger",Land(new Vector3(-64.44f,2.64f,-77.4f),1));
-            layout.reportPoint=Marker("Nam delivery inside shelter",Land(new Vector3(-61,.25f,-63),1));
+            // These heights were measured with the shelter root at y .12; the mangrove terrain (05/12) sank it to -3.53.
+            // Follow the shelter, or the doorway markers sample the earth roof and the return walks over the bunker.
+            var sunk=ShelterReturnRoute.ShelterOffset();
+            layout.safeEntry=Marker("Safe area before shelter",Land(new Vector3(-63.54f,3.36f,-78.12f)+sunk,1));
+            layout.shelterDoor=Marker("Shelter cinematic trigger",Land(new Vector3(-64.44f,2.64f,-77.4f)+sunk,1));
+            layout.reportPoint=Marker("Nam delivery inside shelter",Land(new Vector3(-61,.25f,-63)+sunk,1));
             layout.shelterRun=new[]{
                 Marker("Run 0 ramp top",layout.shelterDoor.position),
-                Marker("Run 1 doorway",Land(new Vector3(-64.44f,.21f,-69.66f),1)),
-                Marker("Run 2 inside",Land(new Vector3(-64.08f,.21f,-68.58f),1)),
+                Marker("Run 1 doorway",Land(new Vector3(-64.44f,.21f,-69.66f)+sunk,1)),
+                Marker("Run 2 inside",Land(new Vector3(-64.08f,.21f,-68.58f)+sunk,1)),
                 Marker("Run 3 report",layout.reportPoint.position)};
             var approaches=Marker("Three approach directions",Vector3.zero);
             foreach(var near in new[]{new Vector3(-39,4,77),new Vector3(-39,4,87),new Vector3(-39,4,97)}){

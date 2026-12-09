@@ -37,12 +37,35 @@ namespace ShadowVale.Map01.Tests
             yield return new EnterPlayMode();yield return null;yield return null;
             yield return Review(WeaponKind.Rifle,true);yield return new ExitPlayMode();
         }
+        /// <summary>
+        /// 09/12: the shelter sank 3.65 m (mangrove terrain, 05/12) without its rescue markers, so the return route sampled
+        /// the earth roof and walked Hùng over the bunker. Every route corner above the shelter floor must stay on the floor.
+        /// </summary>
+        [Test] public void ShelterReturnRouteStaysOnTheShelterFloor()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            var layout=Object.FindFirstObjectByType<Map01RescueLayout>();Assert.NotNull(layout);
+            var shelter=GameObject.Find("A — underground friendly shelter");Assert.NotNull(shelter);
+            var floor=Array.Find(shelter.GetComponentsInChildren<Collider>(),c=>c.name=="Floor");Assert.NotNull(floor);
+            var b=floor.bounds;
+            for(int i=1;i<layout.shelterRun.Length;i++){
+                var path=Map01Rescue.Path(layout.shelterRun[i-1].position,layout.shelterRun[i].position);
+                Assert.Greater(path.Length,1,$"{layout.shelterRun[i-1].name} -> {layout.shelterRun[i].name} has no route");
+                foreach(var c in path)
+                    if(c.x>b.min.x&&c.x<b.max.x&&c.z>b.min.z&&c.z<b.max.z)
+                        Assert.Less(c.y,b.max.y+.8f,$"{layout.shelterRun[i].name}: route corner {c} is on the roof, floor top {b.max.y:F2}");
+            }
+            Assert.IsTrue(NavMesh.SamplePosition(layout.shelterDoor.position,out var door,.5f,NavMesh.AllAreas),"Shelter door trigger is not on the ground");
+            Assert.Less(Vector3.Distance(door.position,layout.shelterDoor.position),layout.doorRadius*.5f);
+        }
         IEnumerator Review(WeaponKind weapon,bool behind=false)
         {
             var mission=Object.FindFirstObjectByType<Map01Mission>();
             var rescue=mission.GetComponent<Map01Rescue>();var quest=mission.GetComponent<Map01Quest>();
             Storage.SetValue(null,Path.GetFullPath("Logs/ShelterWalk/saves/"+Guid.NewGuid().ToString("N")));
             foreach(var guard in mission.Enemies)guard.enabled=false;
+            // Map 1 runs Nam on the approved-walk override of AC_Player (16/11); the return must hand back whatever he had.
+            var namController=mission.player.GetComponentInChildren<Animator>().runtimeAnimatorController;Assert.NotNull(namController);
             mission.ModernCombat.Equip(weapon);mission.Crouched=false;
             quest.RestoreStage(Map01Quest.EscortStage);
             var character=mission.player.GetComponent<CharacterController>();character.enabled=false;
@@ -61,7 +84,7 @@ namespace ShadowVale.Map01.Tests
             var left=actor.GetBoneTransform(HumanBodyBones.LeftFoot);var right=actor.GetBoneTransform(HumanBodyBones.RightFoot);
             var hungActor=mission.hung.GetComponentInChildren<Animator>();
             var hungLeft=hungActor.GetBoneTransform(HumanBodyBones.LeftFoot);var hungRight=hungActor.GetBoneTransform(HumanBodyBones.RightFoot);
-            var controller=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Art/Characters/Animations/Controllers/AC_Player.controller");
+            var controller=namController;
             int ammo=mission.ModernCombat.RoundsInMagazine,supplies=mission.GetComponent<Map01Inventory>().Count("supplies");
             string folder="Logs/ShelterWalk/"+(behind?"Following":weapon.ToString());Directory.CreateDirectory(folder+"/frames");Directory.CreateDirectory(folder+"/close");
             var pipeline=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;var mode=pipeline.GetType().GetProperty("gpuResidentDrawerMode");var previous=mode.GetValue(pipeline);
@@ -71,6 +94,8 @@ namespace ShadowVale.Map01.Tests
             float nearMin=float.PositiveInfinity,nearMax=float.NegativeInfinity,insideMin=nearMin,insideMax=nearMax,walked=0;
             float hungMin=nearMin,hungMax=nearMax,hungHeight=nearMin;
             float spacing=nearMin,initialSpacing=nearMin,cameraClearance=nearMin,maxSpeed=0;int interiorSamples=0;
+            // Inside = below the shelter floor + .4 m (was a fixed y .6 for the floor at .21; the shelter sank 3.65 m on 05/12).
+            float insideY=rescue.Layout.reportPoint.position.y+.4f;
             int frame=0;var lastPosition=mission.player.position;
             var pump=mission.gameObject.AddComponent<ExtractionCapturePump>();
             try {
@@ -90,19 +115,19 @@ namespace ShadowVale.Map01.Tests
                         float bodySpacing=Vector3.ProjectOnPlane(actor.GetBoneTransform(HumanBodyBones.Hips).position-hungActor.GetBoneTransform(HumanBodyBones.Hips).position,Vector3.up).magnitude;
                         float speed=step/Mathf.Max(.001f,Time.deltaTime);maxSpeed=Mathf.Max(maxSpeed,speed);
                         initialSpacing=Mathf.Min(initialSpacing,bodySpacing);
-                        if(mission.player.position.y<.6f&&Vector3.Distance(mission.player.position,rescue.Layout.reportPoint.position)<8){
+                        if(mission.player.position.y<insideY&&Vector3.Distance(mission.player.position,rescue.Layout.reportPoint.position)<8){
                             float namLens=Vector3.Distance(mission.gameCamera.transform.position,actor.GetBoneTransform(HumanBodyBones.Hips).position);
                             float hungLens=Vector3.Distance(mission.gameCamera.transform.position,hungActor.GetBoneTransform(HumanBodyBones.Hips).position);
                             cameraClearance=Mathf.Min(cameraClearance,Mathf.Min(namLens,hungLens));
                         }
-                        if(speed>.1f||mission.player.position.y<.6f)spacing=Mathf.Min(spacing,bodySpacing);
+                        if(speed>.1f||mission.player.position.y<insideY)spacing=Mathf.Min(spacing,bodySpacing);
                         rows.Add($"{frame},{cinematic.Elapsed:F4},{walked:F4},{separation:F4},{hungSeparation:F4},{headHeight:F4},{bodySpacing:F4},{speed:F4}");
                         if(frame%15==0){
                             var focus=mission.player.position+Vector3.up;var eye=rescue.Layout.reportPoint.position+rescue.Layout.interiorCameraOffset;var delta=eye-focus;
                             cameraReview.Add($"{frame}: Nam={mission.player.position} Hung={mission.hung.position} camera={mission.gameCamera.transform.position} roomEye={eye}; "+string.Join(";",Array.ConvertAll(Physics.SphereCastAll(focus,.18f,delta.normalized,delta.magnitude,mission.ObstructionMask,QueryTriggerInteraction.Ignore),h=>$"{h.transform.name}@{h.distance:F2}")));
                         }
-                        if(step>.005f&&mission.player.position.y>=.6f){nearMin=Mathf.Min(nearMin,separation);nearMax=Mathf.Max(nearMax,separation);}
-                        if(step>.005f&&mission.player.position.y<.6f){insideMin=Mathf.Min(insideMin,separation);insideMax=Mathf.Max(insideMax,separation);interiorSamples++;}
+                        if(step>.005f&&mission.player.position.y>=insideY){nearMin=Mathf.Min(nearMin,separation);nearMax=Mathf.Max(nearMax,separation);}
+                        if(step>.005f&&mission.player.position.y<insideY){insideMin=Mathf.Min(insideMin,separation);insideMax=Mathf.Max(insideMax,separation);interiorSamples++;}
                         if(cinematic.Elapsed>1f&&cinematic.IsPlaying){hungMin=Mathf.Min(hungMin,hungSeparation);hungMax=Mathf.Max(hungMax,hungSeparation);hungHeight=Mathf.Min(hungHeight,headHeight);}
                         if(frame%3==0)Capture(mission.gameCamera,folder+"/frames/"+frame.ToString("D4")+".png");
                         if(frame%15==0&&cinematic.Elapsed>3.5f)CaptureClose(mission,folder+"/close/"+frame.ToString("D4")+".png");
