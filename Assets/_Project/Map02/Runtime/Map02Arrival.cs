@@ -399,7 +399,7 @@ namespace ShadowVale.Map01
             var replacement=actor.transform.Find("Nam_AoBaBa_Visual");
             foreach(var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>()) {
                 if(replacement!=null&&!skin.transform.IsChildOf(replacement))continue;
-                var mesh=new Mesh();if(replacement!=null)skin.BakeMesh(mesh,true);else skin.BakeMesh(mesh);
+                var mesh=new Mesh();skin.BakeMesh(mesh,true);
                 foreach(var vertex in mesh.vertices)sole=Mathf.Min(sole,skin.transform.TransformPoint(vertex).y);
                 if(Application.isPlaying)Destroy(mesh);else DestroyImmediate(mesh);
             }

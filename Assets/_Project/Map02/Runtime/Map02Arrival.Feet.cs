@@ -60,7 +60,10 @@ namespace ShadowVale.Map01
             var soles=new[]{float.PositiveInfinity,float.PositiveInfinity};
             foreach(var skin in actors[index].GetComponentsInChildren<SkinnedMeshRenderer>()) {
                 if(replacement!=null&&!skin.transform.IsChildOf(replacement))continue;
-                var mesh=new Mesh();if(replacement!=null)skin.BakeMesh(mesh,true);else skin.BakeMesh(mesh);
+                // Always bake with the renderer's scale (as Map01CinematicPose.LowestVisibleY does). Hùng's V119 export
+                // carries his body mesh on a node scaled 100x: an unscaled bake put every vertex metres from his feet,
+                // left him no shoe samples and broke the Map 2 load (06/12). With a unit-scaled skin both bakes agree.
+                var mesh=new Mesh();skin.BakeMesh(mesh,true);
                 foreach(var vertex in mesh.vertices){
                     var point=skin.transform.TransformPoint(vertex);
                     float left=Vector3.ProjectOnPlane(point-feet[0].position,Vector3.up).sqrMagnitude;
