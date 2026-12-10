@@ -31,6 +31,7 @@ namespace ShadowVale.Map01
             foreach(var group in FindObjectsByType<LODGroup>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
                 var lods=group.GetLODs();if(lods.Length==0)continue;
+                if(MapLayout.AllHidden(lods[0].renderers))continue; // Hidden by the published map layout.
                 var filters=lods[0].renderers.Where(r=>r!=null).Select(r=>r.GetComponent<MeshFilter>()).Where(f=>f!=null&&IsTree(f)).ToArray();
                 if(filters.Length==0)continue;
                 foreach(var lod in lods)foreach(var r in lod.renderers)if(r!=null)grouped.Add(r);
@@ -39,7 +40,7 @@ namespace ShadowVale.Map01
             foreach(var filter in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             {
                 var renderer=filter.GetComponent<Renderer>();
-                if(renderer!=null&&!grouped.Contains(renderer)&&IsTree(filter))Add(filter);
+                if(renderer!=null&&!grouped.Contains(renderer)&&!MapLayout.IsHidden(renderer)&&IsTree(filter))Add(filter);
             }
         }
         void Add(MeshFilter filter)

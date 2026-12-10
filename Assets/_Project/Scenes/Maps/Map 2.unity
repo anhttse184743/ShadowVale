@@ -24054,6 +24054,81 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 55245316}
   m_Mesh: {fileID: 4300000, guid: b8905cd3c707b214ab33c2d54e37ac11, type: 2}
+--- !u!1 &56742274
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 56742275}
+  - component: {fileID: 56742276}
+  m_Layer: 0
+  m_Name: m2_lotus_nw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &56742275
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 56742274}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &56742276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 56742274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_lotus_nw
+  displayName: "Lotus \xB7 Northwest (-65, 46)"
+  members:
+  - {fileID: 2059800639}
+  - {fileID: 1525155387}
+  - {fileID: 2025940980}
+  - {fileID: 404255837}
+  - {fileID: 1211433350}
+  - {fileID: 667588832}
+  - {fileID: 402526068}
+  - {fileID: 553569160}
+  - {fileID: 310597959}
+  - {fileID: 88660753}
+  - {fileID: 2104313394}
+  - {fileID: 216367658}
+  - {fileID: 1735710789}
+  - {fileID: 162550150}
+  - {fileID: 577258945}
+  - {fileID: 1035208660}
+  - {fileID: 800464548}
+  - {fileID: 1732265954}
+  - {fileID: 102981729}
+  - {fileID: 1992845016}
+  - {fileID: 1472523246}
+  - {fileID: 548321511}
+  - {fileID: 928062114}
+  - {fileID: 590703619}
+  - {fileID: 1376132223}
+  - {fileID: 1053169480}
+  - {fileID: 740121741}
+  - {fileID: 828886954}
 --- !u!1 &58999988
 GameObject:
   m_ObjectHideFlags: 0
@@ -53968,6 +54043,65 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6, y: 6, z: 0.6}
   m_Center: {x: 0.3, y: 3, z: 0}
+--- !u!1 &199745612
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 199745613}
+  - component: {fileID: 199745614}
+  m_Layer: 0
+  m_Name: m2_canal_north_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &199745613
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199745612}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &199745614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199745612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_north_1
+  displayName: "North canal bank \xB7 cluster 1"
+  members:
+  - {fileID: 1171784587}
+  - {fileID: 1582343022}
+  - {fileID: 1150027874}
+  - {fileID: 1079852460}
+  - {fileID: 365308425}
+  - {fileID: 134055905}
+  - {fileID: 1715518969}
+  - {fileID: 667951760}
+  - {fileID: 1273404010}
+  - {fileID: 561516078}
+  - {fileID: 2146341666}
+  - {fileID: 1992118258}
 --- !u!1 &200683106
 GameObject:
   m_ObjectHideFlags: 0
@@ -57330,6 +57464,114 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 246651321}
   m_Mesh: {fileID: 4300000, guid: b084715036b03454fb9333014ae4be8f, type: 2}
+--- !u!1 &247165043
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 247165044}
+  - component: {fileID: 247165045}
+  m_Layer: 0
+  m_Name: m2_lotus_cw_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &247165044
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 247165043}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &247165045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 247165043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_lotus_cw_2
+  displayName: "Lotus \xB7 West (-97, -16)"
+  members:
+  - {fileID: 1802650710}
+  - {fileID: 1347379845}
+  - {fileID: 352129489}
+  - {fileID: 1637586330}
+  - {fileID: 919714547}
+  - {fileID: 63502301}
+  - {fileID: 889721698}
+  - {fileID: 1073548310}
+  - {fileID: 522535207}
+  - {fileID: 14074905}
+  - {fileID: 171968493}
+  - {fileID: 2097921634}
+  - {fileID: 266473950}
+  - {fileID: 1416355571}
+  - {fileID: 1450479078}
+  - {fileID: 1670720291}
+  - {fileID: 1542612066}
+  - {fileID: 1111673133}
+  - {fileID: 2002966435}
+  - {fileID: 151399207}
+  - {fileID: 1082043768}
+  - {fileID: 1566867396}
+  - {fileID: 1165484255}
+  - {fileID: 1120805313}
+  - {fileID: 384925399}
+  - {fileID: 1806591152}
+  - {fileID: 940046129}
+  - {fileID: 307811951}
+  - {fileID: 161312225}
+  - {fileID: 1848223451}
+  - {fileID: 1445792481}
+  - {fileID: 35470964}
+  - {fileID: 24958459}
+  - {fileID: 1093608054}
+  - {fileID: 1919209473}
+  - {fileID: 2096095680}
+  - {fileID: 1786076359}
+  - {fileID: 2014936110}
+  - {fileID: 1100604298}
+  - {fileID: 1361634444}
+  - {fileID: 246651322}
+  - {fileID: 2122905130}
+  - {fileID: 998597788}
+  - {fileID: 1770440781}
+  - {fileID: 1997597563}
+  - {fileID: 1625597344}
+  - {fileID: 1477527576}
+  - {fileID: 669466082}
+  - {fileID: 1483338057}
+  - {fileID: 1028699058}
+  - {fileID: 139393251}
+  - {fileID: 1983981075}
+  - {fileID: 1997691355}
+  - {fileID: 73808316}
+  - {fileID: 892958986}
+  - {fileID: 1989077898}
+  - {fileID: 180299547}
+  - {fileID: 1810579646}
+  - {fileID: 1324462250}
+  - {fileID: 1198268538}
+  - {fileID: 850075723}
 --- !u!1 &247407503
 GameObject:
   m_ObjectHideFlags: 0
@@ -62882,6 +63124,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 266473949}
   m_Mesh: {fileID: 4300000, guid: b084715036b03454fb9333014ae4be8f, type: 2}
+--- !u!1 &267198352
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 267198353}
+  - component: {fileID: 267198354}
+  m_Layer: 0
+  m_Name: m2_canal_north_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &267198353
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267198352}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &267198354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267198352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_north_3
+  displayName: "North canal bank \xB7 cluster 3"
+  members:
+  - {fileID: 644561508}
+  - {fileID: 1297161474}
+  - {fileID: 1085182574}
+  - {fileID: 1138127210}
+  - {fileID: 1804753134}
 --- !u!1 &268268474
 GameObject:
   m_ObjectHideFlags: 0
@@ -82119,6 +82413,64 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310597958}
   m_Mesh: {fileID: 4300000, guid: b084715036b03454fb9333014ae4be8f, type: 2}
+--- !u!1 &311732826
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 311732827}
+  - component: {fileID: 311732828}
+  m_Layer: 0
+  m_Name: m2_grass_n
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &311732827
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 311732826}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &311732828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 311732826}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_n
+  displayName: "Grass \xB7 North (-9, 95)"
+  members:
+  - {fileID: 1081170389}
+  - {fileID: 1345796826}
+  - {fileID: 1210785717}
+  - {fileID: 1302033361}
+  - {fileID: 931073523}
+  - {fileID: 208213272}
+  - {fileID: 768582992}
+  - {fileID: 685563899}
+  - {fileID: 962950355}
+  - {fileID: 2137998467}
+  - {fileID: 1182234684}
 --- !u!1 &312403728
 GameObject:
   m_ObjectHideFlags: 0
@@ -95192,6 +95544,78 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 427037529}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &427151139
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 427151140}
+  - component: {fileID: 427151141}
+  m_Layer: 0
+  m_Name: m2_grass_s
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &427151140
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 427151139}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &427151141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 427151139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_s
+  displayName: "Grass \xB7 South (-22, -49)"
+  members:
+  - {fileID: 1612982385}
+  - {fileID: 609818497}
+  - {fileID: 2001451821}
+  - {fileID: 91706629}
+  - {fileID: 527611737}
+  - {fileID: 1349928781}
+  - {fileID: 461682182}
+  - {fileID: 314400178}
+  - {fileID: 773837853}
+  - {fileID: 1148730412}
+  - {fileID: 1346920982}
+  - {fileID: 751938260}
+  - {fileID: 515064519}
+  - {fileID: 319296180}
+  - {fileID: 1892401747}
+  - {fileID: 601043792}
+  - {fileID: 720082565}
+  - {fileID: 226948374}
+  - {fileID: 1877621433}
+  - {fileID: 998594185}
+  - {fileID: 370628924}
+  - {fileID: 945948266}
+  - {fileID: 2104027655}
+  - {fileID: 1036439028}
+  - {fileID: 796932780}
 --- !u!1 &428533990
 GameObject:
   m_ObjectHideFlags: 0
@@ -95307,6 +95731,69 @@ LODGroup:
     renderers:
     - renderer: {fileID: 1494558096}
   m_Enabled: 1
+--- !u!1 &428786067
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 428786068}
+  - component: {fileID: 428786069}
+  m_Layer: 0
+  m_Name: m2_grass_s_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &428786068
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428786067}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &428786069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428786067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_s_2
+  displayName: "Grass \xB7 South (-13, -75)"
+  members:
+  - {fileID: 1279061118}
+  - {fileID: 2056223872}
+  - {fileID: 38497114}
+  - {fileID: 114800349}
+  - {fileID: 128086112}
+  - {fileID: 2051797388}
+  - {fileID: 1597653966}
+  - {fileID: 856253699}
+  - {fileID: 884607385}
+  - {fileID: 563720412}
+  - {fileID: 628232777}
+  - {fileID: 9657143}
+  - {fileID: 111998436}
+  - {fileID: 130746259}
+  - {fileID: 965785415}
+  - {fileID: 169441684}
 --- !u!1 &429938931
 GameObject:
   m_ObjectHideFlags: 0
@@ -97267,6 +97754,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 457060759}
   m_Mesh: {fileID: 4300000, guid: 19a8fef4a4a69cd42a5edde57ef06b0d, type: 2}
+--- !u!1 &457845614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 457845615}
+  - component: {fileID: 457845616}
+  m_Layer: 0
+  m_Name: m2_hedge_ne_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &457845615
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457845614}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &457845616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457845614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_hedge_ne_2
+  displayName: "Hedges \xB7 Northeast (44, 40)"
+  members:
+  - {fileID: 1874503946}
+  - {fileID: 2122142885}
+  - {fileID: 1823474232}
+  - {fileID: 872287602}
+  - {fileID: 1554969858}
+  - {fileID: 388557479}
+  - {fileID: 1163314126}
+  - {fileID: 1194971506}
+  - {fileID: 232721879}
+  - {fileID: 1221573928}
+  - {fileID: 1857912324}
+  - {fileID: 2047953258}
+  - {fileID: 634527666}
+  - {fileID: 492015242}
+  - {fileID: 42184833}
 --- !u!1 &459254440
 GameObject:
   m_ObjectHideFlags: 0
@@ -110299,6 +110848,64 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 527611736}
   m_Mesh: {fileID: 4300000, guid: 0e452f55a097a894499f36ff1ed23e08, type: 2}
+--- !u!1 &527734263
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 527734264}
+  - component: {fileID: 527734265}
+  m_Layer: 0
+  m_Name: m2_grass_n_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &527734264
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527734263}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &527734265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527734263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_n_2
+  displayName: "Grass \xB7 North (-12, 78)"
+  members:
+  - {fileID: 1262269324}
+  - {fileID: 451145929}
+  - {fileID: 363767705}
+  - {fileID: 1062021183}
+  - {fileID: 411354352}
+  - {fileID: 1280239907}
+  - {fileID: 1174091816}
+  - {fileID: 1646665711}
+  - {fileID: 375324665}
+  - {fileID: 456458357}
+  - {fileID: 1435597451}
 --- !u!1 &527850782
 GameObject:
   m_ObjectHideFlags: 0
@@ -142664,6 +143271,65 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 636986786}
   m_Mesh: {fileID: 4300000, guid: 09f7e5c66e6abbf41a2072bebe70ee3e, type: 2}
+--- !u!1 &637034876
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 637034877}
+  - component: {fileID: 637034878}
+  m_Layer: 0
+  m_Name: m2_grass_s_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &637034877
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 637034876}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &637034878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 637034876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_s_3
+  displayName: "Grass \xB7 South (-10, -94)"
+  members:
+  - {fileID: 1701159854}
+  - {fileID: 2402086}
+  - {fileID: 606725574}
+  - {fileID: 430527240}
+  - {fileID: 194114486}
+  - {fileID: 1704858929}
+  - {fileID: 204439125}
+  - {fileID: 1601833311}
+  - {fileID: 1884156479}
+  - {fileID: 1739436402}
+  - {fileID: 780440167}
+  - {fileID: 815141089}
 --- !u!1 &637037324
 GameObject:
   m_ObjectHideFlags: 0
@@ -176548,6 +177214,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 805232969}
   m_Mesh: {fileID: 4300000, guid: b8905cd3c707b214ab33c2d54e37ac11, type: 2}
+--- !u!1 &805769366
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 805769367}
+  - component: {fileID: 805769368}
+  m_Layer: 0
+  m_Name: m2_canal_north_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &805769367
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805769366}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &805769368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805769366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_north_2
+  displayName: "North canal bank \xB7 cluster 2"
+  members:
+  - {fileID: 1421102261}
 --- !u!1 &806031745
 GameObject:
   m_ObjectHideFlags: 0
@@ -221780,6 +222494,57 @@ MonoBehaviour:
   - 1.0988784
   - 1.037298
   - 0.9176922
+--- !u!1 &1008098576
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1008098577}
+  - component: {fileID: 1008098578}
+  m_Layer: 0
+  m_Name: m2_canal_south_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1008098577
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008098576}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1008098578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008098576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_south_4
+  displayName: "South canal bank \xB7 cluster 4"
+  members:
+  - {fileID: 1037137378}
+  - {fileID: 1154938435}
+  - {fileID: 337577419}
+  - {fileID: 1008350993}
 --- !u!1 &1008350992
 GameObject:
   m_ObjectHideFlags: 0
@@ -241193,6 +241958,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.RiverWater
   leftBank: []
   rightBank: []
+  waveDamping: []
   waveAmplitude: 0.055
   flowSpeed: 0.65
   density: 1000
@@ -292981,6 +293747,64 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3948358456229602090, guid: 31e66c77006364447a1ee525863727d8, type: 3}
   m_PrefabInstance: {fileID: 1228488413}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1228577755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1228577756}
+  - component: {fileID: 1228577757}
+  m_Layer: 0
+  m_Name: m2_hedge_ne
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1228577756
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228577755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1228577757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228577755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_hedge_ne
+  displayName: "Hedges \xB7 Northeast (56, 73)"
+  members:
+  - {fileID: 1566596433}
+  - {fileID: 800005348}
+  - {fileID: 1488079978}
+  - {fileID: 874565335}
+  - {fileID: 236859945}
+  - {fileID: 2146584843}
+  - {fileID: 2018145974}
+  - {fileID: 1010681715}
+  - {fileID: 1976625461}
+  - {fileID: 1847709470}
+  - {fileID: 515478110}
 --- !u!1 &1229095669
 GameObject:
   m_ObjectHideFlags: 0
@@ -315921,6 +316745,90 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1316662092}
   m_Mesh: {fileID: 4300000, guid: 6cc0e11a394e2cc4ca806b3e89855572, type: 2}
+--- !u!1 &1319625249
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1319625250}
+  - component: {fileID: 1319625251}
+  m_Layer: 0
+  m_Name: m2_lotus_cw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1319625250
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319625249}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1319625251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319625249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_lotus_cw
+  displayName: "Lotus \xB7 West (-99, 13)"
+  members:
+  - {fileID: 708848455}
+  - {fileID: 315158617}
+  - {fileID: 2130953887}
+  - {fileID: 79967231}
+  - {fileID: 1962510655}
+  - {fileID: 865847210}
+  - {fileID: 1362444594}
+  - {fileID: 1443158327}
+  - {fileID: 176797082}
+  - {fileID: 466563199}
+  - {fileID: 181513460}
+  - {fileID: 1698114755}
+  - {fileID: 1545189856}
+  - {fileID: 1482242758}
+  - {fileID: 1126536595}
+  - {fileID: 1084174616}
+  - {fileID: 358753502}
+  - {fileID: 429938932}
+  - {fileID: 198253844}
+  - {fileID: 1116927834}
+  - {fileID: 327412140}
+  - {fileID: 1679740862}
+  - {fileID: 575498481}
+  - {fileID: 1680256223}
+  - {fileID: 346847430}
+  - {fileID: 1671734835}
+  - {fileID: 2059902288}
+  - {fileID: 689646643}
+  - {fileID: 1159089471}
+  - {fileID: 1968019180}
+  - {fileID: 1930695526}
+  - {fileID: 392221912}
+  - {fileID: 51086814}
+  - {fileID: 1798537191}
+  - {fileID: 506374577}
+  - {fileID: 1676087048}
+  - {fileID: 931232720}
 --- !u!1 &1324462249
 GameObject:
   m_ObjectHideFlags: 0
@@ -316809,6 +317717,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1333205249}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1335621555
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1335621556}
+  - component: {fileID: 1335621557}
+  m_Layer: 0
+  m_Name: m2_grass_n_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1335621556
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335621555}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1335621557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335621555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_n_3
+  displayName: "Grass \xB7 North (13, 47)"
+  members:
+  - {fileID: 1180389620}
+  - {fileID: 399848001}
+  - {fileID: 228016533}
+  - {fileID: 1827639498}
+  - {fileID: 1037320570}
+  - {fileID: 685369512}
+  - {fileID: 1417225408}
+  - {fileID: 1126293205}
+  - {fileID: 818732964}
+  - {fileID: 363710909}
+  - {fileID: 566932458}
+  - {fileID: 1522073253}
+  - {fileID: 1635406618}
+  - {fileID: 1902978376}
+  - {fileID: 1917142674}
+  - {fileID: 1277294755}
+  - {fileID: 28814821}
 --- !u!1 &1335854213
 GameObject:
   m_ObjectHideFlags: 0
@@ -330670,6 +331642,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1406984944}
   m_Mesh: {fileID: 4300000, guid: ea268ec7c2e1e93498f4f4ccd3db8127, type: 2}
+--- !u!1 &1407974599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1407974600}
+  - component: {fileID: 1407974601}
+  m_Layer: 0
+  m_Name: m2_canal_south_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1407974600
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407974599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1407974601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407974599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_south_2
+  displayName: "South canal bank \xB7 cluster 2"
+  members:
+  - {fileID: 1814910391}
+  - {fileID: 1420454881}
+  - {fileID: 2021040760}
+  - {fileID: 352424763}
+  - {fileID: 1019704328}
+  - {fileID: 72325279}
 --- !u!1 &1408167119
 GameObject:
   m_ObjectHideFlags: 0
@@ -336012,6 +337037,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1445792480}
   m_Mesh: {fileID: 4300000, guid: b084715036b03454fb9333014ae4be8f, type: 2}
+--- !u!1 &1450016176
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1450016177}
+  - component: {fileID: 1450016178}
+  m_Layer: 0
+  m_Name: m2_grass_c
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1450016177
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450016176}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1450016178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450016176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_grass_c
+  displayName: "Grass \xB7 Centre (13, 15)"
+  members:
+  - {fileID: 1856787751}
+  - {fileID: 16597135}
+  - {fileID: 678455402}
+  - {fileID: 898546801}
+  - {fileID: 375964935}
+  - {fileID: 1678157554}
+  - {fileID: 1296358893}
+  - {fileID: 540809521}
+  - {fileID: 107822972}
+  - {fileID: 983089554}
+  - {fileID: 1282088057}
+  - {fileID: 1882765419}
+  - {fileID: 508277677}
+  - {fileID: 312403729}
+  - {fileID: 650625582}
+  - {fileID: 1009827465}
+  - {fileID: 989820065}
 --- !u!1 &1450479077
 GameObject:
   m_ObjectHideFlags: 0
@@ -340075,6 +341164,71 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1570570860542620150, guid: 8b150ecc89b5e424e8ac962c22f559b9, type: 3}
   m_PrefabInstance: {fileID: 1493219361}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1494014752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1494014753}
+  - component: {fileID: 1494014754}
+  m_Layer: 0
+  m_Name: m2_hedge_n
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1494014753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494014752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1494014754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494014752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_hedge_n
+  displayName: "Hedges \xB7 North (11, 77)"
+  members:
+  - {fileID: 300135500}
+  - {fileID: 1566759795}
+  - {fileID: 1076622282}
+  - {fileID: 1699096590}
+  - {fileID: 1781936364}
+  - {fileID: 637037325}
+  - {fileID: 457060760}
+  - {fileID: 380344956}
+  - {fileID: 27916434}
+  - {fileID: 1666384151}
+  - {fileID: 1496793664}
+  - {fileID: 271220760}
+  - {fileID: 1641838090}
+  - {fileID: 718517426}
+  - {fileID: 428755444}
+  - {fileID: 684934216}
+  - {fileID: 1010489056}
+  - {fileID: 1258280977}
 --- !u!1 &1494404086
 GameObject:
   m_ObjectHideFlags: 0
@@ -350576,6 +351730,55 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1532431913}
   m_Mesh: {fileID: 4300000, guid: b8905cd3c707b214ab33c2d54e37ac11, type: 2}
+--- !u!1 &1533072541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1533072542}
+  - component: {fileID: 1533072543}
+  m_Layer: 0
+  m_Name: m2_canal_south_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1533072542
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533072541}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1533072543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533072541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_south_3
+  displayName: "South canal bank \xB7 cluster 3"
+  members:
+  - {fileID: 101725559}
+  - {fileID: 1091628480}
 --- !u!1 &1533211135
 GameObject:
   m_ObjectHideFlags: 0
@@ -356751,6 +357954,60 @@ LODGroup:
     renderers:
     - renderer: {fileID: 1215272419}
   m_Enabled: 1
+--- !u!1 &1562743295
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1562743296}
+  m_Layer: 0
+  m_Name: _LayoutGroups
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1562743296
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1562743295}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1731892087}
+  - {fileID: 1407974600}
+  - {fileID: 1533072542}
+  - {fileID: 1008098577}
+  - {fileID: 199745613}
+  - {fileID: 805769367}
+  - {fileID: 267198353}
+  - {fileID: 311732827}
+  - {fileID: 527734264}
+  - {fileID: 1494014753}
+  - {fileID: 1228577756}
+  - {fileID: 56742275}
+  - {fileID: 1915130638}
+  - {fileID: 1335621556}
+  - {fileID: 457845615}
+  - {fileID: 1319625250}
+  - {fileID: 1450016177}
+  - {fileID: 1633069679}
+  - {fileID: 247165044}
+  - {fileID: 1756241820}
+  - {fileID: 427151140}
+  - {fileID: 428786068}
+  - {fileID: 637034877}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1563532130
 GameObject:
   m_ObjectHideFlags: 0
@@ -367455,6 +368712,69 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3948358456229602090, guid: 31e66c77006364447a1ee525863727d8, type: 3}
   m_PrefabInstance: {fileID: 1632472341}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1633069678
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1633069679}
+  - component: {fileID: 1633069680}
+  m_Layer: 0
+  m_Name: m2_hedge_ce
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1633069679
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633069678}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1633069680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633069678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_hedge_ce
+  displayName: "Hedges \xB7 East (42, 19)"
+  members:
+  - {fileID: 628297599}
+  - {fileID: 1000780742}
+  - {fileID: 1262747095}
+  - {fileID: 1526387913}
+  - {fileID: 1074612088}
+  - {fileID: 2004438879}
+  - {fileID: 784661185}
+  - {fileID: 227167411}
+  - {fileID: 472613803}
+  - {fileID: 1820307651}
+  - {fileID: 926139687}
+  - {fileID: 1544602643}
+  - {fileID: 289084566}
+  - {fileID: 2122795642}
+  - {fileID: 1068585308}
+  - {fileID: 936795265}
 --- !u!1 &1635406617
 GameObject:
   m_ObjectHideFlags: 0
@@ -389709,6 +391029,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1731858330}
   m_Mesh: {fileID: 4300000, guid: b8905cd3c707b214ab33c2d54e37ac11, type: 2}
+--- !u!1 &1731892086
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1731892087}
+  - component: {fileID: 1731892088}
+  m_Layer: 0
+  m_Name: m2_canal_south_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1731892087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1731892086}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1731892088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1731892086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_canal_south_1
+  displayName: "South canal bank \xB7 cluster 1"
+  members:
+  - {fileID: 1287644511}
+  - {fileID: 882145429}
+  - {fileID: 1621854314}
+  - {fileID: 247407504}
+  - {fileID: 1231345697}
+  - {fileID: 337500216}
 --- !u!1 &1732265953
 GameObject:
   m_ObjectHideFlags: 0
@@ -401914,6 +403287,62 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 4, z: 1.1}
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!1 &1756241819
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1756241820}
+  - component: {fileID: 1756241821}
+  m_Layer: 0
+  m_Name: m2_hedge_ce_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1756241820
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756241819}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1756241821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756241819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_hedge_ce_2
+  displayName: "Hedges \xB7 East (42, -24)"
+  members:
+  - {fileID: 180347635}
+  - {fileID: 1999203884}
+  - {fileID: 1066742964}
+  - {fileID: 757889846}
+  - {fileID: 913625742}
+  - {fileID: 1450568379}
+  - {fileID: 1562643917}
+  - {fileID: 897570766}
+  - {fileID: 1089929758}
 --- !u!1 &1760595971
 GameObject:
   m_ObjectHideFlags: 0
@@ -413194,6 +414623,7 @@ MonoBehaviour:
   - {x: -1.2076119, y: 0.045, z: 98.37048}
   - {x: -1.093034, y: 0.045, z: 99.09638}
   - {x: -1.2267833, y: 0.045, z: 100}
+  waveDamping: []
   waveAmplitude: 0.055
   flowSpeed: 0.65
   density: 1000
@@ -415867,6 +417297,96 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1912430047}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1915130637
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1915130638}
+  - component: {fileID: 1915130639}
+  m_Layer: 0
+  m_Name: m2_lotus_nw_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1915130638
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915130637}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1562743296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1915130639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915130637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m2_lotus_nw_2
+  displayName: "Lotus \xB7 Northwest (-56, 44)"
+  members:
+  - {fileID: 1223237936}
+  - {fileID: 1386882199}
+  - {fileID: 564605359}
+  - {fileID: 571495387}
+  - {fileID: 279336357}
+  - {fileID: 1610398166}
+  - {fileID: 738447595}
+  - {fileID: 675159730}
+  - {fileID: 875851091}
+  - {fileID: 1076400703}
+  - {fileID: 1242223495}
+  - {fileID: 1091194105}
+  - {fileID: 1810643082}
+  - {fileID: 1672287444}
+  - {fileID: 512511060}
+  - {fileID: 1875521758}
+  - {fileID: 610606290}
+  - {fileID: 10313403}
+  - {fileID: 1585626333}
+  - {fileID: 1202969690}
+  - {fileID: 413740014}
+  - {fileID: 956105234}
+  - {fileID: 696767394}
+  - {fileID: 1760595972}
+  - {fileID: 131258160}
+  - {fileID: 2053362245}
+  - {fileID: 1131813574}
+  - {fileID: 1252797436}
+  - {fileID: 1337340226}
+  - {fileID: 1376480001}
+  - {fileID: 1993528915}
+  - {fileID: 874816742}
+  - {fileID: 234860498}
+  - {fileID: 41425613}
+  - {fileID: 853631092}
+  - {fileID: 224065388}
+  - {fileID: 386196919}
+  - {fileID: 1137562267}
+  - {fileID: 1099874915}
+  - {fileID: 28298373}
+  - {fileID: 764539784}
+  - {fileID: 906064860}
+  - {fileID: 1555037098}
 --- !u!1 &1915299807
 GameObject:
   m_ObjectHideFlags: 0
@@ -468476,3 +469996,4 @@ SceneRoots:
   - {fileID: 1809505889}
   - {fileID: 1658223915}
   - {fileID: 2067207361}
+  - {fileID: 1562743296}
