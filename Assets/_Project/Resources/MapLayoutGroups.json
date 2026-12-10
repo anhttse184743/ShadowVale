@@ -1,0 +1,428 @@
+{
+  "maps": [
+    {
+      "map_code": "map01",
+      "scene": "Map 1",
+      "groups": [
+        {
+          "id": "m1_fern_c",
+          "name": "Ferns · Centre (18, -12)",
+          "x": 18.03,
+          "z": -11.93,
+          "radius": 13.03,
+          "objects": 6,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_ce",
+          "name": "Ferns · East (104, 16)",
+          "x": 103.86,
+          "z": 15.83,
+          "radius": 18.3,
+          "objects": 5,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_cw",
+          "name": "Ferns · West (-100, 18)",
+          "x": -100.11,
+          "z": 17.71,
+          "radius": 22.61,
+          "objects": 8,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_cw_2",
+          "name": "Ferns · West (-127, -16)",
+          "x": -127.39,
+          "z": -16.49,
+          "radius": 10.81,
+          "objects": 6,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_n",
+          "name": "Ferns · North (-4, 50)",
+          "x": -4.48,
+          "z": 49.77,
+          "radius": 14.08,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_nw",
+          "name": "Ferns · Northwest (-70, 77)",
+          "x": -70.14,
+          "z": 76.79,
+          "radius": 16.59,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_s",
+          "name": "Ferns · South (-21, -53)",
+          "x": -20.6,
+          "z": -53.24,
+          "radius": 3.06,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_s_2",
+          "name": "Ferns · South (22, -47)",
+          "x": 22.46,
+          "z": -47.27,
+          "radius": 12.82,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_s_3",
+          "name": "Ferns · South (-17, -103)",
+          "x": -16.96,
+          "z": -103.4,
+          "radius": 18.17,
+          "objects": 9,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_se",
+          "name": "Ferns · Southeast (126, -68)",
+          "x": 126.4,
+          "z": -68.39,
+          "radius": 9.26,
+          "objects": 5,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_sw",
+          "name": "Ferns · Southwest (-75, -56)",
+          "x": -75.35,
+          "z": -55.63,
+          "radius": 17.06,
+          "objects": 7,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_sw_2",
+          "name": "Ferns · Southwest (-38, -44)",
+          "x": -38.27,
+          "z": -44.43,
+          "radius": 14.97,
+          "objects": 6,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_sw_3",
+          "name": "Ferns · Southwest (-94, -76)",
+          "x": -94.42,
+          "z": -75.96,
+          "radius": 9.73,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_fern_sw_4",
+          "name": "Ferns · Southwest (-74, -65)",
+          "x": -73.52,
+          "z": -64.97,
+          "radius": 21.28,
+          "objects": 14,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_grass_c",
+          "name": "Grass · Centre (-34, -17)",
+          "x": -34.13,
+          "z": -16.84,
+          "radius": 17.93,
+          "objects": 5,
+          "blocks_sight": false
+        },
+        {
+          "id": "m1_grass_ce",
+          "name": "Grass · East (85, 12)",
+          "x": 85.06,
+          "z": 12.39,
+          "radius": 3.32,
+          "objects": 4,
+          "blocks_sight": false
+        }
+      ],
+      "templates": [
+        {
+          "id": "original",
+          "name": "Original layout",
+          "description": "Keep every scenery group as placed in Unity.",
+          "hidden_groups": []
+        },
+        {
+          "id": "forest_south",
+          "name": "South forest path",
+          "description": "Thin out the decorative ferns in the south.",
+          "hidden_groups": [
+            "m1_fern_s",
+            "m1_fern_s_2",
+            "m1_fern_s_3",
+            "m1_fern_se",
+            "m1_fern_sw",
+            "m1_fern_sw_2",
+            "m1_fern_sw_3",
+            "m1_fern_sw_4"
+          ]
+        },
+        {
+          "id": "forest_north",
+          "name": "North forest path",
+          "description": "Thin out the decorative ferns in the north.",
+          "hidden_groups": [
+            "m1_fern_n",
+            "m1_fern_nw"
+          ]
+        }
+      ]
+    },
+    {
+      "map_code": "map02",
+      "scene": "Map 2",
+      "groups": [
+        {
+          "id": "m2_canal_north_1",
+          "name": "North canal bank · cluster 1",
+          "x": -2.64,
+          "z": 21.98,
+          "radius": 20.12,
+          "objects": 12,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_north_2",
+          "name": "North canal bank · cluster 2",
+          "x": -3.36,
+          "z": 49.03,
+          "radius": 3.22,
+          "objects": 1,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_north_3",
+          "name": "North canal bank · cluster 3",
+          "x": 15.72,
+          "z": 27.87,
+          "radius": 7.13,
+          "objects": 5,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_south_1",
+          "name": "South canal bank · cluster 1",
+          "x": -10.09,
+          "z": -35.31,
+          "radius": 5.99,
+          "objects": 6,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_south_2",
+          "name": "South canal bank · cluster 2",
+          "x": -7.47,
+          "z": -17.76,
+          "radius": 8.92,
+          "objects": 6,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_south_3",
+          "name": "South canal bank · cluster 3",
+          "x": -9.28,
+          "z": -47.43,
+          "radius": 5.17,
+          "objects": 2,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_canal_south_4",
+          "name": "South canal bank · cluster 4",
+          "x": -25.2,
+          "z": -22.82,
+          "radius": 5.42,
+          "objects": 4,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_c",
+          "name": "Grass · Centre (13, 15)",
+          "x": 13.48,
+          "z": 14.87,
+          "radius": 18.44,
+          "objects": 17,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_n",
+          "name": "Grass · North (-9, 95)",
+          "x": -9.27,
+          "z": 94.56,
+          "radius": 13.07,
+          "objects": 11,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_n_2",
+          "name": "Grass · North (-12, 78)",
+          "x": -12.19,
+          "z": 77.84,
+          "radius": 23.31,
+          "objects": 11,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_n_3",
+          "name": "Grass · North (13, 47)",
+          "x": 13.43,
+          "z": 47.46,
+          "radius": 17.83,
+          "objects": 17,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_s",
+          "name": "Grass · South (-22, -49)",
+          "x": -22.35,
+          "z": -49.03,
+          "radius": 20.69,
+          "objects": 25,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_s_2",
+          "name": "Grass · South (-13, -75)",
+          "x": -13.48,
+          "z": -74.76,
+          "radius": 19.85,
+          "objects": 16,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_grass_s_3",
+          "name": "Grass · South (-10, -94)",
+          "x": -9.58,
+          "z": -94.27,
+          "radius": 13.38,
+          "objects": 12,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_hedge_ce",
+          "name": "Hedges · East (42, 19)",
+          "x": 42.26,
+          "z": 19.47,
+          "radius": 20.81,
+          "objects": 16,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_hedge_ce_2",
+          "name": "Hedges · East (42, -24)",
+          "x": 41.7,
+          "z": -24.34,
+          "radius": 20.27,
+          "objects": 9,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_hedge_n",
+          "name": "Hedges · North (11, 77)",
+          "x": 10.99,
+          "z": 77.37,
+          "radius": 20.86,
+          "objects": 18,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_hedge_ne",
+          "name": "Hedges · Northeast (56, 73)",
+          "x": 56.23,
+          "z": 72.93,
+          "radius": 14.61,
+          "objects": 11,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_hedge_ne_2",
+          "name": "Hedges · Northeast (44, 40)",
+          "x": 43.72,
+          "z": 40.4,
+          "radius": 25.1,
+          "objects": 15,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_lotus_cw",
+          "name": "Lotus · West (-99, 13)",
+          "x": -98.81,
+          "z": 13.4,
+          "radius": 17.19,
+          "objects": 37,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_lotus_cw_2",
+          "name": "Lotus · West (-97, -16)",
+          "x": -96.77,
+          "z": -15.54,
+          "radius": 17.32,
+          "objects": 61,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_lotus_nw",
+          "name": "Lotus · Northwest (-65, 46)",
+          "x": -64.71,
+          "z": 45.8,
+          "radius": 31.68,
+          "objects": 28,
+          "blocks_sight": false
+        },
+        {
+          "id": "m2_lotus_nw_2",
+          "name": "Lotus · Northwest (-56, 44)",
+          "x": -56.47,
+          "z": 43.74,
+          "radius": 17.01,
+          "objects": 43,
+          "blocks_sight": false
+        }
+      ],
+      "templates": [
+        {
+          "id": "original",
+          "name": "Original layout",
+          "description": "Keep every scenery group as placed in Unity.",
+          "hidden_groups": []
+        },
+        {
+          "id": "canal_south",
+          "name": "South canal bank",
+          "description": "Thin out the decorative grass on the south canal bank.",
+          "hidden_groups": [
+            "m2_canal_south_1",
+            "m2_canal_south_2",
+            "m2_canal_south_3",
+            "m2_canal_south_4"
+          ]
+        },
+        {
+          "id": "canal_north",
+          "name": "North canal bank",
+          "description": "Thin out the decorative grass on the north canal bank.",
+          "hidden_groups": [
+            "m2_canal_north_1",
+            "m2_canal_north_2",
+            "m2_canal_north_3"
+          ]
+        }
+      ]
+    }
+  ]
+}
