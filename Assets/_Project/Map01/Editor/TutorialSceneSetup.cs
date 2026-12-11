@@ -28,6 +28,13 @@ namespace ShadowVale.Map01.Editor
             public Vector3[] starts, squad, patrol;
             public Vector3 knifeBush, knifeGuard, shootingGuard, supply, trap, captureEnd;
             public float knifeGuardYaw, shootingGuardYaw, trapYaw = 48.36646f, trapWidth = 17;
+            // 09/12: the route is Map 1's escort trail walked shelter door → jetty (TutorialTrailRoute). Lessons 0–7 and the
+            // land actors are metres along it; the deck lessons, patrol, cargo and trap keep their fixed jetty spots.
+            public Vector3[] trail;
+            public float[] lessonAt = { 3, 14, 32, 56, 80, 106, 122, 142 };
+            public float knifeGuardAt = 94.5f, knifeBushBack = 3.3f, shootingGuardAt = 113, shootingGuardSide = 2, corridorStep = 4;
+            public float[] squadAt = { 151, 149, 153 }, squadSide = { -2, 1.5f, -.5f };
+            public bool FollowsTrail => trail != null && trail.Length > 1;
             public Layout()
             {
                 // Follow the existing land straight to the original jetty ramp.
@@ -63,6 +70,11 @@ namespace ShadowVale.Map01.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Map01SceneCopy.Create(TutorialDirector.SceneName, true);
             var scene = EditorSceneManager.OpenScene(ScenePath);
+            // Lessons follow the copied Map 1's escort trail; the resolved spots go back into the JSON and the Root prefab.
+            Physics.SyncTransforms();
+            TutorialTrailRoute.Resolve(layout, TutorialTrailRoute.FromScene());
+            File.WriteAllText(LayoutPath, JsonUtility.ToJson(layout, true));
+            if (File.Exists(RootPath)) ApplyLayoutToPrefab();
             var mission = Object.FindFirstObjectByType<Map01Mission>();
             var env = scene.GetRootGameObjects().First(g => g.name.StartsWith("Detailed layout"));
             var template = Object.FindObjectsByType<Map01EnemyController>(FindObjectsSortMode.None).First(g => !g.IsBoss);
@@ -73,7 +85,13 @@ namespace ShadowVale.Map01.Editor
             mission.hung = null;
             foreach (var point in Object.FindObjectsByType<ForestPoint>(FindObjectsSortMode.None)) {
                 bool useful = (point.kind == ForestPointKind.Hide || point.kind == ForestPointKind.Cover) && Inside(point.transform.position, layout.playMin, layout.playMax);
-                if (!useful) Object.DestroyImmediate(point.gameObject);
+                if (useful) continue;
+                // A point that is also scenery (the shelter's storage chest since 06/12) keeps its mesh; only its
+                // Map 1 interaction goes. Bare markers are removed whole as before.
+                bool scenery = point.transform.childCount > 0 || point.GetComponents<Component>().Any(c => c is Renderer || c is MeshFilter);
+                if (!scenery) { Object.DestroyImmediate(point.gameObject); continue; }
+                foreach (var user in point.GetComponents<MonoBehaviour>().Where(c => c != point)) Object.DestroyImmediate(user);
+                Object.DestroyImmediate(point);
             }
             Object.DestroyImmediate(mission.GetComponent<Map01Quest>()); Object.DestroyImmediate(mission.GetComponent<Map01SaveSystem>());
             // Map 1's operations story (commander orders, point props, hints) is not the tutorial's: its scenery stays, its logic goes.
@@ -86,7 +104,7 @@ namespace ShadowVale.Map01.Editor
             if (!File.Exists(HungPlayerSetup.PrefabPath)) HungPlayerSetup.Run();
             var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HungPlayerSetup.PrefabPath), scene);
             player.transform.SetParent(mission.transform, false);
-            var spawn = Ground(layout.starts[0]); player.transform.SetPositionAndRotation(spawn, Quaternion.LookRotation(TutorialLinearLayout.Forward(layout)));
+            var spawn = Ground(layout.starts[0]); player.transform.SetPositionAndRotation(spawn, Quaternion.LookRotation(StartForward(layout)));
             Object.DestroyImmediate(oldPlayer); mission.player = player.transform;
             mission.gameCamera.GetComponent<ThirdPersonCamera>().SetTarget(player.transform);
             var pc = new SerializedObject(player.GetComponent<PlayerController>()); pc.FindProperty("cameraTransform").objectReferenceValue = mission.gameCamera.transform; pc.ApplyModifiedPropertiesWithoutUndo();
@@ -122,8 +140,8 @@ namespace ShadowVale.Map01.Editor
             // Keep all original scenery. Restrict gameplay with tutorial bounds, never by deleting the map.
             Physics.SyncTransforms();
             var surface = env.GetComponent<NavMeshSurface>(); surface.RemoveData(); surface.navMeshData = null;
-            surface.collectObjects = CollectObjects.Volume; surface.center = BoundsFor(layout.playMin, layout.playMax, 20).center;
-            surface.size = BoundsFor(layout.playMin, layout.playMax, 20).size; surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.collectObjects = CollectObjects.Volume; surface.center = BoundsFor(layout.playMin, layout.playMax, 24).center;
+            surface.size = BoundsFor(layout.playMin, layout.playMax, 24).size; surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.BuildNavMesh();
             if (surface.navMeshData == null) throw new InvalidOperationException("Tutorial NavMesh bake failed.");
             AssetDatabase.CreateAsset(surface.navMeshData, DataPath + "/TutorialNavMesh.asset");
@@ -214,13 +232,13 @@ namespace ShadowVale.Map01.Editor
             var director = Object.FindFirstObjectByType<TutorialDirector>();
             var mission = director.GetComponent<Map01Mission>();
             mission.mapMin = layout.playMin; mission.mapMax = layout.playMax;
-            mission.player.SetPositionAndRotation(Ground(layout.starts[0]), Quaternion.LookRotation(TutorialLinearLayout.Forward(layout)));
+            mission.player.SetPositionAndRotation(Ground(layout.starts[0]), Quaternion.LookRotation(StartForward(layout)));
             director.noiseTrap.director = director;
             PrefabUtility.RecordPrefabInstancePropertyModifications(director.noiseTrap);
             var surface = scene.GetRootGameObjects().Single(g => g.name.StartsWith("Detailed layout")).GetComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Volume;
-            surface.center = BoundsFor(layout.playMin, layout.playMax, 20).center;
-            surface.size = BoundsFor(layout.playMin, layout.playMax, 20).size;
+            surface.center = BoundsFor(layout.playMin, layout.playMax, 24).center;
+            surface.size = BoundsFor(layout.playMin, layout.playMax, 24).size;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             Physics.SyncTransforms(); surface.BuildNavMesh();
             if (surface.navMeshData == null) throw new InvalidOperationException("Tutorial NavMesh bake failed.");
@@ -272,8 +290,20 @@ namespace ShadowVale.Map01.Editor
             copy.GetComponent<Map01EnemyController>().Configure(Array.Empty<Vector3>()); copy.SetActive(false);
         }
         private static void Anchor(string name, Transform parent, Vector3 position) { var go = new GameObject(name); go.transform.SetParent(parent); go.transform.position = position; }
+        private static Vector3 StartForward(Layout layout) =>
+            layout.FollowsTrail ? TutorialTrailRoute.Forward(layout.trail, layout.lessonAt[0]) : TutorialLinearLayout.Forward(layout);
         private static void Boundary(Transform parent, Layout layout)
         {
+            if (layout.FollowsTrail) {
+                TutorialTrailRoute.Boundary(parent, layout, (root, a, b) => {
+                    int count = Mathf.CeilToInt(Vector3.Distance(a, b) / 3);
+                    for (int j = 0; j < count; j++) {
+                        Vector3 p = Vector3.Lerp(a, b, j / (float)count), q = Vector3.Lerp(a, b, (j + 1) / (float)count);
+                        FencePost(root, p); FenceRail(root, p, q);
+                    }
+                });
+                return;
+            }
             var forward = TutorialLinearLayout.Forward(layout); var right = Vector3.Cross(Vector3.up, forward) * layout.routeHalfWidth;
             var start = layout.routeStart - forward * 2; var end = layout.routeEnd + forward * 6;
             var corners = new[] { start - right, start + right, end + right, end - right };
@@ -305,17 +335,19 @@ namespace ShadowVale.Map01.Editor
                 rail.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Environment/Map01Detailed/Weathered timber.mat");
             }
         }
-        private static Bounds BoundsFor(Vector2 min, Vector2 max, float height) => new(new Vector3((min.x+max.x)/2, height/2-2, (min.y+max.y)/2), new Vector3(max.x-min.x, height, max.y-min.y));
+        private static Bounds BoundsFor(Vector2 min, Vector2 max, float height) => new(new Vector3((min.x+max.x)/2, height/2-6, (min.y+max.y)/2), new Vector3(max.x-min.x, height, max.y-min.y));
         private static AnimationClip Clip(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
         private static bool Inside(Vector3 p, Vector2 min, Vector2 max) => p.x >= min.x && p.x <= max.x && p.z >= min.y && p.z <= max.y;
         internal static Vector3 Ground(Vector3 p)
         {
             // Ignore tutorial actors, cargo and fences so applying the layout is repeatable.
             var hits = Physics.RaycastAll(new Vector3(p.x, 150, p.z), Vector3.down, 300, ~0, QueryTriggerInteraction.Ignore);
-            foreach (var hit in hits.OrderBy(h => h.distance))
-                if (hit.normal.y > .55f && (hit.transform.root.name.StartsWith("Detailed layout") || hit.transform.root.name.StartsWith("03 Surroundings")))
-                    return new Vector3(p.x, hit.point.y + .03f, p.z);
-            return p;
+            // 09/12: on the new Map 1 the shelter is sunk under a thatched hut, so the first surface from above can be a roof.
+            // Points now carry a real height (escort trail, jetty deck): take the highest ground no more than 1.5 m above it.
+            var ground = hits.Where(hit => hit.normal.y > .55f && (hit.transform.root.name.StartsWith("Detailed layout") || hit.transform.root.name.StartsWith("03 Surroundings")))
+                .OrderBy(h => h.distance).ToArray();
+            foreach (var hit in ground) if (hit.point.y <= p.y + 1.5f) return new Vector3(p.x, hit.point.y + .03f, p.z);
+            return ground.Length > 0 ? new Vector3(p.x, ground[0].point.y + .03f, p.z) : p;
         }
     }
 }

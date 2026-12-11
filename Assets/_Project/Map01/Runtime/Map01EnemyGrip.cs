@@ -184,6 +184,24 @@ namespace ShadowVale.Map01
             gun.localRotation=mount.gun;gun.localPosition=mount.rightPalm-mount.gun*Vector3.Scale(grip,gun.localScale);
             deathMounted=true;
         }
+        /// <summary>
+        /// The tutorial film's rifle-butt shove and smash (Blender `linh_tan_thu_sung_theo_tay.py`, 10/12): the rifle lies along
+        /// the line from the right palm to the left one, magazine down, grip in the right palm. The clips carry the left arm
+        /// already on the foregrip, so only the rifle is placed (the aim mount would point it forward like a spear).
+        /// </summary>
+        public void ApplyAlongHands()
+        {
+            if(!Calibrated||rifle==null||rifle.weapon==null)return;
+            var right=actor.GetBoneTransform(HumanBodyBones.RightHand);var left=actor.GetBoneTransform(HumanBodyBones.LeftHand);
+            var along=left.TransformPoint(mount.leftPalm)-right.TransformPoint(mount.rightPalm);
+            if(along.sqrMagnitude<1e-6f)return;
+            var gun=rifle.weapon.transform;
+            var localDirection=new Vector3(-.025f,.01f,.32f)-grip;
+            var world=Quaternion.LookRotation(along,actor.transform.up)*Quaternion.Inverse(Quaternion.LookRotation(localDirection,Vector3.left));
+            gun.localRotation=Quaternion.Inverse(right.rotation)*world;
+            gun.localPosition=mount.rightPalm-gun.localRotation*Vector3.Scale(grip,gun.localScale);
+            Mode="along";CarryWeight=0;
+        }
         public void Apply(bool patrol=false)
         {
             if(!Calibrated)return;

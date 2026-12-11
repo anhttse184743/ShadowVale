@@ -230,17 +230,40 @@ namespace ShadowVale.Map01
             var head = Bone(actor, HumanBodyBones.Head);
             if (head != null) head.rotation = Quaternion.AngleAxis(24 * weight, Vector3.up) * head.rotation;
         }
+        /// <summary>
+        /// Shot in the right upper arm: the right forearm tucked in front of the belly, the LEFT PALM laid on the front-outer
+        /// face of the right biceps, fingers wrapping round its outside. Director 11/12 ("xuyên vật thể"): the old version put the
+        /// left WRIST on the arm's bone line, so palm and fingers sank into the arm and the forearm cut through the chest.
+        /// </summary>
         public static void HoldWound(Animator actor, float weight)
         {
-            var arm = Bone(actor, HumanBodyBones.RightUpperArm); if (arm == null) return;
-            Tilt(actor, HumanBodyBones.Spine, 6 * weight, -3 * weight);
-            var chest = Point(actor, HumanBodyBones.Chest, actor.transform.position + Vector3.up * 1.15f);
-            Arm(actor, true, chest - Vector3.up * .23f + actor.transform.forward * .25f + actor.transform.right * .1f, weight);
-            var elbow = Bone(actor, HumanBodyBones.RightLowerArm);
-            var wound = elbow != null ? Vector3.Lerp(arm.position, elbow.position, .48f) : arm.position - Vector3.up * .13f;
-            Arm(actor, false, wound + actor.transform.forward * .055f, weight);
-            Tilt(actor, HumanBodyBones.Head, 5 * weight, -3 * weight);
+            var arm = Bone(actor, HumanBodyBones.RightUpperArm); var elbowBone = Bone(actor, HumanBodyBones.RightLowerArm);
+            var hand = Bone(actor, HumanBodyBones.LeftHand); if (arm == null || elbowBone == null || hand == null) return;
+            var root = actor.transform;
+            Tilt(actor, HumanBodyBones.Spine, 8 * weight, -3 * weight);
+            var chest = Point(actor, HumanBodyBones.Chest, root.position + Vector3.up * 1.15f);
+            Arm(actor, true, chest - Vector3.up * .22f + root.forward * WoundTuck + root.right * .1f, weight);
+            // Wound on the biceps, 45 % down the (now posed) upper arm; the palm sits on its front-outer surface.
+            Vector3 shoulder = arm.position, elbow = elbowBone.position, along = (elbow - shoulder).normalized;
+            Vector3 axisPoint = Vector3.Lerp(shoulder, elbow, .45f);
+            Vector3 outward = Vector3.ProjectOnPlane(root.forward * .75f + root.right * .65f, along).normalized;
+            Vector3 palmCentre = axisPoint + outward * (ArmRadius + PalmThickness);
+            Vector3 fingers = Vector3.Cross(outward, along).normalized; if (Vector3.Dot(fingers, root.right) < 0) fingers = -fingers;
+            // Wrist behind the palm centre, opposite the fingers; Arm() places the wrist.
+            var middle = Bone(actor, HumanBodyBones.LeftMiddleProximal);
+            float palmLength = middle != null ? Vector3.Distance(hand.position, middle.position) * .6f : .055f;
+            Arm(actor, false, palmCentre - fingers * palmLength, weight);
+            // Turn the hand so its palm faces the arm and its fingers point round the outside (left hand: palm normal = side × fingers).
+            var index = Bone(actor, HumanBodyBones.LeftIndexProximal); var little = Bone(actor, HumanBodyBones.LeftLittleProximal);
+            if (middle != null && index != null && little != null) {
+                Vector3 f = (middle.position - hand.position).normalized, side = (index.position - little.position).normalized;
+                Vector3 normal = Vector3.Cross(side, f).normalized;
+                var turn = Quaternion.LookRotation(fingers, outward) * Quaternion.Inverse(Quaternion.LookRotation(f, -normal));
+                hand.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * hand.rotation;
+            }
+            Tilt(actor, HumanBodyBones.Head, 7 * weight, -3 * weight);
         }
+        internal const float ArmRadius = .05f, PalmThickness = .025f, WoundTuck = .25f;
         public static void Sit(Animator actor, float weight, bool dragged = false)
         {
             var root = actor.transform; var hips = Bone(actor, HumanBodyBones.Hips);

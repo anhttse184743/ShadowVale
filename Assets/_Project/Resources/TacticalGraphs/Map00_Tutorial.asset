@@ -15,223 +15,423 @@ MonoBehaviour:
   sceneName: Map00_Tutorial
   spacing: 9
   nodes:
-  - position: {x: -62.746006, y: 4.24, z: -46.864304}
+  - position: {x: -74.28702, y: 0.55999994, z: -59.738567}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 01000000
+  - position: {x: -73.979996, y: 0.68298185, z: -51.020004}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 000000000200000012000000
+  - position: {x: -73.979996, y: 0.5530587, z: -42.020004}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 010000000300000012000000130000004c000000
+  - position: {x: -72.50014, y: 0.523795, z: -33.19025}
     cover: 1
-    coverFacing: 224.99998
+    coverFacing: 270
     chokepoint: 0
-    neighbors: 010000000300000004000000
-  - position: {x: -62.539993, y: 3.760044, z: -37.379997}
-    cover: 0
-    coverFacing: 0
+    neighbors: 0200000004000000120000001300000014000000220000004f000000
+  - position: {x: -75.93486, y: 0.5999999, z: -24.020004}
+    cover: 1
+    coverFacing: 270
     chokepoint: 0
-    neighbors: 0000000002000000030000000400000005000000
-  - position: {x: -60.31487, y: 3.5363533, z: -29.42803}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 01000000040000000500000006000000
-  - position: {x: -53.539993, y: 4.24, z: -46.379997}
+    neighbors: 0300000005000000140000004c0000004f00000051000000
+  - position: {x: -73.979996, y: 0.65109104, z: -15.020004}
     cover: 0
     coverFacing: 0
     chokepoint: 0
-    neighbors: 00000000010000000400000009000000
-  - position: {x: -53.539993, y: 3.723574, z: -37.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0000000001000000020000000300000005000000090000000a000000
-  - position: {x: -53.539993, y: 3.7789536, z: -28.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 01000000020000000400000006000000090000000a0000000b000000
-  - position: {x: -53.539993, y: 4.1345754, z: -19.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0200000005000000070000000a0000000b0000000c000000
-  - position: {x: -52.45747, y: 4.4411263, z: -10.892968}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 06000000080000000b0000000c0000000d000000
-  - position: {x: -49.161716, y: 4.696169, z: -3.3225884}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 070000000c0000000d0000000e000000
-  - position: {x: -47.583817, y: 3.6799998, z: -36.114586}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0300000004000000050000000a000000
-  - position: {x: -44.539993, y: 3.840009, z: -28.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 040000000500000006000000090000000b00000010000000
-  - position: {x: -44.539993, y: 4.1367564, z: -19.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0500000006000000070000000a0000000c0000001000000011000000
-  - position: {x: -44.539993, y: 4.347527, z: -10.379997}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0600000007000000080000000b0000000d000000100000001100000012000000
-  - position: {x: -44.539993, y: 4.487276, z: -1.3799973}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 07000000080000000c0000000e000000110000001200000013000000
-  - position: {x: -44.539993, y: 4.9321175, z: 7.6200027}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 080000000d0000000f000000120000001300000014000000
-  - position: {x: -40.96, y: 4.96, z: 16.16}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0e000000130000001400000015000000
-  - position: {x: -39.787514, y: 4.1800375, z: -17.657026}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0a0000000b0000000c00000011000000
-  - position: {x: -36.474483, y: 4.0810757, z: -9.90636}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0b0000000c0000000d0000001000000012000000
-  - position: {x: -35.539993, y: 3.866442, z: -1.3799973}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0c0000000d0000000e000000110000001300000017000000
-  - position: {x: -35.539993, y: 4.0591774, z: 7.6200027}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0d0000000e0000000f00000012000000140000001700000018000000
-  - position: {x: -34.895805, y: 4.327903, z: 16.542253}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 1
-    neighbors: 0e0000000f0000001300000015000000170000001800000019000000
-  - position: {x: -35.539993, y: 4.497461, z: 25.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 0f000000140000001600000018000000190000001a000000
-  - position: {x: -33.331516, y: 4.1630836, z: 33.844357}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 15000000190000001a0000001b000000
-  - position: {x: -28.640297, y: 3.4445148, z: 8.500499}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 12000000130000001400000018000000
-  - position: {x: -26.539993, y: 3.5944588, z: 16.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 13000000140000001500000017000000190000001e000000
-  - position: {x: -26.539993, y: 3.7187555, z: 25.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 1
-    neighbors: 140000001500000016000000180000001a0000001e0000001f000000
-  - position: {x: -26.539993, y: 3.551421, z: 34.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 1500000016000000190000001b0000001e0000001f00000020000000
-  - position: {x: -26.539993, y: 3.399985, z: 43.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 160000001a0000001c0000001f00000020000000
-  - position: {x: -25.530869, y: 3.3920014, z: 52.22943}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 1b0000001d000000200000002100000022000000
-  - position: {x: -22.27085, y: 3.152816, z: 59.868107}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 1c000000210000002200000023000000
-  - position: {x: -20.8, y: 3.4, z: 26.8}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 18000000190000001a0000001f000000
-  - position: {x: -17.59999, y: 3.2399998, z: 34.800003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 190000001a0000001b0000001e0000002000000025000000
-  - position: {x: -17.539993, y: 2.9984462, z: 43.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 1
-    neighbors: 1a0000001b0000001c0000001f000000210000002500000026000000
-  - position: {x: -16.788029, y: 2.9053257, z: 53.78599}
+    neighbors: 0400000006000000140000001500000016000000500000005100000052000000
+  - position: {x: -72.84448, y: 0.55999994, z: -4.047447}
     cover: 1
     coverFacing: 45.000004
     chokepoint: 0
-    neighbors: 1c0000001d0000002000000022000000250000002600000027000000
-  - position: {x: -17.539993, y: 2.8145304, z: 61.620003}
+    neighbors: 05000000070000001500000016000000170000005000000051000000
+  - position: {x: -73.979996, y: 0.66490954, z: 2.9799957}
     cover: 0
     coverFacing: 0
     chokepoint: 0
-    neighbors: 1c0000001d0000002100000023000000260000002700000028000000
-  - position: {x: -17.539993, y: 2.6117814, z: 70.62}
+    neighbors: 0600000008000000160000001700000018000000
+  - position: {x: -73.979996, y: 0.67741823, z: 11.979996}
     cover: 0
     coverFacing: 0
     chokepoint: 0
-    neighbors: 1d0000002200000024000000270000002800000029000000
-  - position: {x: -14.460914, y: 1.656328, z: 78.320274}
+    neighbors: 0700000009000000170000001800000019000000
+  - position: {x: -73.979996, y: 0.63142866, z: 20.979996}
     cover: 0
     coverFacing: 0
     chokepoint: 0
-    neighbors: 2300000028000000290000002a000000
-  - position: {x: -12.891236, y: 2.984562, z: 45.46103}
-    cover: 0
-    coverFacing: 0
+    neighbors: 080000000a00000018000000190000001a000000
+  - position: {x: -74.2675, y: 0.6445646, z: 30.185713}
+    cover: 1
+    coverFacing: 135
     chokepoint: 0
-    neighbors: 1f000000200000002100000026000000
-  - position: {x: -9.65059, y: 2.990919, z: 53.069847}
-    cover: 0
-    coverFacing: 0
+    neighbors: 090000000b000000190000001a0000001b000000
+  - position: {x: -73.44999, y: 0.6799998, z: 38.73095}
+    cover: 1
+    coverFacing: 135
     chokepoint: 0
-    neighbors: 2000000021000000220000002500000027000000
-  - position: {x: -8.539993, y: 1.5728008, z: 61.620003}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 2100000022000000230000002600000028000000
-  - position: {x: -8.539993, y: 1.5705693, z: 70.62}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 2200000023000000240000002700000029000000
-  - position: {x: -8.539993, y: 0.9119017, z: 79.62}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 2300000024000000280000002a0000002b000000
-  - position: {x: -8.539993, y: -0.47384077, z: 88.62}
-    cover: 0
-    coverFacing: 0
-    chokepoint: 0
-    neighbors: 2400000029000000
-  - position: {x: -1.3474, y: 1.48, z: 88.89862}
+    neighbors: 0a0000000c0000001a0000001b0000001c000000
+  - position: {x: -73.77567, y: 0.61014974, z: 45.448948}
     cover: 1
     coverFacing: 180
     chokepoint: 0
-    neighbors: 29000000
+    neighbors: 0b0000000d0000001b0000001c000000
+  - position: {x: -73.979996, y: 0.5251842, z: 56.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0c0000000e0000001c0000001d0000001e000000
+  - position: {x: -73.979996, y: 0.6193286, z: 65.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0d0000000f0000001d0000001e0000001f000000
+  - position: {x: -74.552925, y: 0.5977364, z: 75.71589}
+    cover: 1
+    coverFacing: 315
+    chokepoint: 0
+    neighbors: 0e000000100000001f00000020000000
+  - position: {x: -73.979996, y: 0.7449793, z: 83.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0f000000110000001f0000002000000021000000
+  - position: {x: -73.979996, y: 0.6215681, z: 92.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 100000002000000021000000
+  - position: {x: -66.391556, y: 0.5999999, z: -41.914135}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 01000000020000000300000013000000220000004c0000004f000000
+  - position: {x: -64.979996, y: 0.5553741, z: -33.020004}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0200000003000000120000001400000022000000230000004c0000004f00000053000000
+  - position: {x: -64.979996, y: 0.5999999, z: -24.020004}
+    cover: 1
+    coverFacing: 224.99998
+    chokepoint: 0
+    neighbors: 03000000040000000500000013000000150000002200000023000000240000004f000000510000005200000053000000
+  - position: {x: -64.979996, y: 0.5892434, z: -15.020004}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0500000006000000140000001600000023000000240000002500000050000000510000005200000053000000
+  - position: {x: -64.979996, y: 0.59169614, z: -6.0200043}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 1
+    neighbors: 0500000006000000070000001500000017000000240000002500000026000000500000005100000052000000
+  - position: {x: -64.979996, y: 0.66203773, z: 2.9799957}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 1
+    neighbors: 0600000007000000080000001600000018000000250000002600000027000000
+  - position: {x: -64.979996, y: 0.70331013, z: 11.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0700000008000000090000001700000019000000260000002700000028000000
+  - position: {x: -64.979996, y: 0.7355483, z: 20.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 08000000090000000a000000180000001a000000270000002800000029000000
+  - position: {x: -64.979996, y: 0.7457796, z: 29.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 090000000a0000000b000000190000001b00000028000000290000002a000000
+  - position: {x: -64.979996, y: 0.72143304, z: 38.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0a0000000b0000000c0000001a0000001c000000290000002a0000002b000000
+  - position: {x: -64.979996, y: 0.59878963, z: 47.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0b0000000c0000000d0000001b0000001d0000002a0000002b0000002c000000
+  - position: {x: -64.61746, y: 0.4293511, z: 56.86371}
+    cover: 1
+    coverFacing: 89.99999
+    chokepoint: 0
+    neighbors: 0d0000000e0000001c0000001e0000002b0000002c0000002d000000
+  - position: {x: -64.979996, y: 0.5144307, z: 65.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0d0000000e0000001d0000001f0000002c0000002d000000
+  - position: {x: -64.979996, y: 0.5046743, z: 74.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0e0000000f000000100000001e000000200000002d0000002e0000002f000000
+  - position: {x: -64.979996, y: 0.71435535, z: 83.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 0f00000010000000110000001f000000210000002f00000030000000
+  - position: {x: -64.979996, y: 0.6629232, z: 92.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1000000011000000200000002f00000030000000
+  - position: {x: -60.399998, y: 0.5999999, z: -30.4}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 03000000120000001300000014000000230000004f00000053000000
+  - position: {x: -59.507805, y: 0.5999999, z: -23.559856}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 13000000140000001500000022000000240000004f000000510000005200000053000000
+  - position: {x: -56.035503, y: 0.5999999, z: -15.0071945}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1400000015000000160000002300000025000000310000005200000053000000
+  - position: {x: -56.10374, y: 0.636165, z: -5.7916164}
+    cover: 1
+    coverFacing: 135
+    chokepoint: 0
+    neighbors: 1500000016000000170000002400000026000000310000003200000052000000
+  - position: {x: -55.979996, y: 0.55588824, z: 2.9799957}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 16000000170000001800000025000000270000003200000033000000
+  - position: {x: -55.979996, y: 0.50248736, z: 11.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1700000018000000190000002600000028000000320000003300000034000000
+  - position: {x: -55.979996, y: 0.63370806, z: 20.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 18000000190000001a0000002700000029000000330000003400000035000000
+  - position: {x: -55.979996, y: 0.72080976, z: 29.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 1
+    neighbors: 190000001a0000001b000000280000002a000000340000003500000036000000
+  - position: {x: -55.979996, y: 0.68963027, z: 38.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 1
+    neighbors: 1a0000001b0000001c000000290000002b000000350000003600000037000000
+  - position: {x: -55.979996, y: 0.5999999, z: 47.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1b0000001c0000001d0000002a0000002c000000360000003700000038000000
+  - position: {x: -55.979996, y: 0.57078606, z: 56.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1c0000001d0000001e0000002b0000002d000000370000003800000039000000
+  - position: {x: -56.85167, y: 0.52, z: 67.480286}
+    cover: 1
+    coverFacing: 315
+    chokepoint: 0
+    neighbors: 1d0000001e0000001f0000002c0000002e000000390000003a000000
+  - position: {x: -53.760418, y: 0.58975905, z: 73.77686}
+    cover: 1
+    coverFacing: 135
+    chokepoint: 0
+    neighbors: 1f0000002d0000002f000000390000003a0000003b000000
+  - position: {x: -55.979996, y: 0.6368697, z: 83.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1f00000020000000210000002e000000300000003a0000003b0000003c0000004d0000004e000000
+  - position: {x: -55.032276, y: 0.6203703, z: 92.979996}
+    cover: 1
+    coverFacing: 89.99999
+    chokepoint: 0
+    neighbors: 20000000210000002f0000003b0000003c0000004d0000004e000000
+  - position: {x: -49.92, y: 0.63999987, z: -9.599999}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 240000002500000052000000
+  - position: {x: -50.1615, y: 0.6481143, z: 4.3766227}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 25000000260000002700000033000000
+  - position: {x: -46.979996, y: 0.48000002, z: 11.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 26000000270000002800000032000000340000003d000000
+  - position: {x: -46.979996, y: 0.5999999, z: 20.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 27000000280000002900000033000000350000003d0000003e000000
+  - position: {x: -46.979996, y: 0.7287218, z: 29.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 28000000290000002a00000034000000360000003d0000003e0000003f000000
+  - position: {x: -46.979996, y: 0.7298127, z: 38.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 290000002a0000002b00000035000000370000003f00000040000000
+  - position: {x: -46.979996, y: 0.5999999, z: 47.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2a0000002b0000002c00000036000000380000003f0000004000000041000000
+  - position: {x: -46.979996, y: 0.57994753, z: 56.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2b0000002c0000003700000039000000400000004100000042000000
+  - position: {x: -46.979996, y: 0.63752043, z: 66.44015}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2c0000002d0000002e000000380000003a000000410000004200000043000000
+  - position: {x: -46.979996, y: 0.63492274, z: 74.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2d0000002e0000002f000000390000003b000000420000004300000044000000
+  - position: {x: -47.20049, y: 0.666544, z: 85.10055}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2e0000002f000000300000003a0000003c00000044000000450000004d0000004e000000
+  - position: {x: -47.280987, y: 0.6244997, z: 92.979996}
+    cover: 1
+    coverFacing: 270
+    chokepoint: 0
+    neighbors: 2f000000300000003b00000044000000450000004d0000004e000000
+  - position: {x: -41.616516, y: 0.6365527, z: 23.288322}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 3300000034000000350000003e000000
+  - position: {x: -38.65484, y: 0.7199998, z: 27.992964}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 34000000350000003d0000003f000000
+  - position: {x: -38.862774, y: 0.6857412, z: 38.930153}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 3500000036000000370000003e00000040000000
+  - position: {x: -40.826977, y: 0.5652395, z: 48.683678}
+    cover: 1
+    coverFacing: 270
+    chokepoint: 0
+    neighbors: 3600000037000000380000003f00000041000000
+  - position: {x: -39.708027, y: 0.5731042, z: 55.36805}
+    cover: 1
+    coverFacing: 224.99998
+    chokepoint: 0
+    neighbors: 370000003800000039000000400000004200000046000000
+  - position: {x: -37.979996, y: 0.61317223, z: 65.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 38000000390000003a00000041000000430000004600000047000000
+  - position: {x: -37.979996, y: 0.6352253, z: 74.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 390000003a0000004200000044000000460000004700000048000000
+  - position: {x: -38.089836, y: 0.5999999, z: 84.1118}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 3a0000003b0000003c0000004300000045000000470000004800000049000000
+  - position: {x: -38.42175, y: 0.53490025, z: 93.27454}
+    cover: 1
+    coverFacing: 315
+    chokepoint: 0
+    neighbors: 3b0000003c0000004400000048000000490000004d0000004e000000
+  - position: {x: -33.13561, y: 0.52, z: 65.81818}
+    cover: 1
+    coverFacing: 45.000004
+    chokepoint: 0
+    neighbors: 41000000420000004300000047000000
+  - position: {x: -28.93798, y: 0.6171364, z: 75.7029}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 42000000430000004400000046000000480000004a000000
+  - position: {x: -28.979996, y: 0.55999994, z: 83.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 43000000440000004500000047000000490000004a0000004b000000
+  - position: {x: -28.979996, y: 0.5679497, z: 92.979996}
+    cover: 0
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 4400000045000000480000004a0000004b000000
+  - position: {x: -22.847889, y: 0.6760204, z: 87.42071}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 4700000048000000490000004b000000
+  - position: {x: -21.66285, y: 0.66470313, z: 94.476204}
+    cover: 1
+    coverFacing: 180
+    chokepoint: 0
+    neighbors: 48000000490000004a000000
+  - position: {x: -75.65541, y: 0.4902224, z: -34.098885}
+    cover: 1
+    coverFacing: 45.000004
+    chokepoint: 0
+    neighbors: 020000000400000012000000130000004f000000
+  - position: {x: -51.15663, y: 0.5979756, z: 96.10839}
+    cover: 1
+    coverFacing: 180
+    chokepoint: 0
+    neighbors: 2f000000300000003b0000003c000000450000004e000000
+  - position: {x: -51.15663, y: 0.67505926, z: 89.480156}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 2f000000300000003b0000003c000000450000004d000000
+  - position: {x: -66.88576, y: 0.547121, z: -29.05376}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 030000000400000012000000130000001400000022000000230000004c0000005100000053000000
+  - position: {x: -70.90372, y: 0.5999999, z: -11.42325}
+    cover: 1
+    coverFacing: 270
+    chokepoint: 0
+    neighbors: 05000000060000001500000016000000510000005200000053000000
+  - position: {x: -70.53302, y: 0.652471, z: -17.173218}
+    cover: 1
+    coverFacing: 270
+    chokepoint: 0
+    neighbors: 040000000500000006000000140000001500000016000000230000004f000000500000005200000053000000
+  - position: {x: -61.674618, y: 0.55999994, z: -15.883971}
+    cover: 1
+    coverFacing: 180
+    chokepoint: 0
+    neighbors: 0500000014000000150000001600000023000000240000002500000031000000500000005100000053000000
+  - position: {x: -61.674618, y: 0.5999999, z: -20.86758}
+    cover: 1
+    coverFacing: 0
+    chokepoint: 0
+    neighbors: 1300000014000000150000002200000023000000240000004f000000500000005100000052000000

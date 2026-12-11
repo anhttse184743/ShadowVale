@@ -21,6 +21,10 @@ namespace ShadowVale.Map01
             public FootVertex[] left, right;
         }
         public AnimationClip run, hit, idle, startled, enemyRun, enemyAim, enemyFire, enemyWalk, unarmedWalk;
+        /// <summary>Soldier takes built for this film in Blender (10/12, `chuyen_dong\Dich_Linh_TanThu_10-12.blend`).</summary>
+        public AnimationClip guardIdle, enemyShove, enemySmash, enemyRunStop, enemyDrag;
+        // 11/12 round 3 (Blender): the gunman raises, aims and fires (TT_NgamBan); Hùng runs clutching the shot arm (HT_ChayOmTay).
+        public AnimationClip enemyAimFire, hitRun;
         public UnityEngine.Rendering.VolumeProfile concussionProfile;
         public FootMesh[] footMeshes;
         public static TutorialCaptureAssets Load() => Resources.Load<TutorialCaptureAssets>("TutorialCapture");

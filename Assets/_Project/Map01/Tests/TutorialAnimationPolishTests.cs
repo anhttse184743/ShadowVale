@@ -124,7 +124,11 @@ namespace ShadowVale.Map01.Tests
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right)); yield return Wait(.4f);
                 Assert.IsTrue(mission.ModernCombat.IsAiming); mission.ModernPlayer.enabled = false;
                 var rifle = mission.player.GetComponentsInChildren<Weapon>().First(w => w.Kind == WeaponKind.Rifle);
-                Assert.Less(Vector3.Angle(rifle.Muzzle.forward, mission.gameCamera.transform.forward), 3, "The visible rifle must point along the aiming view.");
+                // BarrelAim converges the barrel on what the crosshair is on (as AimAtCrosshairTests measures for Nam).
+                var view = mission.gameCamera.transform; int hitMask = ((LayerMask)typeof(PlayerCombat).GetField("hitMask", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(mission.ModernCombat)).value;
+                Vector3 onCrosshair = Physics.Raycast(view.position, view.forward, out var aimHit, rifle.Range, hitMask, QueryTriggerInteraction.Ignore) ? aimHit.point : view.position + view.forward * rifle.Range;
+                Assert.Less(Vector3.Angle(rifle.Muzzle.forward, onCrosshair - rifle.Muzzle.position), 3, "The visible rifle must point at what the crosshair is on.");
+                Assert.AreEqual(1.19f, rifle.transform.lossyScale.x, .02f, "Hùng carries the AK at Nam's size, not scaled by his FBX armature.");
                 var grip = mission.player.GetComponent<HungPlayerGrip>(); grip.enabled = false;
                 var posedActor = Actor(mission.player.gameObject); posedActor.enabled = false;
                 Frame(mission, mission.player.forward); Elbows(posedActor); yield return Photo("06-aim"); posedActor.enabled = true; grip.enabled = true;
