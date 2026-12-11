@@ -157,10 +157,10 @@ namespace ShadowVale.Map01
         {
             if (director.AwaitingArrival) return "Đi theo các dấu > sáng trên mặt đường tới điểm hướng dẫn.";
             return director.Step switch {
-                TutorialStep.Move => "Đi theo dấu >. Di chuột để xoay góc nhìn.",
-                TutorialStep.Sprint => "Nhấn một lần để bật chạy nhanh. Nhấn lại để tắt.",
-                TutorialStep.Crouch => "Nhấn một lần để khom. Nhấn lại để đứng lên.",
-                TutorialStep.Weapons => "Phím 1: súng  ·  Phím 2: dao",
+                TutorialStep.Briefing => "Chỉ huy đứng cạnh bàn nhiệm vụ ở cuối hầm.",
+                TutorialStep.LeaveBase => "Shift: nhấn một lần để bật chạy nhanh, nhấn lại để tắt. Chạy tốn thể lực.",
+                TutorialStep.EnemyZone => "Ctrl: nhấn một lần để khom, nhấn lại để đứng. Khom: tiếng chân vang 3 m · đi thường 9 m · chạy 16 m.",
+                TutorialStep.Weapons => "Phím 1: súng  ·  Phím 3: dao",
                 TutorialStep.Shoot => "Giữ chuột phải để ngắm  ·  Chuột trái để bắn  ·  R nạp đạn",
                 TutorialStep.Heal => "Dùng băng để hồi lượng máu đã mất.",
                 TutorialStep.Squad => "Tận dụng chỗ nấp và các thao tác vừa học.",

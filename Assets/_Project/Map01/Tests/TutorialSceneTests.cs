@@ -19,7 +19,7 @@ namespace ShadowVale.Map01.Tests
         private const string Scene = "Assets/_Project/Scenes/Maps/Map00_Tutorial.unity";
         private static IEnumerator WaitForTutorial()
         {
-            double deadline = Time.realtimeSinceStartupAsDouble + 20; // the mangrove Map 1 copy loads slower from the menu
+            double deadline = Time.realtimeSinceStartupAsDouble + 60; // the mangrove Map 1 copy loads slower from the menu (27–42 s after other tests, 11/12)
             while (Time.realtimeSinceStartupAsDouble < deadline) {
                 var director = Object.FindFirstObjectByType<TutorialDirector>();
                 var mission = director != null ? director.GetComponent<Map01Mission>() : null;
@@ -31,7 +31,7 @@ namespace ShadowVale.Map01.Tests
         private static void StartLesson(TutorialDirector director, TutorialStep step)
         {
             var mission = director.GetComponent<Map01Mission>(); var body = mission.player.GetComponent<CharacterController>();
-            body.enabled = false; mission.player.position = director.lessonStarts[(int)step].position; body.enabled = true;
+            body.enabled = false; mission.player.position = director.LessonStart(step); body.enabled = true;
             typeof(TutorialDirector).GetMethod("BeginStep", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(director, new object[] { step });
             // Gameplay fixtures start after the camera introduction. Presentation tests
             // exercise the complete pan, pause, retry and return to player control.

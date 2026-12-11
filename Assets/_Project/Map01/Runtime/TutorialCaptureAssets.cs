@@ -25,6 +25,11 @@ namespace ShadowVale.Map01
         public AnimationClip guardIdle, enemyShove, enemySmash, enemyRunStop, enemyDrag;
         // 11/12 round 3 (Blender): the gunman raises, aims and fires (TT_NgamBan); Hùng runs clutching the shot arm (HT_ChayOmTay).
         public AnimationClip enemyAimFire, hitRun;
+        /// <summary>Mission 0 (11/12): the allied commander at the briefing table, Map 1's opening clips.</summary>
+        public AnimationClip commanderIdle, commanderTalk, commanderPoint;
+        /// <summary>Mission 0 (11/12): Hùng stands at ease (rifle lowered across the body, muzzle down-left) while the
+        /// commander talks — Nam's clip Nam_Rifle_AtEase, built in Blender (`chuyen_dong\Nam_NghiSung_11-12.blend`).</summary>
+        public AnimationClip hungAtEase;
         public UnityEngine.Rendering.VolumeProfile concussionProfile;
         public FootMesh[] footMeshes;
         public static TutorialCaptureAssets Load() => Resources.Load<TutorialCaptureAssets>("TutorialCapture");

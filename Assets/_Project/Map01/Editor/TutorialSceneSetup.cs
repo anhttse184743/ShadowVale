@@ -33,7 +33,9 @@ namespace ShadowVale.Map01.Editor
             public Vector3[] trail;
             public float[] lessonAt = { 3, 14, 32, 56, 80, 106, 122, 142 };
             public float knifeGuardAt = 94.5f, knifeBushBack = 3.3f, shootingGuardAt = 113, shootingGuardSide = 2, corridorStep = 4;
-            public float[] squadAt = { 151, 149, 153 }, squadSide = { -2, 1.5f, -.5f };
+            // 11/12: moved from 149–153 m (up to 2 m into the mangrove) to 155–159 m on the trail by the bridge ramp: at the old
+            // spots no camera position saw all three past the foliage (TutorialPresentationTests target introduction).
+            public float[] squadAt = { 157, 155, 159 }, squadSide = { 0, 1, -1 };
             public bool FollowsTrail => trail != null && trail.Length > 1;
             public Layout()
             {
@@ -161,6 +163,25 @@ namespace ShadowVale.Map01.Editor
             Debug.Log($"[Tutorial] Ready: original shelter → wooden jetty, cargo on deck, escape towards shelter; scenery retained. {report}");
         }
 
+        /// <summary>11/12: re-resolve the metres-along-the-trail spots in tutorial_layout.json (e.g. after editing squadAt /
+        /// squadSide) against the trail stored in the JSON, then refresh the Root prefab. No Map 1 copy. Idempotent.</summary>
+        public static void ReapplyTrailLayoutHeadless()
+        {
+            var layout = JsonUtility.FromJson<Layout>(File.ReadAllText(LayoutPath));
+            if (!layout.FollowsTrail) throw new InvalidOperationException("tutorial_layout.json has no stored trail.");
+            TutorialTrailRoute.Resolve(layout, layout.trail);
+            File.WriteAllText(LayoutPath, JsonUtility.ToJson(layout, true));
+            RefreshRootHeadless();
+        }
+        /// <summary>11/12: refresh the film/briefing clips and the Root prefab (boundary) without re-copying Map 1. Idempotent.</summary>
+        public static void RefreshRootHeadless()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            TutorialCaptureSetup.BuildAssets();
+            Physics.SyncTransforms();
+            ApplyLayoutToPrefab();
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+        }
         [MenuItem("ShadowVale/Tutorial/Áp dụng toạ độ JSON vào Tutorial Root", priority = 21)]
         public static void ApplyLayoutToPrefab()
         {

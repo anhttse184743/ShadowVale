@@ -34,7 +34,7 @@ namespace ShadowVale.Map01.Tests
         private static IEnumerator GoTo(TutorialDirector d, TutorialStep step)
         {
             var mission = d.GetComponent<Map01Mission>(); var body = mission.player.GetComponent<CharacterController>();
-            body.enabled = false; mission.player.position = d.lessonStarts[(int)step].position; body.enabled = true;
+            body.enabled = false; mission.player.position = d.LessonStart(step); body.enabled = true;
             d.GetComponent<TutorialTimeControl>().SetSlow(false);
             float settle = Time.unscaledTime + .9f;
             while (Time.unscaledTime < settle) yield return null;
@@ -77,7 +77,7 @@ namespace ShadowVale.Map01.Tests
                 Assert.Less(Vector3.Distance(cameraPosition, m.gameCamera.transform.position), .08f); Assert.Less(Quaternion.Angle(cameraRotation, m.gameCamera.transform.rotation), .5f);
                 Assert.That(m.gameCamera.fieldOfView, Is.EqualTo(fov).Within(.5f));
                 yield return null; Assert.IsTrue(ui.transform.Find("Hint").gameObject.activeSelf);
-                Begin(d, TutorialStep.Move); // End this lesson before AI begins practice.
+                Begin(d, TutorialStep.LeaveBase); // End this lesson before AI begins practice.
             }
             Assert.AreEqual(TutorialDirector.SceneName, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             yield return new ExitPlayMode();
@@ -96,7 +96,7 @@ namespace ShadowVale.Map01.Tests
             m.SetPaused(false); d.RetryStep(); Assert.IsTrue(d.RevealingTargets); Assert.Less(d.RevealProgress, .1f);
             d.Fail("Reveal cleanup check"); Assert.IsFalse(d.RevealingTargets); Assert.IsFalse(m.Cinematic); Assert.IsTrue(m.gameCamera.GetComponent<ThirdPersonCamera>().enabled);
             d.RetryStep(); Assert.IsTrue(d.RevealingTargets);
-            Begin(d, TutorialStep.Move); Assert.IsFalse(d.RevealingTargets); Assert.IsFalse(m.Cinematic);
+            Begin(d, TutorialStep.LeaveBase); Assert.IsFalse(d.RevealingTargets); Assert.IsFalse(m.Cinematic);
             for (int i = 0; i < 6; i++) yield return null;
             Assert.IsFalse(m.Cinematic); Assert.IsTrue(m.gameCamera.GetComponent<ThirdPersonCamera>().enabled);
             Assert.AreEqual(TutorialDirector.SceneName, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);

@@ -72,6 +72,11 @@ namespace ShadowVale.Map01.Editor
             assets.enemyRunStop = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.RunStop + ".fbx");
             assets.enemyDrag = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.Drag + ".fbx");
             assets.enemyAimFire = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.AimFire + ".fbx");
+            assets.commanderIdle = Clip(folder + "Generated/Idle_Tuned.anim");
+            assets.commanderTalk = Clip("Assets/_Project/Art/cutsence/Talking.fbx");
+            assets.commanderPoint = Clip("Assets/_Project/Art/cutsence/Pointing.fbx");
+            assets.hungAtEase = AssetDatabase.LoadAllAssetsAtPath(TutorialAtEaseClipInstall.Path).OfType<AnimationClip>()
+                .FirstOrDefault(c => c.name == TutorialAtEaseClipInstall.Name);   // optional: briefing keeps the carry without it
             assets.concussionProfile = BuildConcussion();
             assets.footMeshes = BuildFootContacts();
             EditorUtility.SetDirty(assets); AssetDatabase.SaveAssets();

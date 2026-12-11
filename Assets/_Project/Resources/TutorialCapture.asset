@@ -28,6 +28,10 @@ MonoBehaviour:
   enemyDrag: {fileID: -623603649343465320, guid: 36ec40a7076702f44a0ac2ac04b0588f, type: 3}
   enemyAimFire: {fileID: -623603649343465320, guid: 94c0182b74f0e62438e46dfda8d488ac, type: 3}
   hitRun: {fileID: -623603649343465320, guid: 1828077442bd93f4684fc13a20eb608d, type: 3}
+  commanderIdle: {fileID: 7400000, guid: 056bc6ae1dbcee3439a2a8c923225f28, type: 2}
+  commanderTalk: {fileID: -203655887218126122, guid: 33e95fe0e9bed664bac54458b3cf41ca, type: 3}
+  commanderPoint: {fileID: -623603649343465320, guid: dcf7cc4229e537e44ada9f50df670db6, type: 3}
+  hungAtEase: {fileID: -623603649343465320, guid: e75ede8434f1e1d43bd873f6d3379d6f, type: 3}
   concussionProfile: {fileID: 11400000, guid: 96336c38d0f58274aa5df6156ca27de9, type: 2}
   footMeshes:
   - rendererPath: Sau_TrongSo_v28_THU

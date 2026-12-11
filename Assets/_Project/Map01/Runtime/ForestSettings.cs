@@ -35,6 +35,8 @@ namespace ShadowVale.Map01
         public ForestIngredient[] startingItems;
         public float tutorialSlowScale = .2f, tutorialPulseSeconds = 1.1f;
         public float tutorialSprintDistance = 8, tutorialCrouchDistance = 4, tutorialScanSeconds = 2;
+        /// <summary>Tutorial mission 2 (11/12): metres to cross the tidal flat sneaking, with no loud step.</summary>
+        public float tutorialQuietDistance = 12;
         public float tutorialScanRange = 45, tutorialScanAngle = 15, tutorialPracticeDamage = 25;
         public float tutorialCaptureNoise = 35;
         public int tutorialMagazine = 10;

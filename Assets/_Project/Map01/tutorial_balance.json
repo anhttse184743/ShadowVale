@@ -54,6 +54,7 @@
   "tutorialPulseSeconds": 1.1,
   "tutorialSprintDistance": 8,
   "tutorialCrouchDistance": 4,
+  "tutorialQuietDistance": 12,
   "tutorialScanSeconds": 2,
   "tutorialScanRange": 45,
   "tutorialScanAngle": 15,

@@ -92,7 +92,8 @@ namespace ShadowVale.Map01
             if (!director.Failed && wasFailed) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             wasFailed = director.Failed;
             key.text = director.KeyLabel; instruction.text = director.Instruction;
-            lesson.text = $"<b>HƯỚNG DẪN {(int)director.Step + 1}/11</b> · {director.LessonTitle}";
+            lesson.text = director.Step == TutorialStep.Briefing ? $"<b>{TutorialDirector.MissionName.ToUpperInvariant()}</b> · {director.LessonTitle}"
+                : $"<b>NHIỆM VỤ {Mathf.Min((int)director.Step, TutorialDirector.MissionCount)}/{TutorialDirector.MissionCount}</b> · {director.LessonTitle}";
             float period = Mathf.Max(.2f, mission.Settings?.tutorialPulseSeconds ?? 1.1f);
             float light = director.CuePending ? .5f + .5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / period) : 0;
             UpdateControls(light);

@@ -189,7 +189,9 @@ namespace ShadowVale.Map01
             hungPose.Play(clips.hitRun ?? clips.run ?? runClip); hungPose.Rate(.72f); PlayGunman(clips.enemyRun);
             // The bridge guard steps into him: the shove starts so that the rifle meets Hùng as the collision shot ends.
             yield return Beat(Shot.WoundedRun, 1.9f, p => {
-                Chase(Mathf.Lerp(10.8f, 14f, p), Mathf.Lerp(5.1f, 4.1f, Mathf.SmoothStep(0, 1, p)));
+                // He sets off from where the run-stop left him (10.2 - 4.5 + 1.2 = 6.9 m, i.e. 3.9 m behind Hùng at 10.8):
+                // the old 5.1 m start gap jumped him 1.2 m back on the cut (TutorialPresentationTests pursuer check).
+                Chase(Mathf.Lerp(10.8f, 14f, p), Mathf.Lerp(3.9f, 4.1f, Mathf.SmoothStep(0, 1, p)));
                 if (ShotElapsed >= 1.9f + .75f - ShoveContact) PlayBlocker(clips.enemyShove);
             });
             yield return Beat(Shot.Collision, .75f, p => Chase(Mathf.Lerp(14f, 14.6f, Mathf.SmoothStep(0, 1, p)), 4.1f));

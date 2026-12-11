@@ -108,16 +108,44 @@ namespace ShadowVale.Map01.Editor
             bool Clear(Vector3 p) { Project(route, p, out float off); return off >= l.routeHalfWidth - 1.5f; }
             left = left.Where((p, i) => i == 0 || i == left.Count - 1 || Clear(p)).ToList();
             right = right.Where((p, i) => i == 0 || i == right.Count - 1 || Clear(p)).ToList();
+            void Box(Vector3 a, Vector3 b, float bottom)
+            {
+                const float top = 23;
+                var go = new GameObject("Tutorial boundary", typeof(BoxCollider)); go.transform.SetParent(parent);
+                go.transform.SetPositionAndRotation(new Vector3((a.x + b.x) / 2, (bottom + top) / 2, (a.z + b.z) / 2), Quaternion.LookRotation(Flat(b - a)));
+                go.GetComponent<BoxCollider>().size = new Vector3(.5f, top - bottom, Flat(b - a).magnitude + .5f);
+            }
+            // 11/12 (mission 0): the corridor's west wall crosses the underground shelter. Over the shelter's rooms the wall
+            // starts just above their ceiling, so Hùng can walk from the briefing table to the door; above ground it still closes.
             void Wall(Vector3 a, Vector3 b)
             {
-                var go = new GameObject("Tutorial boundary", typeof(BoxCollider)); go.transform.SetParent(parent);
-                go.transform.SetPositionAndRotation(new Vector3((a.x + b.x) / 2, 8, (a.z + b.z) / 2), Quaternion.LookRotation(Flat(b - a)));
-                go.GetComponent<BoxCollider>().size = new Vector3(.5f, 30, Flat(b - a).magnitude + .5f);
+                int n = Mathf.Max(1, Mathf.CeilToInt(Flat(b - a).magnitude / .5f));
+                int runStart = 0; float? runCeiling = CeilingOver(Vector3.Lerp(a, b, .5f / n));
+                for (int i = 1; i <= n; i++) {
+                    float? c = i < n ? CeilingOver(Vector3.Lerp(a, b, (i + .5f) / n)) : null;
+                    if (i < n && c.HasValue == runCeiling.HasValue) { if (c.HasValue) runCeiling = Mathf.Max(runCeiling.Value, c.Value); continue; }
+                    Box(Vector3.Lerp(a, b, runStart / (float)n), Vector3.Lerp(a, b, i / (float)n), runCeiling.HasValue ? runCeiling.Value + .05f : -7);
+                    runStart = i; runCeiling = c;
+                }
                 fence(parent, a, b);
             }
             for (int i = 1; i < left.Count; i++) { Wall(left[i - 1], left[i]); Wall(right[i - 1], right[i]); }
             Wall(left[0], right[0]); Wall(left[left.Count - 1], right[right.Count - 1]);
             ExcludeOutside(parent, l, left, right);
+        }
+
+        /// <summary>The shelter ceiling height above p when p lies over one of the shelter's rooms (floor at the commander's
+        /// level, roof of the shelter overhead), else null.</summary>
+        static float? CeilingOver(Vector3 p)
+        {
+            var post = Object.FindFirstObjectByType<Map01Mission>()?.alliedCommanderPost;
+            if (post == null || post.parent == null) return null;
+            var shelter = post.parent; var origin = new Vector3(p.x, post.position.y + .8f, p.z);
+            bool Mine(RaycastHit h) => h.collider.transform.IsChildOf(shelter);
+            var floor = Physics.RaycastAll(origin, Vector3.down, 1.4f, ~0, QueryTriggerInteraction.Ignore).Where(Mine).ToArray();
+            var roof = Physics.RaycastAll(origin, Vector3.up, 4f, ~0, QueryTriggerInteraction.Ignore).Where(Mine).ToArray();
+            if (floor.Length == 0 || roof.Length == 0) return null;
+            return roof.Min(h => h.point.y);
         }
 
         static Vector3 Right(Vector3[] route, float distance, float window) => Vector3.Cross(Vector3.up, Forward(route, distance, window));

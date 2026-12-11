@@ -69,9 +69,17 @@ namespace ShadowVale.Map01
             float distance = Mathf.Max(4.6f, radius * 2 + 3);
             var best = focus - towardPlayer * distance + Vector3.up * 2;
             int bestVisible = -1;
+            // The original ring first (player side preferred), then, for the squad in the mangrove along the escort trail
+            // (11/12), a wider search: every 22.5 deg, nearer/farther and higher, until one spot sees every target.
+            var candidates = new System.Collections.Generic.List<Vector3>();
             foreach (float height in new[] { 1.1f, 2f, 3.2f })
-            foreach (float angle in new[] { 150f, -150f, 110f, -110f, 70f, -70f, 0f, 180f }) {
-                var eye = focus + Quaternion.AngleAxis(angle, Vector3.up) * towardPlayer * distance + Vector3.up * (height + radius * .25f);
+            foreach (float angle in new[] { 150f, -150f, 110f, -110f, 70f, -70f, 0f, 180f })
+                candidates.Add(focus + Quaternion.AngleAxis(angle, Vector3.up) * towardPlayer * distance + Vector3.up * (height + radius * .25f));
+            foreach (float scale in new[] { 1f, .8f, 1.3f, 1.7f })
+            foreach (float height in new[] { 2f, 3.2f, 4.5f, 6f })
+            for (int a = 0; a < 16; a++)
+                candidates.Add(focus + Quaternion.AngleAxis(a * 22.5f, Vector3.up) * towardPlayer * Mathf.Max(4.6f, distance * scale) + Vector3.up * (height + radius * .25f));
+            foreach (var eye in candidates) {
                 int visible = 0;
                 foreach (var target in targets) {
                     var chest = target.position + Vector3.up * 1.15f; var ray = eye - chest;
@@ -84,6 +92,7 @@ namespace ShadowVale.Map01
                 if (visible > bestVisible) { bestVisible = visible; best = eye; }
                 if (visible == targets.Length) return eye;
             }
+            Debug.LogWarning($"[Tutorial] Target reveal: no vantage sees all {targets.Length} targets of {Step} past cover; best sees {bestVisible} ({candidates.Count} tried).");
             return best;
         }
         private void FinishTargetReveal()
