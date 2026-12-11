@@ -105,6 +105,12 @@ namespace ShadowVale.Map01
             foreach (var enemy in AllEnemies()) { enemy.gameObject.SetActive(true); enemy.BindMission(mission); mission.Noise.Unregister(enemy); enemy.gameObject.SetActive(false); }
             BeginStep(hasBriefing ? TutorialStep.Briefing : TutorialStep.LeaveBase);
         }
+        /// <summary>
+        /// How close to a lesson marker counts as arrived. The scouting spot is on the jetty deck 4.4 m past the dry-branch
+        /// trap (trigger 1.3 m deep): arriving at 5 m left Hùng standing inside the trap, so lowering the binoculars started the
+        /// capture at once, with no walk back (bot playthrough 12/12). On the deck he must reach the marker itself.
+        /// </summary>
+        public static float ArrivalRadius(TutorialStep step) => step == TutorialStep.Scout ? 2f : 5f;
         /// <summary>Where a mission starts: the briefing beside the commander, mission 1 just outside the shelter door
         /// (Lesson 0), the rest at their own Lesson anchor (Lesson 1, 14 m up the trail, is mission 1's waymark).</summary>
         public Vector3 LessonStart(TutorialStep step) => step == TutorialStep.Briefing && briefingSpot != null ? briefingSpot.position
@@ -238,7 +244,7 @@ namespace ShadowVale.Map01
                 // The knife guard hears a walking step from 9 m: tell the player to sneak before he is in earshot.
                 if (Step == TutorialStep.StoneKnife) { KeyLabel = "CTRL"; Instruction = "Khom người rồi đi lén tới — lính nghe được tiếng chân"; }
                 else { KeyLabel = "W A S D"; Instruction = "Đi tới dấu chỉ dẫn để học thao tác tiếp theo"; }
-                if (Vector3.Distance(mission.player.position, LessonStart(Step)) <= 5f) PrepareLesson();
+                if (Vector3.Distance(mission.player.position, LessonStart(Step)) <= ArrivalRadius(Step)) PrepareLesson();
                 return;
             }
             float travel = Vector3.ProjectOnPlane(mission.player.position - lastPosition, Vector3.up).magnitude;

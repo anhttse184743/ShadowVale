@@ -130,6 +130,10 @@ namespace ShadowVale.Map01
                 if (hungPose == null) return;   // only undo what AtEase(true) did
                 hungPose?.Dispose(); hungPose = null;
                 if (mission.ModernPlayer != null) mission.ModernPlayer.enabled = true;
+                // Handing the controller back resets every Animator parameter (Weapon = 0 = unarmed): without this Hùng ran
+                // missions 1–2 on the unarmed locomotion, AK dangling from his right hand, until a weapon switch (12/12).
+                // Every other cutscene that lends the Animator out restores it the same way.
+                mission.ModernCombat?.RestoreAfterCinematic();
             }
         }
         // The pose player takes Hùng's Animator controller away, so HungPlayerGrip stands down (it skips cinematic

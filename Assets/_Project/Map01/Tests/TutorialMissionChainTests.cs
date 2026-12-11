@@ -105,6 +105,14 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(d.HungAtEase, "Back to the carry after the briefing.");
             Assert.IsTrue(mission.ModernPlayer.enabled, "Control returns after the briefing.");
             Assert.IsNotNull(actor.runtimeAnimatorController, "The pose player hands the Animator back.");
+            // 12/12: handing the controller back reset Weapon to 0, so Hùng ran missions 1–2 on the unarmed clips with the
+            // AK in one hand. The rifle carry (both hands) must be back.
+            Assert.AreEqual((int)ShadowVale.Gameplay.Combat.WeaponKind.Rifle, actor.GetInteger("Weapon"), "The Animator knows he holds the AK again.");
+            yield return WaitGameSeconds(.5f);
+            float carryGap = Vector3.Distance(LeftPalm(actor.GetBoneTransform(HumanBodyBones.LeftHand)),
+                rifle.transform.TransformPoint(new Vector3(-.08f, -.026f, .331f)));
+            Debug.Log($"[AtEase] after briefing: Weapon={actor.GetInteger("Weapon")}, left palm to handguard {carryGap * 100:F1} cm");
+            Assert.Less(carryGap, .08f, $"Both hands on the AK after the briefing (left palm {carryGap * 100:F1} cm from the handguard).");
             yield return Until(IsLeaveBase, 4, "The briefing advances to mission 1.");
             StringAssert.Contains("1/9: Rời căn cứ", d.ObjectiveText);
             Assert.IsTrue(d.AwaitingArrival, "Mission 1 starts outside the shelter door.");
@@ -152,6 +160,25 @@ namespace ShadowVale.Map01.Tests
                 Assert.IsNotEmpty(TutorialDirector.Opener(step), step.ToString());
             Assert.IsNull(TutorialDirector.Opener(TutorialStep.Briefing));
             Assert.AreEqual(3, TutorialDirector.BriefingLines.Length);
+        }
+
+        /// <summary>12/12: arriving at the scouting marker must leave Hùng outside the dry-branch trap, or lowering the
+        /// binoculars starts the capture at once with no walk back.</summary>
+        [Test]
+        public void ArrivingAtTheScoutingSpotStaysClearOfTheBranchTrap()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map00_Tutorial.unity");
+            var director = Object.FindFirstObjectByType<TutorialDirector>(FindObjectsInactive.Include);
+            var trap = director.noiseTrap.GetComponent<BoxCollider>();
+            var scout = director.LessonStart(TutorialStep.Scout);
+            // Distance in the trap's horizontal plane from the marker to the box (local space, size scaled to metres).
+            var local = trap.transform.InverseTransformPoint(scout) - trap.center;
+            var half = trap.size * .5f;
+            var outside = new Vector3(Mathf.Max(0, Mathf.Abs(local.x) - half.x), 0, Mathf.Max(0, Mathf.Abs(local.z) - half.z));
+            float gap = Vector3.Scale(outside, trap.transform.lossyScale).magnitude;
+            float radius = TutorialDirector.ArrivalRadius(TutorialStep.Scout);
+            TestContext.WriteLine($"[ScoutTrap] marker→trap box {gap:F2} m, arrival radius {radius:F1} m");
+            Assert.Greater(gap, radius + .5f, "Hùng (0.35 m radius) can stand anywhere in the arrival circle without touching the trap.");
         }
     }
 }
