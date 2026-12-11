@@ -19,7 +19,7 @@ namespace ShadowVale.Map01
     public sealed class Map01SightCover : MonoBehaviour, ISightOccluder
     {
         [Tooltip("Plants lower than this (ground grass) hide nothing.")]
-        [SerializeField] private float minHeight = .9f;
+        [SerializeField] private float minHeight = DefaultMinHeight;
         [Tooltip("Taller than this is a tree: only its crown hides, the trunk blocks through physics.")]
         [SerializeField] private float treeHeight = 4f;
         [Tooltip("Share of a plant's footprint that is dense enough to hide behind.")]
@@ -44,11 +44,9 @@ namespace ShadowVale.Map01
             {
                 var lods = group.GetLODs();
                 if (lods.Length == 0) continue;
-                Bounds? bounds = null;
-                foreach (var r in lods[0].renderers)
-                    if (r != null) { if (bounds == null) bounds = r.bounds; else { var b = bounds.Value; b.Encapsulate(r.bounds); bounds = b; } }
-                if (bounds == null) continue;
-                var box = bounds.Value;
+                // A plant the published map layout hid (MapLayout) no longer hides anyone.
+                if (MapLayout.AllHidden(lods[0].renderers)) continue;
+                if (!NearBounds(group, out var box)) continue;
                 float height = box.size.y;
                 if (height < minHeight) continue;
                 bool tree = height > treeHeight;
@@ -60,6 +58,30 @@ namespace ShadowVale.Map01
                 });
             }
         }
+
+        /// <summary>The bounds of a LOD group's nearest level, or false if it has no renderer.</summary>
+        private static bool NearBounds(LODGroup group, out Bounds box)
+        {
+            box = default;
+            var lods = group.GetLODs();
+            if (lods.Length == 0) return false;
+            bool any = false;
+            foreach (var r in lods[0].renderers)
+            {
+                if (r == null) continue;
+                if (!any) { box = r.bounds; any = true; }
+                else box.Encapsulate(r.bounds);
+            }
+            return any;
+        }
+
+        /// <summary>
+        /// True if this plant hides what is behind it under the default settings: the rule Build uses, shared
+        /// with the map layout export so the web can mark which groups change what guards see.
+        /// </summary>
+        public static bool IsSightCover(LODGroup group) => group != null && NearBounds(group, out var box) && box.size.y >= DefaultMinHeight;
+
+        public const float DefaultMinHeight = .9f;
 
         private void Add(Cover cover)
         {

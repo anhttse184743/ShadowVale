@@ -146195,6 +146195,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6605172330987266197, guid: e0d295a97116cee4cba1fad430c3e344, type: 3}
   m_PrefabInstance: {fileID: 327371867}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &327578864
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 327578865}
+  - component: {fileID: 327578866}
+  m_Layer: 0
+  m_Name: m1_grass_ce
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &327578865
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327578864}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &327578866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327578864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_grass_ce
+  displayName: "Grass \xB7 East (85, 12)"
+  members:
+  - {fileID: 846894416}
+  - {fileID: 637652220}
+  - {fileID: 1159271012}
+  - {fileID: 357412645}
 --- !u!1 &327715279
 GameObject:
   m_ObjectHideFlags: 0
@@ -160928,6 +160979,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3519183957324241930, guid: d125efe821eefc4438edde4bf078d26a, type: 3}
   m_PrefabInstance: {fileID: 358130503}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &358392690
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 358392691}
+  - component: {fileID: 358392692}
+  m_Layer: 0
+  m_Name: m1_fern_ce
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &358392691
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 358392690}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &358392692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 358392690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_ce
+  displayName: "Ferns \xB7 East (104, 16)"
+  members:
+  - {fileID: 1886202923}
+  - {fileID: 131049993}
+  - {fileID: 601641530}
+  - {fileID: 513943709}
+  - {fileID: 241972281}
 --- !u!1001 &358444646
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -229163,6 +229266,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3980491262971362269, guid: 1f041a68bd0c34e488bfcf4efb6f1df9, type: 3}
   m_PrefabInstance: {fileID: 504982972}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &505000780
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 505000781}
+  - component: {fileID: 505000782}
+  m_Layer: 0
+  m_Name: m1_fern_sw_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &505000781
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505000780}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &505000782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505000780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_sw_2
+  displayName: "Ferns \xB7 Southwest (-38, -44)"
+  members:
+  - {fileID: 1875548280}
+  - {fileID: 606302493}
+  - {fileID: 913706759}
+  - {fileID: 1358533938}
+  - {fileID: 1009243570}
+  - {fileID: 439841304}
 --- !u!1001 &505363850
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -230460,6 +230616,53 @@ MonoBehaviour:
   used: 0
   items: []
   restockSeconds: 0
+--- !u!1 &509210426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 509210427}
+  m_Layer: 0
+  m_Name: _LayoutGroups
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &509210427
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509210426}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 851711735}
+  - {fileID: 1123252970}
+  - {fileID: 919375154}
+  - {fileID: 327578865}
+  - {fileID: 358392691}
+  - {fileID: 601547324}
+  - {fileID: 1888136374}
+  - {fileID: 706058545}
+  - {fileID: 1683639624}
+  - {fileID: 505000781}
+  - {fileID: 1030550819}
+  - {fileID: 755790246}
+  - {fileID: 924427277}
+  - {fileID: 1726527445}
+  - {fileID: 1111120200}
+  - {fileID: 1173093511}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &509237569
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -273700,6 +273903,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3980491262971362269, guid: 1f041a68bd0c34e488bfcf4efb6f1df9, type: 3}
   m_PrefabInstance: {fileID: 601295889}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &601547323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 601547324}
+  - component: {fileID: 601547325}
+  m_Layer: 0
+  m_Name: m1_fern_cw_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &601547324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 601547323}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &601547325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 601547323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_cw_2
+  displayName: "Ferns \xB7 West (-127, -16)"
+  members:
+  - {fileID: 968584757}
+  - {fileID: 1628799132}
+  - {fileID: 1083088120}
+  - {fileID: 1788238874}
+  - {fileID: 2069127927}
+  - {fileID: 789197551}
 --- !u!1001 &601641529
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -323400,6 +323656,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3980491262971362269, guid: 1f041a68bd0c34e488bfcf4efb6f1df9, type: 3}
   m_PrefabInstance: {fileID: 705650121}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &706058544
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 706058545}
+  - component: {fileID: 706058546}
+  m_Layer: 0
+  m_Name: m1_fern_c
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &706058545
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706058544}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &706058546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706058544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_c
+  displayName: "Ferns \xB7 Centre (18, -12)"
+  members:
+  - {fileID: 1981473686}
+  - {fileID: 1074510313}
+  - {fileID: 451156472}
+  - {fileID: 1944484120}
+  - {fileID: 1938145905}
+  - {fileID: 1640712436}
 --- !u!1 &706136750
 GameObject:
   m_ObjectHideFlags: 0
@@ -345356,6 +345665,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3519183957324241930, guid: d125efe821eefc4438edde4bf078d26a, type: 3}
   m_PrefabInstance: {fileID: 755643430}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &755790245
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 755790246}
+  - component: {fileID: 755790247}
+  m_Layer: 0
+  m_Name: m1_fern_s_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &755790246
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755790245}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &755790247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755790245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_s_2
+  displayName: "Ferns \xB7 South (22, -47)"
+  members:
+  - {fileID: 2133874067}
+  - {fileID: 1538264487}
+  - {fileID: 610459746}
+  - {fileID: 1541976475}
 --- !u!1 &756346352
 GameObject:
   m_ObjectHideFlags: 0
@@ -386035,6 +386395,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5852131391776835673, guid: 109984e93c247fd4b9ea0e29584b7ca2, type: 3}
   m_PrefabInstance: {fileID: 851366858}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &851711734
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 851711735}
+  - component: {fileID: 851711736}
+  m_Layer: 0
+  m_Name: m1_fern_nw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &851711735
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851711734}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &851711736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851711734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_nw
+  displayName: "Ferns \xB7 Northwest (-70, 77)"
+  members:
+  - {fileID: 36723804}
+  - {fileID: 1777898546}
+  - {fileID: 946473577}
+  - {fileID: 303218882}
 --- !u!1001 &851973974
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -418584,6 +418995,61 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1605499711592748378, guid: 86e6705de4a8b8f43bc6ce1c9bfc3b70, type: 3}
   m_PrefabInstance: {fileID: 919364880}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &919375153
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 919375154}
+  - component: {fileID: 919375155}
+  m_Layer: 0
+  m_Name: m1_fern_cw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &919375154
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919375153}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &919375155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919375153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_cw
+  displayName: "Ferns \xB7 West (-100, 18)"
+  members:
+  - {fileID: 1785425197}
+  - {fileID: 966868011}
+  - {fileID: 1399774704}
+  - {fileID: 1664457533}
+  - {fileID: 105192911}
+  - {fileID: 499979644}
+  - {fileID: 1696704790}
+  - {fileID: 79182552}
 --- !u!1 &919486666
 GameObject:
   m_ObjectHideFlags: 0
@@ -420258,6 +420724,57 @@ MonoBehaviour:
   used: 0
   items: []
   restockSeconds: 0
+--- !u!1 &924427276
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 924427277}
+  - component: {fileID: 924427278}
+  m_Layer: 0
+  m_Name: m1_fern_sw_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &924427277
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 924427276}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &924427278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 924427276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_sw_3
+  displayName: "Ferns \xB7 Southwest (-94, -76)"
+  members:
+  - {fileID: 162313171}
+  - {fileID: 752055655}
+  - {fileID: 46744141}
+  - {fileID: 572187203}
 --- !u!1 &924947404
 GameObject:
   m_ObjectHideFlags: 0
@@ -466906,6 +467423,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3519183957324241930, guid: d125efe821eefc4438edde4bf078d26a, type: 3}
   m_PrefabInstance: {fileID: 1030475721}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1030550818
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1030550819}
+  - component: {fileID: 1030550820}
+  m_Layer: 0
+  m_Name: m1_fern_s
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1030550819
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030550818}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1030550820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030550818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_s
+  displayName: "Ferns \xB7 South (-21, -53)"
+  members:
+  - {fileID: 246833154}
+  - {fileID: 1257716505}
+  - {fileID: 1968077226}
+  - {fileID: 1800958011}
 --- !u!65 &1031180393
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -507004,6 +507572,58 @@ MonoBehaviour:
   onRespawned:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &1111120199
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1111120200}
+  - component: {fileID: 1111120201}
+  m_Layer: 0
+  m_Name: m1_fern_se
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1111120200
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1111120199}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1111120201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1111120199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_se
+  displayName: "Ferns \xB7 Southeast (126, -68)"
+  members:
+  - {fileID: 576128282}
+  - {fileID: 1907273553}
+  - {fileID: 1619087188}
+  - {fileID: 611449454}
+  - {fileID: 1778723810}
 --- !u!1001 &1111185973
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -512326,6 +512946,57 @@ MonoBehaviour:
   used: 0
   items: []
   restockSeconds: 0
+--- !u!1 &1123252969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1123252970}
+  - component: {fileID: 1123252971}
+  m_Layer: 0
+  m_Name: m1_fern_n
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1123252970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123252969}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1123252971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123252969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_n
+  displayName: "Ferns \xB7 North (-4, 50)"
+  members:
+  - {fileID: 112530133}
+  - {fileID: 326267713}
+  - {fileID: 611137326}
+  - {fileID: 636694725}
 --- !u!1001 &1123428881
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -535977,6 +536648,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3048964477132326566, guid: e7e8a3e65b68b3545aadd71955629f8b, type: 3}
   m_PrefabInstance: {fileID: 1172800572}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1173093510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1173093511}
+  - component: {fileID: 1173093512}
+  m_Layer: 0
+  m_Name: m1_fern_s_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1173093511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1173093510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1173093512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1173093510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_s_3
+  displayName: "Ferns \xB7 South (-17, -103)"
+  members:
+  - {fileID: 1245289509}
+  - {fileID: 1761272712}
+  - {fileID: 768606663}
+  - {fileID: 1935505797}
+  - {fileID: 2013747178}
+  - {fileID: 1254875734}
+  - {fileID: 2088602300}
+  - {fileID: 1234269630}
+  - {fileID: 476198007}
 --- !u!1 &1173156642
 GameObject:
   m_ObjectHideFlags: 0
@@ -767389,6 +768116,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3980491262971362269, guid: 1f041a68bd0c34e488bfcf4efb6f1df9, type: 3}
   m_PrefabInstance: {fileID: 1683578326}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1683639623
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1683639624}
+  - component: {fileID: 1683639625}
+  m_Layer: 0
+  m_Name: m1_fern_sw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1683639624
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683639623}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1683639625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683639623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_sw
+  displayName: "Ferns \xB7 Southwest (-75, -56)"
+  members:
+  - {fileID: 1406788566}
+  - {fileID: 715484609}
+  - {fileID: 57060893}
+  - {fileID: 1262004856}
+  - {fileID: 1585480461}
+  - {fileID: 584698403}
+  - {fileID: 1229038960}
 --- !u!1001 &1683797761
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -788288,6 +789069,67 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6072210233411687981, guid: ba8e38cb0a789bb4aad96c12dc192be1, type: 3}
   m_PrefabInstance: {fileID: 1726086265}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1726527444
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1726527445}
+  - component: {fileID: 1726527446}
+  m_Layer: 0
+  m_Name: m1_fern_sw_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1726527445
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726527444}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1726527446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726527444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_fern_sw_4
+  displayName: "Ferns \xB7 Southwest (-74, -65)"
+  members:
+  - {fileID: 340746802}
+  - {fileID: 1607431762}
+  - {fileID: 46658483}
+  - {fileID: 1712177029}
+  - {fileID: 1231388645}
+  - {fileID: 1657178628}
+  - {fileID: 828114485}
+  - {fileID: 1065066247}
+  - {fileID: 1172800573}
+  - {fileID: 76922281}
+  - {fileID: 692735441}
+  - {fileID: 11427918}
+  - {fileID: 1071506124}
+  - {fileID: 98752941}
 --- !u!1 &1726610336
 GameObject:
   m_ObjectHideFlags: 0
@@ -866578,6 +867420,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1605499711592748378, guid: 86e6705de4a8b8f43bc6ce1c9bfc3b70, type: 3}
   m_PrefabInstance: {fileID: 1888024390}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1888136373
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1888136374}
+  - component: {fileID: 1888136375}
+  m_Layer: 0
+  m_Name: m1_grass_c
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1888136374
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888136373}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 509210427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1888136375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888136373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0236a7a61a770344dbe14f282ec0e625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.MapLayoutGroup
+  id: m1_grass_c
+  displayName: "Grass \xB7 Centre (-34, -17)"
+  members:
+  - {fileID: 1753581791}
+  - {fileID: 348356564}
+  - {fileID: 1215517333}
+  - {fileID: 120815432}
+  - {fileID: 893559399}
 --- !u!1 &1888195311
 GameObject:
   m_ObjectHideFlags: 0
@@ -1063053,3 +1063947,4 @@ SceneRoots:
   - {fileID: 1922487291}
   - {fileID: 693133357}
   - {fileID: 1183821287}
+  - {fileID: 509210427}

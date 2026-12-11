@@ -13,16 +13,20 @@ namespace ShadowVale.Map01
     public sealed class MapDifficulty
     {
         public const string OriginalPreset = "original";
-        public static readonly MapDifficulty Default = new MapDifficulty(100, 100, OriginalPreset);
+        public static readonly MapDifficulty Default = new MapDifficulty(100, 100, OriginalPreset, null);
         public int DamagePercent { get; }
         public int VisionPercent { get; }
+        /// <summary>Legacy layout template id, used only when the level has no hidden_groups.</summary>
         public string PresetId { get; }
+        /// <summary>Layout groups the active level hides, or null for content published before hidden_groups.</summary>
+        public IReadOnlyList<string> HiddenGroups { get; }
 
-        private MapDifficulty(int damage, int vision, string preset)
+        private MapDifficulty(int damage, int vision, string preset, IReadOnlyList<string> hiddenGroups)
         {
             DamagePercent = damage;
             VisionPercent = vision;
             PresetId = preset;
+            HiddenGroups = hiddenGroups;
         }
 
         public float Damage(float baseline) => baseline * (DamagePercent / 100f);
@@ -39,7 +43,15 @@ namespace ShadowVale.Map01
                 !TryPercent(settings["guard_vision_percent"], out var visionPercent)) return Default;
             var preset = settings["layout_preset_id"];
             return new MapDifficulty(damagePercent, visionPercent,
-                preset?.Type == JTokenType.String ? preset.Value<string>() : OriginalPreset);
+                preset?.Type == JTokenType.String ? preset.Value<string>() : OriginalPreset,
+                ReadGroups(settings["hidden_groups"]));
+        }
+
+        private static IReadOnlyList<string> ReadGroups(JToken token)
+        {
+            if (!(token is JArray array)) return null;
+            return array.Where(entry => entry.Type == JTokenType.String).Select(entry => entry.Value<string>())
+                .Where(id => MapLayout.IdPattern.IsMatch(id)).Distinct(StringComparer.Ordinal).ToArray();
         }
 
         private static bool TryPercent(JToken token, out int percent)
@@ -59,44 +71,24 @@ namespace ShadowVale.Map01
             return map == null ? Default : Read(map.GameRules);
         }
 
+        /// <summary>The group ids this difficulty hides on the given map: hidden_groups, else the legacy template's.</summary>
+        public IReadOnlyList<string> GroupsFor(string mapCode, string sceneName) =>
+            HiddenGroups ?? MapLayout.TemplateGroups(mapCode, sceneName, PresetId);
+
+        /// <summary>
+        /// Hides the active level's layout groups, then rebuilds any foliage sight cover already built so hidden
+        /// plants stop blocking sight. Missions call this before adding their sight cover and tactical graph.
+        /// </summary>
         public int ApplyLayout(Scene scene, string mapCode)
         {
-            if (PresetId == OriginalPreset || !scene.IsValid()) return 0;
-            var catalog = Resources.Load<TextAsset>("MapLayoutPresets");
-            if (catalog == null) return 0;
-            var registry = JsonUtility.FromJson<Registry>(catalog.text);
-            var map = registry.maps.FirstOrDefault(entry => entry.map_code == mapCode && entry.scene == scene.name);
-            var preset = map?.presets.FirstOrDefault(entry => entry.id == PresetId);
-            if (preset?.hidden == null || preset.hidden.Length == 0) return 0;
-
-            var names = new HashSet<string>(preset.hidden.Select(entry => entry.name), StringComparer.Ordinal);
-            var targets = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
-                .Where(target => names.Contains(target.name)).ToLookup(target => target.name);
-            var groups = new List<MeshRenderer[]>();
-            foreach (var marker in preset.hidden)
-            {
-                var position = new Vector3(marker.x, marker.y, marker.z);
-                var matches = targets[marker.name].Where(target => (target.localPosition - position).sqrMagnitude < .000001f).Take(2).ToArray();
-                if (matches.Length != 1 || matches[0].GetComponentInChildren<Collider>(true) != null ||
-                    matches[0].GetComponentInChildren<MonoBehaviour>(true) != null)
-                    return 0;
-                var renderers = matches[0].GetComponentsInChildren<MeshRenderer>(true);
-                if (renderers.Length == 0) return 0;
-                groups.Add(renderers);
-            }
-            foreach (var group in groups)
-                foreach (var renderer in group)
-                    renderer.forceRenderingOff = true;
-            return groups.Count;
+            if (!scene.IsValid()) return 0;
+            var groups = GroupsFor(mapCode, scene.name);
+            if (groups.Count == 0) return 0;
+            int applied = MapLayout.Apply(scene, groups);
+            if (applied > 0)
+                foreach (var cover in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Map01SightCover>(true)))
+                    cover.Build();
+            return applied;
         }
-
-        [Serializable] private sealed class Registry { public MapPresets[] maps = Array.Empty<MapPresets>(); }
-        [Serializable] private sealed class MapPresets
-        {
-            public string map_code, scene;
-            public Preset[] presets = Array.Empty<Preset>();
-        }
-        [Serializable] private sealed class Preset { public string id; public Marker[] hidden = Array.Empty<Marker>(); }
-        [Serializable] private sealed class Marker { public string name; public float x, y, z; }
     }
 }
