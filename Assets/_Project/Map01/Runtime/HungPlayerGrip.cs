@@ -9,7 +9,7 @@ namespace ShadowVale.Map01
     /// Fits the playable Hùng's rifle to his own hands after humanoid retargeting. Hùng plays Nam's clips (AC_Player);
     /// this is the one Hùng-only correction. Carrying, the rifle rides the WeaponAnchor exactly as Nam's clip and grip
     /// config put it (HungPlayerSetup calibrated the anchor to Nam's) and only the left hand is pulled onto the handguard,
-    /// because Hùng's arms are shorter. Aiming or firing blends into the levelled pose of <see cref="TutorialCapturePoses.Rifle"/>.
+    /// because Hùng's arms are shorter. Aiming and firing work the same way with Nam's aim takes, aim seat and BarrelAim.
     /// </summary>
     [DefaultExecutionOrder(1300)] // after NamMotionRefresh (1000) and T005fApprovedPose (1200), which re-pose the hand the rifle hangs from
     [DisallowMultipleComponent]
@@ -18,6 +18,11 @@ namespace ShadowVale.Map01
     {
         // Where Nam's left palm holds the handguard while carrying, in the rifle's own space (measured in game 11/12).
         static readonly Vector3 Support = new(-.08f, -.026f, .331f);
+        // The same while aiming or firing (Aim_Rifle / Fire takes with the aim seat), measured on Nam in game 11/12.
+        static readonly Vector3 AimSupport = new(-.044f, -.001f, .338f);
+        // Nam's head joint lies 12.8 cm from the rifle's axis when aiming (cheek on the stock). Hùng's neck is longer
+        // (shoulders 26 cm under the head joint, Nam 17 cm), so the retargeted head stays ~17 cm off: tilt it in.
+        const float CheekToAxis = .128f, MaxNeckTilt = 15f, MaxClavicleReach = 20f;
         // Nam's left palm in the rifle's space through each reload take, 41 samples over the state's normalized time
         // (measured in game 11/12 on Nam, ZzSongSongVideoTests). Hùng's shorter, differently-rested arms leave his
         // retargeted left hand in the air; following Nam's path relative to the gun puts it on the magazine and pouch.
@@ -64,7 +69,10 @@ namespace ShadowVale.Map01
         private Transform[] arms;
         private ReloadMagazineCarrier magazines;
         private Transform magazineRoot, magazineHand;
-        private readonly Quaternion[] carried = new Quaternion[6];
+        // Renderers of the rifle hidden while the binoculars are up or coming down (see HideBehindBinoculars).
+        private readonly System.Collections.Generic.Dictionary<Renderer, bool> binocularHidden = new();
+        private bool binocularsLatched;
+        static readonly int BinocularsState = Animator.StringToHash("Act_Binoculars"), BinocularsCrouchState = Animator.StringToHash("Act_BinocularsCrouch");
 
         private void Awake()
         {
@@ -78,13 +86,38 @@ namespace ShadowVale.Map01
             // fingers wrongly, and it runs after this component — Hùng's left hand is handled here instead.
             foreach (var namGrip in GetComponentsInChildren<RifleLeftHandGrip>(true)) namGrip.enabled = false;
         }
+        private void OnDisable() => ShowRifle();
+        // Nam's binocular take has both hands at the eyes, and the rifle rides the right hand: it points straight
+        // up through the head. The first-person camera hides it while the glasses are up, but shows it again the
+        // moment they come down, while the action layer still blends the arms down (0.15 s). Keep the rifle hidden
+        // from the binocular state until that layer has let go.
+        private void HideBehindBinoculars()
+        {
+            if (rifle == null || actionLayer <= 0) return;
+            bool layerOn = actor.GetLayerWeight(actionLayer) > .01f;
+            if (layerOn && IsBinocularState(actor.GetCurrentAnimatorStateInfo(actionLayer).shortNameHash)
+                        || layerOn && actor.IsInTransition(actionLayer) && IsBinocularState(actor.GetNextAnimatorStateInfo(actionLayer).shortNameHash))
+                binocularsLatched = true;
+            else if (!layerOn) binocularsLatched = false;
+            if (!binocularsLatched) { ShowRifle(); return; }
+            foreach (var r in rifle.GetComponentsInChildren<Renderer>(true))
+                if (!binocularHidden.ContainsKey(r)) { binocularHidden.Add(r, r.forceRenderingOff); r.forceRenderingOff = true; }
+        }
+        static bool IsBinocularState(int hash) => hash == BinocularsState || hash == BinocularsCrouchState;
+        private void ShowRifle()
+        {
+            if (binocularHidden.Count == 0) return;
+            foreach (var pair in binocularHidden) if (pair.Key != null) pair.Key.forceRenderingOff = pair.Value;
+            binocularHidden.Clear();
+        }
         private void OnAttack(WeaponKind kind, Vector3 origin) { if (kind == WeaponKind.Rifle) firedUntil = Time.time + .35f; }
         private void LateUpdate()
         {
             // Full-body actions, reloads and cinematic playables own the hands themselves.
-            if (!combat.enabled || combat.EquippedKind != WeaponKind.Rifle || actor.runtimeAnimatorController == null) { raised = 0; return; }
+            if (!combat.enabled || combat.EquippedKind != WeaponKind.Rifle || actor.runtimeAnimatorController == null) { raised = 0; ShowRifle(); return; }
             // The AK slung on the back is a second, inactive rifle Weapon: always take the one in the hands.
-            if (rifle == null || !rifle.gameObject.activeInHierarchy) rifle = GetComponentsInChildren<Weapon>().FirstOrDefault(w => w.Kind == WeaponKind.Rifle);
+            if (rifle == null || !rifle.gameObject.activeInHierarchy) { ShowRifle(); rifle = GetComponentsInChildren<Weapon>().FirstOrDefault(w => w.Kind == WeaponKind.Rifle); }
+            HideBehindBinoculars();
             AimMagazineCarrier();
             if (combat.IsReloading) { raised = 0; Reload(); return; }
             if (actions == null) actions = GetComponent<Map01NamActions>();
@@ -95,22 +128,49 @@ namespace ShadowVale.Map01
             if (arms.Any(b => b == null)) return;
             raised = Mathf.MoveTowards(raised, combat.IsAiming || Time.time < firedUntil ? 1 : 0, Time.deltaTime / .16f);
 
-            // Carry: Nam's clip and the anchor place the rifle; Hùng's left palm reaches its handguard.
+            // Carry and aim alike: Nam's clips, PlayerCombat's carry/aim seat and BarrelAim (after this) place the rifle;
+            // only Hùng's left palm is pulled onto the handguard, where Nam's sits in that pose.
             var left = arms[5];
-            for (int i = 0; i < 2; i++) TutorialCapturePoses.Arm(actor, false, rifle.transform.TransformPoint(Support) - (LeftPalm(left) - left.position));
-            if (raised <= .001f) return;
-
-            // Levelled: solve the aimed pose, then blend the arms and the rifle from the carry by `raised`.
-            for (int i = 0; i < 6; i++) carried[i] = arms[i].localRotation;
-            Vector3 gunPosition = rifle.transform.position; Quaternion gunRotation = rifle.transform.rotation;
-            var camera = Camera.main;
-            var direction = camera != null ? camera.transform.forward : transform.forward;
-            var shoulder = arms[0].position;
-            TutorialCapturePoses.Rifle(actor, rifle, shoulder + direction * 100, raised: 1);
-            if (raised >= .999f) return;
-            Vector3 aimedPosition = rifle.transform.position; Quaternion aimedRotation = rifle.transform.rotation;
-            for (int i = 0; i < 6; i++) arms[i].localRotation = Quaternion.Slerp(carried[i], arms[i].localRotation, raised);
-            rifle.transform.SetPositionAndRotation(Vector3.Lerp(gunPosition, aimedPosition, raised), Quaternion.Slerp(gunRotation, aimedRotation, raised));
+            var hold = Vector3.Lerp(Support, AimSupport, raised);
+            var wristTarget = rifle.transform.TransformPoint(hold) - (LeftPalm(left) - left.position);
+            ReachWithClavicle(wristTarget);
+            for (int i = 0; i < 2; i++) TutorialCapturePoses.Arm(actor, false, rifle.transform.TransformPoint(hold) - (LeftPalm(left) - left.position));
+            if (raised > .001f) CheekToStock(raised);
+        }
+        // Hùng's arms are shorter than Nam's: when the handguard is out of the left arm's reach, bring the shoulder
+        // forward (protraction, as a shooter does) by turning the clavicle, never more than MaxClavicleReach.
+        private void ReachWithClavicle(Vector3 wristTarget)
+        {
+            var clavicle = actor.GetBoneTransform(HumanBodyBones.LeftShoulder);
+            Transform upper = arms[3], lower = arms[4], hand = arms[5];
+            if (clavicle == null) return;
+            float reach = (Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position)) * .97f;
+            float short_ = Vector3.Distance(upper.position, wristTarget) - reach;
+            if (short_ <= 0) return;
+            Vector3 from = upper.position - clavicle.position, to = wristTarget - clavicle.position;
+            // turn just far enough that the shoulder joint comes `short_` closer, within the cap
+            float angle = Mathf.Min(MaxClavicleReach, Mathf.Rad2Deg * short_ / Mathf.Max(.05f, from.magnitude), Vector3.Angle(from, to));
+            var axis = Vector3.Cross(from, to);
+            if (axis.sqrMagnitude < 1e-8f) return;
+            clavicle.rotation = Quaternion.AngleAxis(angle, axis.normalized) * clavicle.rotation;
+        }
+        // Lay the cheek on the stock as Nam's does: tilt the neck so the head joint comes to Nam's distance from the
+        // rifle's axis, by at most MaxNeckTilt, faded in with the aim.
+        private void CheekToStock(float weight)
+        {
+            var neck = actor.GetBoneTransform(HumanBodyBones.Neck);
+            var head = actor.GetBoneTransform(HumanBodyBones.Head);
+            if (neck == null || head == null || rifle.Muzzle == null) return;
+            Vector3 muzzle = rifle.Muzzle.position, back = -rifle.Muzzle.forward;
+            Vector3 onAxis = muzzle + back * Mathf.Max(0, Vector3.Dot(head.position - muzzle, back));
+            Vector3 off = head.position - onAxis;
+            if (off.magnitude <= CheekToAxis) return;
+            Vector3 wanted = onAxis + off.normalized * CheekToAxis;
+            Vector3 from = head.position - neck.position, to = wanted - neck.position;
+            float angle = Mathf.Min(MaxNeckTilt, Vector3.Angle(from, to)) * weight;
+            var axis = Vector3.Cross(from, to);
+            if (axis.sqrMagnitude < 1e-8f) return;
+            neck.rotation = Quaternion.AngleAxis(angle, axis.normalized) * neck.rotation;
         }
         // PlayerHung's right hand has two WeaponAnchors: PlayerCombat puts the rifle under one, the magazine carrier was
         // wired to the other, empty one, so it never found a rifle and the magazine stayed in the gun through every reload.
