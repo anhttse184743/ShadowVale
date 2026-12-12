@@ -22,6 +22,11 @@ namespace ShadowVale.Map01.Tests
         // Lambdas stay in these static helpers: one capturing a test-iterator local breaks after the
         // domain reload that EnterPlayMode triggers (see the note at the top of ForestFlowTests).
 
+        /// <summary>Before the rescue order Map01BunkerHold (26/11) pulls Nam back under the bunker roof every frame, so a
+        /// test that sets him down by a camp must be past it.</summary>
+        private static void LeaveBunker(Map01Mission mission) =>
+            mission.GetComponent<Map01Quest>().RestoreStage(Map01Quest.ScoutStage);
+
         private static void Teleport(Map01Mission mission, Vector3 position)
         {
             var controller = mission.player.GetComponent<CharacterController>();
@@ -113,6 +118,7 @@ namespace ShadowVale.Map01.Tests
             var scouting = mission.GetComponent<Map01Scouting>();
             foreach (var e in mission.Enemies) e.enabled = false;
             if (mission.player.TryGetComponent(out PlayerFootsteps steps)) steps.enabled = false;
+            LeaveBunker(mission);
             SetPreviewResolution(1600, 900);
             mission.Say(null, -1f);
             Assert.IsNull(scouting.NearCamp(out _), "At the base, far from every camp: no warning.");
@@ -145,6 +151,7 @@ namespace ShadowVale.Map01.Tests
             // Sight only. Footsteps carry to the guards too (a teleport lands with a thud he
             // would hear and turn to), and hearing has tests of its own.
             if (mission.player.TryGetComponent(out PlayerFootsteps footsteps)) footsteps.enabled = false;
+            LeaveBunker(mission);
             PinAtPost(guard);
             yield return WaitGameSeconds(4.2f); // ReturnToPost leaves him calm for 4 s.
             Vector3 post = guard.transform.position;

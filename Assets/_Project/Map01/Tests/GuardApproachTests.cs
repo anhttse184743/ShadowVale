@@ -40,8 +40,12 @@ namespace ShadowVale.Map01.Tests
         {
             Map01OpeningCutscene.CancelPending();EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
             yield return new EnterPlayMode();yield return null;yield return null;
+            // Order taken: before it Map01BunkerHold (26/11) pulls Nam back under the bunker roof every frame.
+            M.GetComponent<Map01Quest>().RestoreStoryStage(Map01Quest.RescueStage,RescueOrdered());M.GetComponent<Map01Rescue>().MarkIntroSeen();
             var rescue=M.GetComponent<Map01Rescue>();var guard=rescue.Squad[0];
             foreach(var g in M.Enemies)g.enabled=g==guard;
+            // His steps are given by hand below; the thud of the teleport landing is not one of them.
+            if(M.player.TryGetComponent(out ShadowVale.Gameplay.Player.PlayerFootsteps steps))steps.enabled=false;
             var cc=M.player.GetComponent<CharacterController>();cc.enabled=false;
             M.player.SetPositionAndRotation(guard.transform.position-guard.transform.forward*1.45f,guard.transform.rotation);cc.enabled=true;
             M.ModernPlayer.RestoreMotion(true);M.Crouched=true;M.ModernCombat.Equip(ShadowVale.Gameplay.Combat.WeaponKind.Knife);
@@ -49,7 +53,7 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(guard.Hear(guard.transform.position-guard.transform.forward*1.8f,3,NoiseKind.Footstep));
             Assert.IsTrue(guard.Hear(M.player.position,3,NoiseKind.Footstep));
             Assert.IsFalse(guard.Alerted);yield return WaitGameSeconds(.45f);
-            Assert.IsFalse(guard.Alerted);Assert.IsFalse(rescue.Failed);Assert.IsTrue(guard.CanSilentTakedown());
+            Assert.IsFalse(guard.Alerted);Assert.IsFalse(rescue.Failed);Assert.IsTrue(guard.CanSilentTakedown(),$"gap={Vector3.Distance(M.player.position,guard.transform.position):F2} angle={Vector3.Angle(guard.transform.forward,M.player.position-guard.transform.position):F0} knife={M.ModernCombat.EquippedKind} cinematic={M.Cinematic} engaged={guard.Engaged}");
             Assert.IsTrue(guard.TrySilentTakedown());Assert.IsFalse(guard.Alive);Assert.IsFalse(rescue.OverseerAlive);
             yield return WaitGameSeconds(5);Assert.IsFalse(M.Cinematic);Assert.IsFalse(rescue.Failed);
             yield return new ExitPlayMode();

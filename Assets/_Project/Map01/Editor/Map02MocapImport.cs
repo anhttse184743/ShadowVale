@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ShadowVale.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace ShadowVale.Map01.Editor
@@ -51,6 +52,13 @@ namespace ShadowVale.Map01.Editor
                 var clips=importer.defaultClipAnimations;if(clips.Length==0)throw new InvalidOperationException("No take in "+path);
                 var clip=clips[0];clip.name=take.id;clip.loopTime=take.loop;clip.loopPose=false;
                 clip.lockRootRotation=clip.lockRootHeightY=clip.lockRootPositionXZ=true;clip.keepOriginalOrientation=clip.keepOriginalPositionY=clip.keepOriginalPositionXZ=true;clip.heightFromFeet=false;
+                // 12/12: Nam's game avatar maps no fingers, so a plain humanoid import drops them: at the supper he ate with flat hands and the
+                // sticks stood through his palm. His gun clips keep the finger bones through this mask; the supper take now does too.
+                if(take.id=="LoiHuaNam")
+                {
+                    var mask=AssetDatabase.LoadAssetAtPath<AvatarMask>(StoryAnimationSetup.NamFingerMaskPath);if(mask==null)throw new InvalidOperationException("No finger mask for "+path);
+                    clip.maskType=ClipAnimationMaskType.CopyFromOther;clip.maskSource=mask;clip.ConfigureClipFromMask(mask);
+                }
                 importer.clipAnimations=new[]{clip};importer.SaveAndReimport();
                 var imported=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().First(c=>!c.name.StartsWith("__preview__"));
                 if(!imported.humanMotion)throw new InvalidOperationException("Not a humanoid take: "+path);

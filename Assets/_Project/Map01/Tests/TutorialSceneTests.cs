@@ -19,7 +19,7 @@ namespace ShadowVale.Map01.Tests
         private const string Scene = "Assets/_Project/Scenes/Maps/Map00_Tutorial.unity";
         private static IEnumerator WaitForTutorial()
         {
-            double deadline = Time.realtimeSinceStartupAsDouble + 10;
+            double deadline = Time.realtimeSinceStartupAsDouble + 60; // the mangrove Map 1 copy loads slower from the menu (27–42 s after other tests, 11/12)
             while (Time.realtimeSinceStartupAsDouble < deadline) {
                 var director = Object.FindFirstObjectByType<TutorialDirector>();
                 var mission = director != null ? director.GetComponent<Map01Mission>() : null;
@@ -31,7 +31,7 @@ namespace ShadowVale.Map01.Tests
         private static void StartLesson(TutorialDirector director, TutorialStep step)
         {
             var mission = director.GetComponent<Map01Mission>(); var body = mission.player.GetComponent<CharacterController>();
-            body.enabled = false; mission.player.position = director.lessonStarts[(int)step].position; body.enabled = true;
+            body.enabled = false; mission.player.position = director.LessonStart(step); body.enabled = true;
             typeof(TutorialDirector).GetMethod("BeginStep", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(director, new object[] { step });
             // Gameplay fixtures start after the camera introduction. Presentation tests
             // exercise the complete pan, pause, retry and return to player control.
@@ -49,7 +49,10 @@ namespace ShadowVale.Map01.Tests
             Assert.IsNull(mission.GetComponent<Map01Quest>()); Assert.IsNull(mission.GetComponent<Map01SaveSystem>());
             Assert.IsInstanceOf<TutorialDirector>(mission.Objectives); Assert.IsInstanceOf<TutorialScouting>(mission.Binoculars);
             var actor = mission.player.GetComponentsInChildren<Animator>().First(a => a.name == "Model");
-            Assert.IsTrue(actor.avatar.isValid && actor.avatar.isHuman); Assert.AreEqual("AC_Player", actor.runtimeAnimatorController.name);
+            Assert.IsTrue(actor.avatar.isValid && actor.avatar.isHuman);
+            // Hùng plays Nam's approved set (Nam_ApprovedWalk_Override since 16/11), whatever Nam's controller is called now.
+            var namModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab").GetComponentsInChildren<Animator>(true).First(a => a.name == "Model");
+            Assert.AreSame(namModel.runtimeAnimatorController, actor.runtimeAnimatorController, "Hùng uses Nam's controller.");
             Assert.AreEqual("RightHand", mission.player.GetComponentsInChildren<Transform>().First(t => t.name == "WeaponAnchor").parent.name);
             Assert.AreEqual(2, mission.GetComponent<Map01Inventory>().Count("medkit_small"));
             Assert.Greater(mission.GetComponent<Map01Inventory>().Count("ammo_rifle"), 0);
@@ -580,28 +583,63 @@ namespace ShadowVale.Map01.Tests
             Vector3 escape = Vector3.ProjectOnPlane(capture.endPoint.position - director.noiseTrap.transform.position, Vector3.up).normalized;
             Assert.Greater(Vector3.Dot(towardsHome, escape), .8f);
         }
+        /// <summary>Shelter door, then Map 1's escort trail walked the other way (it is stored jetty → shelter).</summary>
+        private static Vector3[] EscortRoute()
+        {
+            var rescue = Object.FindFirstObjectByType<Map01RescueLayout>();
+            Assert.IsNotNull(rescue); Assert.Greater(rescue.escortTrail.Length, 10, "The copied Map 1 keeps Tài's escort trail.");
+            return new[] { rescue.shelterDoor.position }.Concat(rescue.escortTrail.Reverse()).ToArray();
+        }
+        private static float AlongRoute(Vector3[] route, Vector3 p, out float offset)
+        {
+            float best = float.PositiveInfinity, along = 0, walked = 0;
+            for (int i = 1; i < route.Length; i++) {
+                Vector2 a = new(route[i-1].x, route[i-1].z), b = new(route[i].x, route[i].z), q = new(p.x, p.z), ab = b - a;
+                float t = ab.sqrMagnitude < 1e-6f ? 0 : Mathf.Clamp01(Vector2.Dot(q - a, ab) / ab.sqrMagnitude);
+                float d = Vector2.Distance(q, a + ab * t);
+                if (d < best) { best = d; along = walked + t * ab.magnitude; }
+                walked += ab.magnitude;
+            }
+            offset = best; return along;
+        }
         [Test]
-        public void LessonsProgressDirectlyFromTheOriginalShelterToTheJetty()
+        public void LessonsFollowTheEscortTrailFromTheShelterToTheJetty()
         {
             EditorSceneManager.OpenScene(Scene);
             var director = Object.FindFirstObjectByType<TutorialDirector>();
-            Vector3 start = director.lessonStarts[0].position;
-            Vector3 forward = Vector3.ProjectOnPlane(director.lessonStarts[7].position - start, Vector3.up).normalized;
-            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            var route = EscortRoute();
             float last = -1;
             for (int i = 0; i <= 8; i++) {
-                Vector3 delta = director.lessonStarts[i].position - start;
-                Assert.Less(Mathf.Abs(Vector3.Dot(delta, right)), i < 8 ? .1f : 6, "Only the final wooden ramp may turn off the land route.");
-                float along = Vector3.Dot(delta, forward);
-                Assert.Greater(along, last); last = along;
+                float along = AlongRoute(route, director.lessonStarts[i].position, out float offset);
+                Assert.Less(offset, i < 8 ? 1f : 6f, $"Lesson {i} stands on Hùng's trail (only the jetty deck may step off it).");
+                Assert.Greater(along, last, $"Lesson {i} comes after lesson {i-1} along the trail."); last = along;
             }
-            Assert.Less(Vector3.Distance(start, GameObject.Find("A — underground friendly shelter").transform.position), 25, "Start near the original shelter.");
+            foreach (var actor in new[] { director.knifeGuard.transform, director.knifeBush, director.shootingGuard.transform }.Concat(director.squad.Select(s => s.transform))) {
+                AlongRoute(route, actor.position, out float offset);
+                Assert.Less(offset, 3f, actor.name + " belongs beside the trail, inside the fence.");
+            }
+            Vector3 start = director.lessonStarts[0].position;
+            Assert.Less(Vector3.Distance(start, route[0]), 4, "Hùng sets out from the shelter door.");
             Assert.IsNull(GameObject.Find("Straight tutorial trail"), "Changing the mission route must not create a new road.");
             var path = new NavMeshPath();
             Assert.IsTrue(NavMesh.CalculatePath(start, director.lessonStarts[8].position, NavMesh.AllAreas, path));
             float distance = 0;
             for (int i = 1; i < path.corners.Length; i++) distance += Vector3.Distance(path.corners[i-1], path.corners[i]);
             Assert.Less(distance, last * 1.12f, "Navigation must not send the player round a detour.");
+        }
+        [Test]
+        public void TheFenceNeverCutsAcrossTheTrail()
+        {
+            EditorSceneManager.OpenScene(Scene);
+            var route = EscortRoute(); Physics.SyncTransforms();
+            var walls = GameObject.Find("Tutorial Root").GetComponentsInChildren<BoxCollider>(true).Where(b => b.name == "Tutorial boundary").ToArray();
+            Assert.Greater(walls.Length, 20, "The boundary follows the bends of the trail.");
+            for (int i = 1; i < route.Length; i++)
+                for (float t = 0; t < 1; t += .25f) {
+                    var p = Vector3.Lerp(route[i-1], route[i], t) + Vector3.up;
+                    foreach (var wall in walls)
+                        Assert.Greater(Vector3.Distance(p, wall.ClosestPoint(p)), 2.5f, $"Fence {wall.transform.position} blocks the trail at {p}.");
+                }
         }
         [Test]
         public void TutorialPreservesTheOriginalTerrainShelterAndScenery()

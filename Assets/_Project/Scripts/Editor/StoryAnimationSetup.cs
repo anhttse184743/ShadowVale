@@ -50,7 +50,7 @@ namespace ShadowVale.Editor
             (9, "Act_Untie", "Nam_Untie", false, 1f, false),
         };
         /// <summary>Frame (fraction) the held moves freeze on: the stone drawn back, the glasses at the eyes.</summary>
-        public const float ThrowWindUp = .42f, BinocularsUp = .45f, BinocularsCrouchUp = .45f;
+        public const float ThrowWindUp = .28f, BinocularsUp = .45f, BinocularsCrouchUp = .45f;
 
         private static readonly (string file, bool loop)[] NamClips = {
             ("Nam_Rifle_Idle", true), ("Nam_Rifle_AimIdle", true), ("Nam_Rifle_Fire", false), ("Nam_Rifle_Run", true),
@@ -648,7 +648,8 @@ namespace ShadowVale.Editor
             var hit = State("Hit", "Enemy_HitReaction", 1.6f);
 
             Link(locomotion, aim, .2f, (AnimatorConditionMode.If, 0, "Engaged"), (AnimatorConditionMode.Less, .3f, Spd));
-            Link(aim, locomotion, .2f, (AnimatorConditionMode.Greater, .3f, Spd));
+            // 10/12: leaves the aim only above AimExitSpeed (enters below .3): a guard creeping to cover no longer flickers aim/idle.
+            Link(aim, locomotion, .2f, (AnimatorConditionMode.Greater, EnemyAimHysteresis.AimExitSpeed, Spd));
             Link(aim, locomotion, .3f, (AnimatorConditionMode.IfNot, 0, "Engaged"));
             Link(locomotion, search, .35f, (AnimatorConditionMode.If, 0, "Searching"), (AnimatorConditionMode.Less, .3f, Spd));
             Link(search, locomotion, .3f, (AnimatorConditionMode.IfNot, 0, "Searching"));

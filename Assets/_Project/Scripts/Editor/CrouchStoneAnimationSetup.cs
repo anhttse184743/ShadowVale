@@ -115,7 +115,7 @@ namespace ShadowVale.Editor
                 var conditions=t.conditions.Where(c=>c.parameter!="Sneaking").ToList();
                 conditions.Add(new AnimatorCondition{mode=AnimatorConditionMode.IfNot,parameter="Sneaking"});t.conditions=conditions.ToArray();
                 // Direct throws and held throws must start at the same wind-up.
-                if(t.destinationState==normalThrow)t.offset=.42f;
+                if(t.destinationState==normalThrow)t.offset=StoryAnimationSetup.ThrowWindUp;
             }
             foreach(var pair in new[]{(state:aim,id:2),(state:throwing,id:3)}) {
                 var t=sm.AddAnyStateTransition(pair.state);t.hasExitTime=false;t.duration=pair.id==2?.2f:.06f;t.canTransitionToSelf=false;t.offset=pair.id==3?.42f:0;
@@ -125,7 +125,7 @@ namespace ShadowVale.Editor
             foreach(var t in normalAim.transitions.Where(t=>t.destinationState==normalThrow).ToArray())normalAim.RemoveTransition(t);
             void Link(AnimatorState from,AnimatorState to,params (AnimatorConditionMode mode,string key,float value)[] conditions) {
                 var t=from.AddTransition(to);t.hasExitTime=false;t.duration=.12f;
-                if(to==throwing||to==normalThrow)t.offset=.42f;
+                if(to==throwing)t.offset=.42f;else if(to==normalThrow)t.offset=StoryAnimationSetup.ThrowWindUp;
                 foreach(var c in conditions)t.AddCondition(c.mode,c.value,c.key);
             }
             Link(aim,none,(AnimatorConditionMode.IfNot,"ActionHold",0),(AnimatorConditionMode.NotEqual,"Action",3));

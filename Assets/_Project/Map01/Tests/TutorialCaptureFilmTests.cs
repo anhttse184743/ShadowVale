@@ -85,18 +85,22 @@ namespace ShadowVale.Map01.Tests
                 Assert.Greater(Vector3.Angle(upper.position - lower.position, hand.position - lower.position), 30, actor.name + " elbow folds into the upper arm.");
             }
         }
+        private static Vector3 ClosestOnSegment(Vector3 point, Vector3 a, Vector3 b)
+        {
+            var ab = b - a; return a + ab * Mathf.Clamp01(Vector3.Dot(point - a, ab) / ab.sqrMagnitude);
+        }
         private static void StrikeArms(Animator actor, Transform rifle, Camera camera, float seconds, bool framing = true)
         {
-            var chest = actor.GetBoneTransform(HumanBodyBones.Chest).position;
-            var facing = Vector3.ProjectOnPlane(actor.transform.forward, Vector3.up).normalized;
+            // Since 10/12 the strike is mocap (Mixamo Smash): the rifle goes back over the right shoulder and the swing pulls the
+            // left elbow back past the chest, as a real butt stroke does, so the old "hands in front of the torso" rule (written
+            // against the hand-built IK) is gone. What stays: elbows never fold shut, hands stay on the rifle, it stays in frame.
             foreach (bool right in new[] { false, true }) {
                 var hand = actor.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand).position;
-                var elbow = actor.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm).position;
                 string label = $"{(right ? "Right" : "Left")} arm at {seconds:F2}s";
-                Assert.Greater(Vector3.Dot(hand - chest, facing), .05f, label + ": wrist must stay in front of the torso.");
-                Assert.Greater(Vector3.Dot(elbow - chest, facing), -.025f, label + ": elbow must not bend behind the torso.");
                 if (framing) OnScreen(camera, hand);
-                var grip = rifle.TransformPoint(right ? new Vector3(.011f, .007f, -.004f) : new Vector3(-.04f, .007f, .14f));
+                // Mocap strike (10/12): the support hand slides along the handguard, so it must be on the handguard, not one point.
+                var grip = right ? rifle.TransformPoint(new Vector3(.011f, .007f, -.004f))
+                    : ClosestOnSegment(hand, rifle.TransformPoint(new Vector3(-.04f, .007f, 0)), rifle.TransformPoint(new Vector3(-.04f, .007f, .45f)));
                 Assert.Less(Vector3.Distance(hand, grip), .13f, label + ": hand must remain on its rifle grip.");
             }
             Elbows(actor);
@@ -257,7 +261,7 @@ namespace ShadowVale.Map01.Tests
             foreach (var renderer in actor.GetComponentsInChildren<SkinnedMeshRenderer>()) {
                 var mesh = new Mesh();
                 try {
-                    renderer.BakeMesh(mesh); var vertices = mesh.vertices;
+                    renderer.BakeMesh(mesh, true); var vertices = mesh.vertices;
                     foreach (var sample in FootSamples(actor, renderer, true)) {
                         var local = branch.InverseTransformPoint(renderer.transform.TransformPoint(vertices[sample.vertexIndex]));
                         float radial = Mathf.Sqrt(local.x * local.x + local.z * local.z);
@@ -291,7 +295,7 @@ namespace ShadowVale.Map01.Tests
             foreach (var renderer in actor.GetComponentsInChildren<SkinnedMeshRenderer>()) {
                 var mesh = new Mesh();
                 try {
-                    renderer.BakeMesh(mesh); var vertices = mesh.vertices;
+                    renderer.BakeMesh(mesh, true); var vertices = mesh.vertices;
                     foreach (var sample in FootSamples(actor, renderer, right)) {
                         count++; var at = renderer.transform.TransformPoint(vertices[sample.vertexIndex]);
                         if (Floor(at, out var floor)) clearance = Mathf.Min(clearance, at.y - floor.point.y);

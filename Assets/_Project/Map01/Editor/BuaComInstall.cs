@@ -9,7 +9,7 @@ namespace ShadowVale.Map01.Editor
     /// once (never over an earlier backup), copies the new ones in and re-imports the two takes through Map02MocapImport.</summary>
     public static class BuaComInstall
     {
-        const string Source="D:/DO_AN_GAME/chuyen_dong/bua_com_04-12/xuat/",Backup="D:/DO_AN_GAME/chuyen_dong/bua_com_04-12/sao_luu_truoc_khi_cai/";
+        const string Source="D:/DO_AN_GAME/chuyen_dong/bua_com_tay_vai_12-12/xuat/",Backup="D:/DO_AN_GAME/chuyen_dong/bua_com_04-12/sao_luu_truoc_khi_cai/";
         static readonly (string file,string asset)[] Files=
         {
             ("LoiHua_Nam.fbx","Assets/_Project/Art/Map02DayOne/Mocap/LoiHua_Nam.fbx"),

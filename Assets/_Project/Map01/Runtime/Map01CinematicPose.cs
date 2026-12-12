@@ -18,7 +18,6 @@ namespace ShadowVale.Map01 {
         readonly float[] layers;
         readonly Map01SkinContact contact;
         readonly SkinnedMeshRenderer[] skins;
-        readonly bool bakeWithScale;
         readonly Mesh baked=new Mesh();
         readonly List<Vector3> bakedVertices=new();
         PlayableGraph graph;
@@ -33,10 +32,9 @@ namespace ShadowVale.Map01 {
             layers=new float[controller!=null?actor.layerCount:0];for(int i=0;i<layers.Length;i++)layers[i]=actor.GetLayerWeight(i);
             if(skinGrounding) {
                 var replacement=actor.transform.Find("Nam_AoBaBa_Visual");
-                bakeWithScale=replacement!=null;
                 skins=(replacement!=null?replacement:actor.transform).GetComponentsInChildren<SkinnedMeshRenderer>();
                 // The replacement's remapped bind poses give a different height from its rendered skin.
-                if(!bakeWithScale)contact=Map01InteractionWarmup.Contact(actor);
+                if(replacement==null)contact=Map01InteractionWarmup.Contact(actor);
             }
             actor.runtimeAnimatorController=null;actor.applyRootMotion=false;actor.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             if(poseAvatar!=null&&poseAvatar!=actor.avatar)BindAvatar(poseAvatar);
@@ -102,7 +100,9 @@ namespace ShadowVale.Map01 {
         public void Ground(float floor,bool useRenderedSole=false) {
             if(disposed||actor==null||skins==null)return;
             float sole=useRenderedSole?float.PositiveInfinity:contact?.LowestY()??float.PositiveInfinity;
-            if(float.IsInfinity(sole))sole=LowestVisibleY(skins,baked,bakedVertices,bakeWithScale);
+            // Always with the renderer's scale: Hùng's V119 export (02/12) carries his mesh on a node scaled 100x, and an
+            // unscaled bake put his sole metres off, so each frame on the Map 2 bank pulled him up to .4 m into the ground.
+            if(float.IsInfinity(sole))sole=LowestVisibleY(skins,baked,bakedVertices,true);
             if(!float.IsInfinity(sole))actor.transform.position+=Vector3.up*Mathf.Clamp(floor-sole,-.4f,.4f);
         }
         internal static float LowestVisibleY(SkinnedMeshRenderer[] skins,Mesh mesh,List<Vector3> vertices,bool useScale) {

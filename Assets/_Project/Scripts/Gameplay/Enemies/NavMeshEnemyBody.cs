@@ -34,10 +34,12 @@ namespace ShadowVale.Gameplay.Enemies
         public float HealthFraction => _health.Max > 0f ? _health.Current / _health.Max : 0f;
         public bool IsDead => _health.IsDead;
 
+        private Vector3 _requested = new Vector3(float.NaN, float.NaN, float.NaN);
+
         public void MoveTo(Vector3 destination)
         {
             if (!_agent.isOnNavMesh) return;
-            _agent.isStopped = false;
+            _agent.isStopped = false; _requested = destination;
             if (NavMesh.SamplePosition(destination, out var hit, DestinationSampleRadius, NavMesh.AllAreas))
                 _agent.SetDestination(hit.position);
         }
@@ -46,6 +48,9 @@ namespace ShadowVale.Gameplay.Enemies
         {
             if (!_agent.isOnNavMesh) return;
             if (_agent.hasPath && !_agent.isStopped && (_agent.destination - destination).sqrMagnitude < 1f) return;
+            // 10/12: a partial path (cover off his navmesh island) ends short, so agent.destination never matches the
+            // request — compare with what was asked, or the path is reset every frame and he steps-stops in place.
+            if ((_agent.hasPath || _agent.pathPending) && !_agent.isStopped && (_requested - destination).sqrMagnitude < 1f) return;
             MoveTo(destination);
         }
 

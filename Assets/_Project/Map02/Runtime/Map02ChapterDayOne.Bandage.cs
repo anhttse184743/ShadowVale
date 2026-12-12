@@ -115,7 +115,7 @@ namespace ShadowVale.Map01
             var radii=new System.Collections.Generic.List<float>();var baked=new Mesh();
             foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                skin.BakeMesh(baked);
+                skin.BakeMesh(baked,true);   // with the renderer's scale: Hùng's mesh sits on a node scaled 100x
                 // Measure the sleeve, not nearby chest/pouches caught by the same axial slice.
                 var weights=skin.sharedMesh!=null&&skin.sharedMesh.isReadable?skin.sharedMesh.boneWeights:null;
                 var bones=skin.bones;var armBones=new bool[bones.Length];

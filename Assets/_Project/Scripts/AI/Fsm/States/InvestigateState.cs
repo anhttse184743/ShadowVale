@@ -8,6 +8,8 @@ namespace ShadowVale.AI.Fsm.States
     /// </summary>
     public sealed class InvestigateState : EnemyStateBase
     {
+        private const float StoppedSqrSpeed = .0025f; // 5 cm/s
+
         public override void Tick(EnemyContext ctx, float deltaTime)
         {
             var m = ctx.Memory; var t = ctx.Tuning; var body = ctx.Body;
@@ -32,11 +34,19 @@ namespace ShadowVale.AI.Fsm.States
             }
             // Walking back.
             body.MoveToIfNew(m.ReturnPoint);
-            if (body.HasArrived(t.ReturnArriveDistance))
+            // A guard with no loop must have come to a stop before he faces out again: the last steps to his post would
+            // turn him back along his way and leave him looking aside (a stone lure left the sentry 62° off his watch).
+            bool patrols = m.PatrolPoints != null && m.PatrolPoints.Length > 0;
+            // Measured on the ground too: a finished path is asked for again every frame and never reports an arrival.
+            var left = m.ReturnPoint - body.Position; left.y = 0f;
+            bool arrived = patrols ? body.HasArrived(t.ReturnArriveDistance)
+                : body.Velocity.sqrMagnitude < StoppedSqrSpeed
+                    && (left.magnitude <= t.ReturnArriveDistance || body.HasArrived(t.ReturnArriveDistance));
+            if (arrived)
             {
                 m.Returning = false;
                 body.Rotation = m.ReturnRotation;
-                if (m.PatrolPoints != null && m.PatrolPoints.Length > 0) body.MoveTo(m.PatrolPoints[m.PatrolIndex]);
+                if (patrols) body.MoveTo(m.PatrolPoints[m.PatrolIndex]);
             }
             body.Animate(true);
         }

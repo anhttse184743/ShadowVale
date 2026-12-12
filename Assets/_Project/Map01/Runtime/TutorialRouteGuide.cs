@@ -49,11 +49,10 @@ namespace ShadowVale.Map01
         private bool PickTarget(out Vector3 target)
         {
             if (!director.TryGetObjectiveTarget(out target, out var label)) return false;
+            // The briefing is in the shelter (no NavMesh down there); the commander stands in plain view a few metres ahead.
+            if (director.Step == TutorialStep.Briefing) return false;
             // Movement practice needs a direction even while standing at the current lesson's start.
-            if (!director.AwaitingArrival && director.Step <= TutorialStep.Crouch) {
-                int next = (int)director.Step + 1;
-                if (next < director.lessonStarts.Length) target = director.lessonStarts[next].position;
-            }
+            if (!director.AwaitingArrival && director.Step == TutorialStep.EnemyZone) target = director.LessonStart(TutorialStep.Weapons);
             if (!director.AwaitingArrival && director.Step == TutorialStep.StoneKnife && label != "BỤI CÂY — ẨN NẤP" && director.knifeGuard.Alive)
                 target = director.knifeGuard.transform.position - director.knifeGuard.transform.forward * 1.5f;
             if (!director.AwaitingArrival && director.Step == TutorialStep.Shoot && director.shootingGuard.Alive)

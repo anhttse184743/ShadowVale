@@ -28,7 +28,7 @@ namespace ShadowVale.Map01.Tests
         private static void Lesson(TutorialDirector d, TutorialStep step)
         {
             var mission = d.GetComponent<Map01Mission>(); var body = mission.player.GetComponent<CharacterController>();
-            body.enabled = false; mission.player.position = d.lessonStarts[(int)step].position; body.enabled = true;
+            body.enabled = false; mission.player.position = d.LessonStart(step); body.enabled = true;
             typeof(TutorialDirector).GetMethod("BeginStep", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(d, new object[] { step });
         }
         private static IEnumerator Frames(int count = 5) { for (int i = 0; i < count; i++) yield return null; }
@@ -68,7 +68,7 @@ namespace ShadowVale.Map01.Tests
                 Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.name + ": " + text.text);
             }
             yield return Photo("01-move-and-route");
-            Lesson(d, TutorialStep.Sprint); yield return Frames();
+            Lesson(d, TutorialStep.EnemyZone); yield return Frames();
             StringAssert.Contains("một lần", card.Find("Progress text").GetComponent<UnityEngine.UI.Text>().text);
             Assert.AreEqual("NHẤN", plate.Find("Control mode").GetComponent<UnityEngine.UI.Text>().text);
             Lesson(d, TutorialStep.Shoot); mission.ModernCombat.Equip(WeaponKind.Rifle); yield return FinishReveal(d);
@@ -96,6 +96,9 @@ namespace ShadowVale.Map01.Tests
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene);
             yield return new EnterPlayMode(); yield return Ready();
             var d = Object.FindFirstObjectByType<TutorialDirector>(); var mission = d.GetComponent<Map01Mission>(); var guide = d.GetComponent<TutorialRouteGuide>();
+            // 11/12: the briefing (shelter, no NavMesh) shows no chevrons; the route starts with mission 1 outside the door.
+            Assert.AreEqual(TutorialStep.Briefing, d.Step); Assert.AreEqual(0, guide.VisibleCount);
+            Lesson(d, TutorialStep.LeaveBase); yield return Frames();
             Assert.IsTrue(guide.HasPath); Assert.Greater(guide.VisibleCount, 2);
             var root = d.transform.Find("Tutorial route chevrons"); var renderers = root.GetComponentsInChildren<MeshRenderer>();
             Assert.IsFalse(ShaderUtil.ShaderHasError(renderers[0].sharedMaterial.shader), "The route's glow and frame shader must compile on the current graphics device.");
@@ -108,9 +111,12 @@ namespace ShadowVale.Map01.Tests
             }
             Assert.Greater(max - min, .1f, "The route has a bright travelling pulse, not a single solid colour.");
             var first = renderers[0]; first.GetPropertyBlock(property); var before = property.GetColor("_Tint");
-            double until = Time.realtimeSinceStartupAsDouble + .4;
-            while (Time.realtimeSinceStartupAsDouble < until) yield return null;
-            first.GetPropertyBlock(property); Assert.AreNotEqual(before, property.GetColor("_Tint"), "Pulse continues during tutorial slow motion.");
+            // The light passes each chevron once per cycle (up to 9 m / 6 m/s = 1.5 s) and the chevron is dark for most of it:
+            // wait up to 2 s for a change instead of comparing two samples 0.4 s apart (11/12 flake).
+            double until = Time.realtimeSinceStartupAsDouble + 2;
+            bool changed = false;
+            while (!changed && Time.realtimeSinceStartupAsDouble < until) { yield return null; first.GetPropertyBlock(property); changed = property.GetColor("_Tint") != before; }
+            Assert.IsTrue(changed, "Pulse continues during tutorial slow motion.");
             yield return Photo("08-golden-chevrons");
             // Approach the on-bridge cargo from the land lesson before it: the navigation path must use the ramp.
             Lesson(d, TutorialStep.Squad);

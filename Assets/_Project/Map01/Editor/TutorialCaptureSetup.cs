@@ -55,7 +55,10 @@ namespace ShadowVale.Map01.Editor
             if (assets == null) { assets = ScriptableObject.CreateInstance<TutorialCaptureAssets>(); AssetDatabase.CreateAsset(assets, path); }
             const string folder = "Assets/_Project/Art/Characters/Animations/";
             assets.run = Clip(folder + "Clips/Standard Run.fbx");
-            assets.hit = Clip("Assets/_Project/Art/Characters/NPCs/Animations/Hung_TrungDan.fbx");
+            // 11/12 round 3: the Blender takes (TutorialHungHitClipsInstall); the Mixamo flinch / old take only until it has run.
+            assets.hit = Clip(TutorialHungHitClipsInstall.Folder + TutorialHungHitClipsInstall.Hit + ".fbx")
+                ?? Clip(TutorialHungHitClipsInstall.Folder + TutorialHungHitClipsInstall.HitRight + ".fbx") ?? Clip("Assets/_Project/Art/Characters/NPCs/Animations/Hung_TrungDan.fbx");
+            assets.hitRun = Clip(TutorialHungHitClipsInstall.Folder + TutorialHungHitClipsInstall.HitRun + ".fbx");
             assets.idle = Clip(folder + "Clips/Breathing Idle.fbx");
             assets.startled = Clip(folder + "Enemy/Enemy_Startled.fbx");
             assets.enemyRun = Clip(folder + "Enemy/Enemy_Rifle_Run.fbx");
@@ -63,6 +66,19 @@ namespace ShadowVale.Map01.Editor
             assets.enemyFire = Clip(folder + "Enemy/Enemy_Rifle_Fire.fbx");
             assets.enemyWalk = Clip(folder + "Enemy/Enemy_Patrol_Walk.fbx");
             assets.unarmedWalk = Clip(folder + "Clips/Standard Walk.fbx");
+            assets.guardIdle = Clip(folder + "Enemy/Enemy_Guard_Idle.fbx");
+            assets.enemyShove = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.Shove + ".fbx");
+            assets.enemySmash = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.Smash + ".fbx");
+            assets.enemyRunStop = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.RunStop + ".fbx");
+            assets.enemyDrag = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.Drag + ".fbx");
+            assets.enemyAimFire = Clip(folder + "Enemy/" + TutorialSoldierClipsInstall.AimFire + ".fbx");
+            assets.commanderIdle = Clip(folder + "Generated/Idle_Tuned.anim");
+            assets.commanderTalk = Clip("Assets/_Project/Art/cutsence/Talking.fbx");
+            assets.commanderPoint = Clip("Assets/_Project/Art/cutsence/Pointing.fbx");
+            assets.hungAtEase = AssetDatabase.LoadAllAssetsAtPath(TutorialAtEaseClipInstall.Path).OfType<AnimationClip>()
+                .FirstOrDefault(c => c.name == TutorialAtEaseClipInstall.Name);   // optional: briefing keeps the carry without it
+            assets.hungNod = AssetDatabase.LoadAllAssetsAtPath(TutorialAtEaseClipInstall.NodPath).OfType<AnimationClip>()
+                .FirstOrDefault(c => c.name == TutorialAtEaseClipInstall.NodName);   // optional too
             assets.concussionProfile = BuildConcussion();
             assets.footMeshes = BuildFootContacts();
             EditorUtility.SetDirty(assets); AssetDatabase.SaveAssets();

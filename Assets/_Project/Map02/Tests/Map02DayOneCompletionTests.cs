@@ -193,7 +193,7 @@ namespace ShadowVale.Map01.Tests
             }
             Directory.CreateDirectory(Review);
             var rows = new List<string>();
-            float worstGap = float.PositiveInfinity;
+            float worstGap = float.PositiveInfinity, widestGap = 0;
             int totalHits = 0;
             var origin = actor.transform.position;
             var rotation = actor.transform.rotation;
@@ -220,8 +220,9 @@ namespace ShadowVale.Map01.Tests
                         var facing = Map02ChapterDirector.BodyForward(animator, actor.transform);
                         var measured = ShirtClearance(actor.visual, radio, facing);
                         worstGap = Mathf.Min(worstGap, measured.gap);
+                        widestGap = Mathf.Max(widestGap, measured.widest);
                         totalHits += measured.hits;
-                        rows.Add($"yaw={yaw} clip={pose.Item1} time={pose.Item2:F2} gap={measured.gap:F5} hits={measured.hits} radio={radio.position:F3} chest={animator.GetBoneTransform(HumanBodyBones.Chest).position:F3}");
+                        rows.Add($"yaw={yaw} clip={pose.Item1} time={pose.Item2:F2} gap={measured.gap:F5} widest={measured.widest:F5} hits={measured.hits} radio={radio.position:F3} chest={animator.GetBoneTransform(HumanBodyBones.Chest).position:F3}");
                         if (yaw == 0 && pose.Item1 == "InjuredIdle")
                         {
                             Capture(radio.position, -facing * 2.2f, "radio-back");
@@ -260,7 +261,10 @@ namespace ShadowVale.Map01.Tests
                 }
                 File.WriteAllLines(Review + "/radio-clearance.txt", rows);
                 Assert.Greater(totalHits, 50, "The measurement must actually intersect the shirt, rather than pass with no geometry.");
-                Assert.GreaterOrEqual(worstGap, .004f, "The front of the radio must clear the rendered shirt by at least 4 mm.");
+                Assert.GreaterOrEqual(worstGap, 0, "The case itself must stay outside the rendered shirt; its canvas pad fills the space between.");
+                Assert.Less(widestGap, .025f, "The pad must rest on the shirt: no daylight between Hùng's back and his radio.");
+                var straps = radio.GetComponentInChildren<SkinnedMeshRenderer>();
+                Assert.True(straps.bones.All(b => actor.visual.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s => s != straps && s.bones.Contains(b))), "The set hangs on the very bones his shirt is skinned to, not on a namesake.");
                 LoadBefore("N1_02"); UpdateRadio(); Assert.True(radio.gameObject.activeSelf, "Radio is present on the night patrol.");
                 var snapshot = mission.Capture(); mission.Restore(snapshot); UpdateRadio();
                 Assert.True(radio.gameObject.activeSelf, "Loading the patrol retains the radio.");
@@ -275,29 +279,40 @@ namespace ShadowVale.Map01.Tests
             }
         }
 
-        // Independently raycast the evaluated shirt at a grid of points across the prop's front face.
-        static (float gap, int hits) ShirtClearance(Transform model, Transform radio, Vector3 facing)
+        // Independently raycast the evaluated shirt and the evaluated radio at a grid of points across the back:
+        // gap = shirt to the front plane of the case, widest = largest opening between the shirt and the canvas pad.
+        static (float gap, float widest, int hits) ShirtClearance(Transform model, Transform radio, Vector3 facing)
         {
-            float gap = float.PositiveInfinity; int hits = 0;
+            const float caseHalfDepth = .0475f;   // 92 mm case at Hùng's scale in the game
+            float gap = float.PositiveInfinity, widest = 0; int hits = 0;
+            var set = Evaluated(radio.GetComponentInChildren<SkinnedMeshRenderer>());
             foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                var mesh = new Mesh(); skin.BakeMesh(mesh, false);
-                mesh.vertices = mesh.vertices.Select(skin.transform.TransformPoint).ToArray();
-                mesh.RecalculateBounds();
-                var probe = new GameObject("Test only: evaluated shirt collider");
-                var collider = probe.AddComponent<MeshCollider>(); collider.sharedMesh = mesh;
+                var shirt = Evaluated(skin);
                 try
                 {
                     for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++)
                     {
-                        var front = radio.position + radio.right * (x * .055f) + Vector3.up * (y * .055f) + facing * .055f;
-                        if (!collider.Raycast(new Ray(front - facing, facing), out var hit, 1.8f)) continue;
-                        gap = Mathf.Min(gap, Vector3.Dot(hit.point - front, facing)); hits++;
+                        var point = radio.position + radio.right * (x * .045f) + Vector3.up * (y * .045f);
+                        if (!shirt.Raycast(new Ray(point, facing), out var back, .4f)) continue;
+                        gap = Mathf.Min(gap, Vector3.Dot(back.point - point, facing) - caseHalfDepth); hits++;
+                        Assert.True(set.Raycast(new Ray(back.point + facing * .06f, -facing), out var pad, .4f), "The radio is behind this part of his back.");
+                        widest = Mathf.Max(widest, Vector3.Dot(back.point - pad.point, facing));
                     }
                 }
-                finally { Object.DestroyImmediate(probe); Object.DestroyImmediate(mesh); }
+                finally { Object.DestroyImmediate(shirt.sharedMesh); Object.DestroyImmediate(shirt.gameObject); }
             }
-            return (gap, hits);
+            Object.DestroyImmediate(set.sharedMesh); Object.DestroyImmediate(set.gameObject);
+            return (gap, widest, hits);
+        }
+
+        static MeshCollider Evaluated(SkinnedMeshRenderer skin)
+        {
+            var mesh = new Mesh(); skin.BakeMesh(mesh, true);   // Hùng V119 hangs under a 100x node
+            mesh.vertices = mesh.vertices.Select(skin.transform.TransformPoint).ToArray();
+            mesh.RecalculateBounds();
+            var collider = new GameObject("Test only: evaluated skin").AddComponent<MeshCollider>(); collider.sharedMesh = mesh;
+            return collider;
         }
 
         static Color32[] Capture(Vector3 focus, Vector3 offset, string name, int isolatedMask = 0)

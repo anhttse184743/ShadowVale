@@ -474,6 +474,8 @@ namespace ShadowVale.Map01
         {
             HurtCount++;
             if (TakenDownSilently || _player == null) return;
+            // A shot ends the grace after a reset: a guard hit while "calm" was blind, walked up to Nam and aimed past his head.
+            Memory.CalmUntil = 0;
             if (_pendingDamage && _pendingOnlyMosin) { OnMosinHurt(); return; }
             ReportDetection(Map01DetectionCause.Sight, _player.position);
             if (_health.IsDead) // Killed outright — by a gun, say: loud, and nothing left to react.

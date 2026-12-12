@@ -60,7 +60,14 @@ namespace ShadowVale.Map01 {
    var centre=Vector3.Lerp(hips,chest,.46f);
    if(sleepTorsoDepth<=0){
     var depths=new List<float>();var mesh=new Mesh();
-    foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>()){skin.BakeMesh(mesh);foreach(var v in mesh.vertices){var d=skin.transform.TransformPoint(v)-centre;float z=Vector3.Dot(d,front);if(Mathf.Abs(Vector3.Dot(d,right))<.18f&&Mathf.Abs(Vector3.Dot(d,up))<.13f&&z>.05f&&z<.4f)depths.Add(z);}}
+    // Baked with the renderer's scale (Hùng's mesh sits on a node scaled 100x), and the trunk alone: the take has his
+    // forearm across his belly, and counting it as belly lifts the hand a forearm's thickness into the air.
+    var arms=new[]{body.GetBoneTransform(HumanBodyBones.LeftUpperArm),body.GetBoneTransform(HumanBodyBones.RightUpperArm)};
+    foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>()){
+     skin.BakeMesh(mesh,true);var vertices=mesh.vertices;var bones=skin.bones;var onArm=new bool[bones.Length];
+     for(int i=0;i<bones.Length;i++)onArm[i]=bones[i]!=null&&(bones[i].IsChildOf(arms[0])||bones[i].IsChildOf(arms[1]));
+     var weights=skin.sharedMesh!=null&&skin.sharedMesh.isReadable?skin.sharedMesh.boneWeights:null;bool weighted=weights!=null&&weights.Length==vertices.Length;
+     for(int i=0;i<vertices.Length;i++){if(weighted&&onArm[weights[i].boneIndex0])continue;var d=skin.transform.TransformPoint(vertices[i])-centre;float z=Vector3.Dot(d,front);if(Mathf.Abs(Vector3.Dot(d,right))<.18f&&Mathf.Abs(Vector3.Dot(d,up))<.13f&&z>.05f&&z<.4f)depths.Add(z);}}
     Destroy(mesh);depths.Sort();sleepTorsoDepth=depths.Count>0?Mathf.Clamp(depths[(int)(depths.Count*.95f)]+.025f,.16f,.36f):.28f;
    }
    var abdomen=centre+front*sleepTorsoDepth;

@@ -40,6 +40,9 @@ namespace ShadowVale.Map01
         private Map01Extraction.PosePlayer hungPose, gunmanPose, blockerPose;
         private Transform shooter, blocker;
         private Map01Rifle shooterRifle, blockerRifle;
+        // Soldiers hold their rifles exactly as the guards do in play (Map01EnemyGrip); the clips are the Blender takes of 10/12.
+        private Map01EnemyGrip shooterGrip, blockerGrip;
+        private AnimationClip gunmanClip, blockerClip;
         private TutorialCapturePoses.Trip trip;
         private TutorialCapturePoses.Feet feet;
         private TutorialCaptureVision vision;
@@ -63,7 +66,6 @@ namespace ShadowVale.Map01
         private bool previousOcclusionCulling;
         private const float StrikeContact = 1.85f;
         private const float VictimSeconds = 3.35f;
-        private static float StrikeProgress(float seconds) { float t = Mathf.InverseLerp(1.55f, StrikeContact, seconds); return t * t; }
 
         public void Begin()
         {
@@ -107,6 +109,8 @@ namespace ShadowVale.Map01
                 foreach (var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { offscreenUpdates[skin] = skin.updateWhenOffscreen; skin.updateWhenOffscreen = true; }
             }
             foreach (var enemy in director.patrol) { Disable(enemy.GetComponent<NavMeshAgent>()); Disable(enemy); }
+            // Calibrated from the guard controller's AimIdle, so bind before PosePlayer takes the controller off.
+            shooterGrip = GripFor(gunman); blockerGrip = GripFor(blockingActor);
             hungPose = new Map01Extraction.PosePlayer(hung); gunmanPose = new Map01Extraction.PosePlayer(gunman); blockerPose = new Map01Extraction.PosePlayer(blockingActor);
             shooterRifle = Map01Rifle.Attach(gunman); blockerRifle = Map01Rifle.Attach(blockingActor);
             foreach (var rifle in new[] { shooterRifle, blockerRifle }) if (rifle != null && rifle.weapon != null) {
@@ -117,10 +121,27 @@ namespace ShadowVale.Map01
             feet = new TutorialCapturePoses.Feet(hung, clips, SoleGround, GroundNormal);
             trip = new TutorialCapturePoses.Trip(hung, mission.player.position, branch, OnGround);
             PlacePursuer(.45f - 4.5f);
-            Place(blocker, collision + landForward * .58f, -landForward); blockerPose.Play(clips.idle);
+            // The shove is a butt jab: at full reach (frame 38) the butt is 1.3 m ahead of his hips and 0.2 m to his right, and
+            // Hùng runs hunched, face 0.3 m ahead of his hips; any nearer and the rifle runs through his head and their legs cross.
+            Place(blocker, collision + landForward * ShoveReach + Vector3.Cross(Vector3.up, landForward) * ShoveSide, -landForward); PlayBlocker(clips.guardIdle ?? clips.idle);
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false; sound.spatialBlend = 0; thud = MakeThud();
             StartCoroutine(Sequence());
         }
+        private Map01EnemyGrip GripFor(Animator actor)
+        {
+            var grip = actor.GetComponent<Map01EnemyGrip>() ?? Map01EnemyGrip.BindStandalone(actor);
+            Disable(grip); return grip != null && grip.Calibrated ? grip : null;
+        }
+        private void PlayGunman(AnimationClip clip, bool restart = false) { if (clip == null) return; gunmanPose.Play(clip, restart); gunmanClip = clip; }
+        private void PlayBlocker(AnimationClip clip, bool restart = false) { if (clip == null) return; blockerPose.Play(clip, restart); blockerClip = clip; }
+        // Measured in the film (30 fps): the shove's butt is furthest out at frame 38; the smash's stock is nearest the eye 1.10 s in.
+        private const float SmashHold = .12f, AimFrom = .55f;
+        /// <summary>Blender take TT_NgamBan (11/12): raised by its frame 18, the shot on its frame 36 = 35/30 s in.</summary>
+        private const float AimShot = 35f / 30f;
+        /// <summary>The same take held on its aim (frames 19-35) while he covers Hùng after the branch cracks: frame 25.</summary>
+        private const float AimHold = 24f / 30f;
+        private float GunmanSeconds => clips.enemyAimFire != null ? AimFrom + AimShot : 1.3f;
+        private const float ShoveContact = 37 / 30f, SmashContact = 1.10f, ShoveReach = 2.25f, ShoveSide = .2f;
         private void Disable(Behaviour behaviour) { if (behaviour != null) { behaviours[behaviour] = behaviour.enabled; behaviour.enabled = false; } }
         private void HideWeapon(GameObject weapon) { if (weapon != null && !weapons.ContainsKey(weapon)) { weapons[weapon] = weapon.activeSelf; weapon.SetActive(false); } }
         private IEnumerator Beat(Shot shot, float duration, Action<float> frame = null)
@@ -134,43 +155,65 @@ namespace ShadowVale.Map01
         }
         private IEnumerator Sequence()
         {
-            hungPose.Play(clips.unarmedWalk, true); hungPose.Rate(.9f); gunmanPose.Play(clips.startled);
+            // The soldier stands guard until the branch cracks, startles at the sound, then raises the rifle on Hùng.
+            hungPose.Play(clips.unarmedWalk, true); hungPose.Rate(.9f); PlayGunman(clips.guardIdle ?? clips.startled);
             yield return Beat(Shot.Stumble, 2.05f, p => {
                 PlaceHung(-.47f + TutorialCapturePoses.Trip.Travel(ShotElapsed));
-                if (!branchCracked && ShotElapsed >= .34f) { branchCracked = true; director.noiseTrap.Crack(branch); mission.Say("Rắc!", .8f); }
+                // 11/12: the Blender aim take opens with the startled raise (same "Rifle Down To Aim" mocap as Enemy_Startled,
+                // 1.5x) and is held on its aim; the old AimIdle put the stock under his chin with the rifle slanted down.
+                if (!branchCracked && ShotElapsed >= .34f) { branchCracked = true; director.noiseTrap.Crack(branch); mission.Say("Rắc!", .8f); PlayGunman(clips.enemyAimFire ?? clips.startled, true); }
+                if (clips.enemyAimFire != null) CoverHung();
+                else if (branchCracked && clips.startled != null && ShotElapsed >= .34f + clips.startled.length) PlayGunman(clips.enemyAim);
             });
-            hungPose.Play(clips.idle); gunmanPose.Play(clips.startled, true); mission.Say("Địch: Có người! Đứng lại!", 2.2f);
-            yield return Beat(Shot.Discovery, 1.1f);
-            hungPose.Play(clips.run ?? runClip); gunmanPose.Play(clips.enemyRun ?? enemyRunClip); Running = true;
+            hungPose.Play(clips.idle); PlayGunman(clips.enemyAimFire ?? clips.enemyAim ?? clips.startled); mission.Say("Địch: Có người! Đứng lại!", 2.2f);
+            yield return Beat(Shot.Discovery, 1.1f, p => CoverHung());
+            hungPose.Play(clips.run ?? runClip); PlayGunman(clips.enemyRun ?? enemyRunClip); Running = true;
             yield return Beat(Shot.ChaseWide, 1.8f, p => Chase(Mathf.Lerp(.45f, 5.3f, p)));
             mission.Say("Địch: Đừng để hắn chạy thoát!", 2.5f);
             yield return Beat(Shot.ChaseFront, 2.15f, p => Chase(Mathf.Lerp(5.3f, 10.2f, p)));
-            gunmanPose.Play(clips.idle); hungPose.Rate(.45f);
-            yield return Beat(Shot.Gunman, 1f, p => PlaceHung(Mathf.Lerp(10.2f, 10.8f, p)));
-            FireAtArm(); hungPose.Play(clips.hit ?? hitClip, true); gunmanPose.Play(clips.idle);
+            // He brakes out of the run (in place; the film slides him the last 1.2 m as the clip's legs slow), then shoulders the
+            // rifle, turns square to Hùng and aims for a readable beat before he fires (director 11/12: "sao không thấy nó nhắm
+            // bắn", then "nó nhắm dưới đất": the old AimIdle held the stock under the chin with the rifle slanted down). The Blender
+            // take raises, aims 5 deg down along his facing and fires on its own frame 36, when this beat ends.
+            PlayGunman(clips.enemyRunStop ?? clips.idle); hungPose.Rate(.45f);
+            yield return Beat(Shot.Gunman, GunmanSeconds, p => {
+                PlaceHung(Mathf.Lerp(10.2f, 10.8f, p));
+                float stop = Mathf.Clamp01(ShotElapsed / AimFrom);
+                PlacePursuer(10.2f - 4.5f + 1.2f * (1 - (1 - stop) * (1 - stop)));
+                if (ShotElapsed >= AimFrom) { PlayGunman(clips.enemyAimFire ?? clips.enemyAim ?? clips.enemyFire); FaceHung(Mathf.SmoothStep(0, 1, (ShotElapsed - AimFrom) / .45f)); }
+            });
+            // Blender flinch (11/12 round 3) at its own speed: the left hand is on the wound by its frame 16, inside the .65 s shot.
+            FireAtArm(); hungPose.Play(clips.hit ?? hitClip, true); hungPose.Rate(clips.hitRun != null ? 1f : 1.25f);
+            if (clips.enemyAimFire != null) PlayGunman(clips.enemyAimFire); else PlayGunman(clips.enemyFire ?? clips.enemyAim, true);   // the take's own recoil
             mission.Say("Hùng: A! Tay mình…", 2.2f); yield return Beat(Shot.ShoulderHit, .65f);
-            hungPose.Play(clips.run ?? runClip); hungPose.Rate(.72f); gunmanPose.Play(clips.enemyRun);
-            yield return Beat(Shot.WoundedRun, 1.9f, p => Chase(Mathf.Lerp(10.8f, 14f, p), Mathf.Lerp(5.1f, 4.1f, Mathf.SmoothStep(0, 1, p))));
+            hungPose.Play(clips.hitRun ?? clips.run ?? runClip); hungPose.Rate(.72f); PlayGunman(clips.enemyRun);
+            // The bridge guard steps into him: the shove starts so that the rifle meets Hùng as the collision shot ends.
+            yield return Beat(Shot.WoundedRun, 1.9f, p => {
+                // He sets off from where the run-stop left him (10.2 - 4.5 + 1.2 = 6.9 m, i.e. 3.9 m behind Hùng at 10.8):
+                // the old 5.1 m start gap jumped him 1.2 m back on the cut (TutorialPresentationTests pursuer check).
+                Chase(Mathf.Lerp(10.8f, 14f, p), Mathf.Lerp(3.9f, 4.1f, Mathf.SmoothStep(0, 1, p)));
+                if (ShotElapsed >= 1.9f + .75f - ShoveContact) PlayBlocker(clips.enemyShove);
+            });
             yield return Beat(Shot.Collision, .75f, p => Chase(Mathf.Lerp(14f, 14.6f, Mathf.SmoothStep(0, 1, p)), 4.1f));
-            Running = false; sound.PlayOneShot(thud, .5f); hungPose.Play(clips.idle); blockerPose.Play(clips.idle);
+            Running = false; sound.PlayOneShot(thud, .5f); hungPose.Play(clips.idle);
             yield return Beat(Shot.SeatedFall, 1.15f, p => PlaceHung(14.6f - .42f * Mathf.SmoothStep(0, 1, p)));
             SetFirstPerson(true); mission.Say("Địch: Mày chạy đi đâu?", 2.1f);
+            // He stands over Hùng in the guard stance the shove ended in; as Hùng tries to get up, the butt swings into his face.
+            PlayBlocker(clips.guardIdle ?? clips.idle);
             yield return Beat(Shot.VictimView, VictimSeconds, p => {
-                // Keep enough distance to read the whole rifle before the short, fast thrust.
-                float thrust = StrikeProgress(ShotElapsed);
-                Place(blocker, collision + forward * Mathf.Lerp(.58f, .24f, thrust), -forward);
+                if (ButtImpacts == 0) PlaceSmasher();   // stays where he struck while Hùng slumps
+                if (ShotElapsed >= StrikeContact - SmashContact) PlayBlocker(clips.enemySmash);
                 if (ShotElapsed >= StrikeContact && ButtImpacts == 0) { impactEye = Eye(); ButtImpacts++; hurtAt = ShotElapsed; sound.PlayOneShot(thud, .9f); }
                 // The strike is visible first; loss of consciousness follows the contact.
                 Fade = ButtImpacts > 0 ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(StrikeContact + .60f, 3.25f, ShotElapsed)) : 0;
             });
             Fade = 1; yield return Beat(Shot.Blackout, 1.1f);
-            SetFirstPerson(false); HideWeapon(shooterRifle != null ? shooterRifle.weapon.gameObject : null); HideWeapon(blockerRifle != null ? blockerRifle.weapon.gameObject : null);
-            dragStart = mission.player.position; hungPose.Play(clips.idle); gunmanPose.Play(clips.idle); blockerPose.Play(clips.idle);
+            // Rifles go over the shoulder (Sling) and both soldiers walk backwards, each hauling one of Hùng's wrists.
+            SetFirstPerson(false);
+            dragStart = mission.player.position; hungPose.Play(clips.idle); PlayGunman(clips.enemyDrag ?? clips.idle); PlayBlocker(clips.enemyDrag ?? clips.idle);
             Drag(0); mission.Say("Địch: Kéo nó về cầu! Trói lại!", 3);
             yield return Beat(Shot.DragReveal, 1f, p => { Fade = 1 - Mathf.SmoothStep(0, 1, p); Drag(0); });
-            gunmanPose.Play(clips.unarmedWalk ?? clips.enemyWalk); blockerPose.Play(clips.unarmedWalk ?? clips.enemyWalk);
             yield return Beat(Shot.Dragging, 5.8f, Drag);
-            gunmanPose.Play(clips.idle); blockerPose.Play(clips.idle);
             yield return Beat(Shot.FadeOut, .85f, p => Fade = Mathf.SmoothStep(0, 1, p));
             CurrentShot = Shot.Complete; Fade = 1; director.SkipAll();
         }
@@ -205,6 +248,19 @@ namespace ShadowVale.Map01
             var facing = Vector3.ProjectOnPlane(PursuitPoint(distance + .35f) - PursuitPoint(distance - .35f), Vector3.up);
             Place(shooter, PursuitPoint(distance), facing.sqrMagnitude > .001f ? facing.normalized : EscapeDirection);
         }
+        /// <summary>Turns the gunman (weight 0..1) from his running line to square on Hùng, so the take's bore meets him.</summary>
+        private void FaceHung(float weight)
+        {
+            var toHung = Vector3.ProjectOnPlane(mission.player.position - shooter.position, Vector3.up);
+            if (toHung.sqrMagnitude > .01f) shooter.rotation = Quaternion.Slerp(shooter.rotation, Quaternion.LookRotation(toHung), weight);
+        }
+        /// <summary>After the crack: the aim take stops on its held aim (no shot yet) and he squares up to Hùng.</summary>
+        private void CoverHung()
+        {
+            if (clips.enemyAimFire == null || gunmanClip != clips.enemyAimFire) return;
+            if (gunmanPose.Time >= AimHold) gunmanPose.Rate(0);
+            FaceHung(Mathf.Clamp01(Time.deltaTime * 5));
+        }
         private void PlaceHung(float distance)
         {
             forward = PathDirection(distance); right = Vector3.Cross(Vector3.up, forward);
@@ -218,10 +274,24 @@ namespace ShadowVale.Map01
         {
             var center = OnGround(Vector3.Lerp(dragStart, dragEnd, progress));
             mission.player.SetPositionAndRotation(center, Quaternion.LookRotation(forward));
-            Place(blocker, center - right * .58f - forward * .45f, -forward);
-            Place(shooter, center + right * .58f - forward * .45f, -forward);
-            float rate = 1.3f * Mathf.Min(Mathf.SmoothStep(0, 1, progress / .12f), Mathf.SmoothStep(0, 1, (1 - progress) / .12f));
+            // Hùng's raised hands are 0.31 m behind him and 0.46 m to each side (TutorialCapturePoses.Sit dragged); each
+            // soldier faces him, walking backwards, with that hand ~0.35 m in front of his chest (Blender TT_Keo).
+            Place(blocker, center - right * DragSide - forward * DragAhead, forward);
+            Place(shooter, center + right * DragSide - forward * DragAhead, forward);
+            // Pull Heavy Object covers 0.27 m per second at rate 1: step at the speed they actually haul him.
+            float speed = Vector3.ProjectOnPlane(dragEnd - dragStart, Vector3.up).magnitude / 5.8f;
+            float rate = Mathf.Clamp(speed / .27f, .6f, 2.2f) * Mathf.Min(Mathf.SmoothStep(0, 1, progress / .12f), Mathf.SmoothStep(0, 1, (1 - progress) / .12f));
             if (CurrentShot == Shot.Dragging) { gunmanPose.Rate(rate); blockerPose.Rate(rate); }
+        }
+        private const float DragSide = .46f, DragAhead = .66f;
+        /// <summary>
+        /// Where the bridge guard stands for the smash: 1.08 s in, the butt sweeps through 0.85 m in front of him, 0.46 m to
+        /// his left, at the height of Hùng's raised eyes, so that point lands on Hùng's face.
+        /// </summary>
+        private void PlaceSmasher()
+        {
+            var face = Vector3.ProjectOnPlane(Eye(), Vector3.up) + Vector3.up * mission.player.position.y;
+            Place(blocker, face + forward * .85f - right * .46f, -forward);
         }
         private static void Place(Transform actor, Vector3 position, Vector3 forward) => actor.SetPositionAndRotation(OnGround(position), Quaternion.LookRotation(forward));
         private static Vector3 OnGround(Vector3 point)
@@ -267,56 +337,104 @@ namespace ShadowVale.Map01
         {
             if (!Playing || mission == null) return;
             float dt = mission.Paused || ForestMenu.Visible ? 0 : Time.deltaTime;
-            hungPose?.Tick(dt); gunmanPose?.Tick(dt); blockerPose?.Tick(dt);
+            hungPose?.Tick(dt); gunmanPose?.Tick(dt); blockerPose?.Tick(SmashTick(dt));
             float p = Mathf.Clamp01(ShotElapsed / Mathf.Max(.01f, shotDuration));
             bool dragging = CurrentShot == Shot.DragReveal || CurrentShot == Shot.Dragging || CurrentShot == Shot.FadeOut;
             if (!dragging) TutorialCapturePoses.GroundStanding(blockingActor, blocker.position);
             if (CurrentShot == Shot.Discovery || CurrentShot == Shot.Gunman || CurrentShot == Shot.ShoulderHit) TutorialCapturePoses.GroundStanding(gunman, shooter.position);
             if (CurrentShot == Shot.Stumble) trip?.Apply(ShotElapsed);
-            if (CurrentShot == Shot.ShoulderHit || CurrentShot == Shot.WoundedRun || CurrentShot == Shot.Collision)
+            // The Blender takes hold the wound themselves (checked skin-to-skin in Blender); the code IK only without them.
+            if (clips.hitRun == null && (CurrentShot == Shot.ShoulderHit || CurrentShot == Shot.WoundedRun || CurrentShot == Shot.Collision))
                 TutorialCapturePoses.HoldWound(hung, CurrentShot == Shot.ShoulderHit ? Mathf.SmoothStep(0, 1, p * 3) : 1);
-            if (CurrentShot == Shot.SeatedFall || IsFirstPerson) TutorialCapturePoses.Sit(hung, CurrentShot == Shot.SeatedFall ? Mathf.SmoothStep(0, 1, p) : 1);
+            if (CurrentShot == Shot.SeatedFall || IsFirstPerson) TutorialCapturePoses.Sit(hung, CurrentShot == Shot.SeatedFall ? Mathf.SmoothStep(0, 1, p) : SitWhileStruck());
             if (IsFirstPerson && ButtImpacts > 0) {
                 float sinceHit = CurrentShot == Shot.Blackout ? VictimSeconds - hurtAt + ShotElapsed : Mathf.Max(0, ShotElapsed - hurtAt);
                 TutorialCapturePoses.Collapse(hung, Mathf.SmoothStep(0, 1, sinceHit / .85f));
                 vision?.Set(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.04f, .85f, sinceHit)), Mathf.Exp(-sinceHit * 6));
             }
-            if (!dragging && !IsFirstPerson) {
-                TutorialCapturePoses.Rifle(gunman, shooterRifle, CurrentShot == Shot.Gunman || CurrentShot == Shot.ShoulderHit
-                    ? TutorialCapturePoses.Point(hung, HumanBodyBones.RightUpperArm, mission.player.position + Vector3.up * 1.4f)
-                    : shooter.position + gunman.transform.forward * 5 + Vector3.up * 1.25f);
-                TutorialCapturePoses.Rifle(blockingActor, blockerRifle, blocker.position + blockingActor.transform.forward * 5 + Vector3.up * 1.25f);
-            }
-            if (CurrentShot == Shot.VictimView) {
-                float windup = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.25f, 1.15f, ShotElapsed));
-                float thrust = StrikeProgress(ShotElapsed);
-                TutorialCapturePoses.Brace(blockingActor, Mathf.Lerp(.01f, .08f, thrust), Mathf.Lerp(-3, 25, thrust));
-                var eye = Eye();
-                var restingStock = eye + forward * .44f - right * .38f + Vector3.up * .18f;
-                var raisedStock = eye + forward * .66f - right * .50f + Vector3.up * .65f;
-                // Once struck, the weapon stays at the impact point while Hùng's head falls.
-                var contactEye = ButtImpacts > 0 ? impactEye : eye;
-                var contact = contactEye + (VictimFocus() - contactEye).normalized * .11f;
-                var stock = Vector3.Lerp(Vector3.Lerp(restingStock, raisedStock, windup), contact, thrust);
-                // Finish with the barrel above the hands, not pointing through the chest.
-                // The old backward barrel forced both grip targets inside/behind the torso.
-                var direction = Vector3.Slerp(Vector3.Slerp(right * .85f + forward * .55f, right * .95f + forward * .05f + Vector3.up * .25f, windup), Vector3.up * .96f + forward * .25f - right * .12f, thrust).normalized;
-                var shoulder = TutorialCapturePoses.Point(blockingActor, HumanBodyBones.RightUpperArm, blocker.position + Vector3.up * 1.4f);
-                TutorialCapturePoses.Rifle(blockingActor, blockerRifle, shoulder + direction * 3, stock);
-            }
+            HoldRifle(gunman, shooterGrip, shooterRifle, gunmanClip, dragging);
+            HoldRifle(blockingActor, blockerGrip, blockerRifle, blockerClip, dragging);
             if (dragging) {
                 TutorialCapturePoses.Sit(hung, 1, true);
                 TutorialCapturePoses.GroundStanding(blockingActor, blocker.position); TutorialCapturePoses.GroundStanding(gunman, shooter.position);
-                TutorialCapturePoses.Brace(blockingActor); TutorialCapturePoses.Brace(gunman);
-                TutorialCapturePoses.Arm(blockingActor, false, TutorialCapturePoses.Point(hung, HumanBodyBones.LeftHand, mission.player.position + Vector3.up));
-                TutorialCapturePoses.Arm(gunman, true, TutorialCapturePoses.Point(hung, HumanBodyBones.RightHand, mission.player.position + Vector3.up));
+                Haul(blockingActor, TutorialCapturePoses.Point(hung, HumanBodyBones.LeftHand, mission.player.position + Vector3.up));
+                Haul(gunman, TutorialCapturePoses.Point(hung, HumanBodyBones.RightHand, mission.player.position + Vector3.up));
             }
             if (CurrentShot != Shot.Stumble) feet?.Apply(CurrentShot == Shot.SeatedFall ? Mathf.SmoothStep(0, 1, p) : IsFirstPerson || dragging ? 1 : 0, dragging);
+            // Slung LAST: the rifle is parented to the right hand, so the hauling IK above carried it off the pack (director 11/12).
+            if (dragging) {
+                if (shooterRifle != null && shooterRifle.weapon != null) Sling(gunman, shooterRifle.weapon.transform);
+                if (blockerRifle != null && blockerRifle.weapon != null) Sling(blockingActor, blockerRifle.weapon.transform);
+            }
             Compose(p);
+        }
+        /// <summary>
+        /// The smash runs on the shot's clock, not frame by frame: a late first frame no longer leaves the stock short of Hùng's
+        /// face at contact. Hit-stop: the stock stops in his face for <see cref="SmashHold"/> instead of flying through it
+        /// (director 11/12: the strike must carry force).
+        /// </summary>
+        private float SmashTick(float dt)
+        {
+            if (CurrentShot != Shot.VictimView || blockerClip != clips.enemySmash || blockerPose == null || dt <= 0) return dt;
+            float start = StrikeContact - SmashContact, want = ShotElapsed - start;
+            if (ButtImpacts > 0) {
+                float since = ShotElapsed - hurtAt;
+                want = hurtAt - start + (since < SmashHold ? since * .15f : SmashHold * .15f + since - SmashHold);
+            }
+            return Mathf.Max(0, want - (float)blockerPose.Time);
+        }
+        /// <summary>Hùng tries to get up as the guard closes in (his eyes rise to meet the swing), then drops back once struck.</summary>
+        private float SitWhileStruck()
+        {
+            if (CurrentShot == Shot.Blackout) return 1;
+            float rise = 1 - .5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.7f, 1.6f, ButtImpacts > 0 ? hurtAt : ShotElapsed));
+            return ButtImpacts > 0 ? Mathf.Lerp(rise, 1, Mathf.SmoothStep(0, 1, (ShotElapsed - hurtAt) / .6f)) : rise;
+        }
+        /// <summary>
+        /// The rifle as the guards hold it in play: the aim mount with the left hand on the foregrip, along both hands for the
+        /// shove and smash (Map01EnemyGrip.ApplyAlongHands), over the right shoulder while they haul Hùng.
+        /// </summary>
+        private void HoldRifle(Animator actor, Map01EnemyGrip grip, Map01Rifle rifle, AnimationClip clip, bool dragging)
+        {
+            if (rifle == null || rifle.weapon == null) return;
+            if (dragging) return;   // slung after the haul IK, at the end of LateUpdate
+            if (grip == null) return;
+            // The bridge guard's whole part (guard stance, shove, smash) is along his hands: no jump between the clips.
+            if (actor == blockingActor) grip.ApplyAlongHands(); else grip.Apply();
+        }
+        /// <summary>
+        /// Slung over the right shoulder, muzzle up, lying on the pack. Framed on the TORSO (hips→neck, shoulder line), not on the
+        /// root: the hauling soldier leans back into the pull, and a rifle kept upright on the root stood off his back and floated
+        /// (director 11/12). Thin side against the pack, magazine out to the right, clear of the hauling arms.
+        /// </summary>
+        private static void Sling(Animator actor, Transform gun)
+        {
+            var hips = actor.GetBoneTransform(HumanBodyBones.Hips);
+            var neck = actor.GetBoneTransform(HumanBodyBones.Neck) ?? actor.GetBoneTransform(HumanBodyBones.Head);
+            var shoulder = actor.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var other = actor.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            if (hips == null || neck == null || shoulder == null || other == null) return;
+            var chest = actor.GetBoneTransform(HumanBodyBones.UpperChest) ?? actor.GetBoneTransform(HumanBodyBones.Chest);
+            if (chest == null) return;
+            var up = (neck.position - hips.position).normalized;
+            var right = Vector3.ProjectOnPlane(shoulder.position - other.position, up).normalized;
+            var forward = Vector3.Cross(right, up);
+            var along = (up * SlingUp - forward * SlingBack + right * SlingOut).normalized;
+            var top = Vector3.ProjectOnPlane(-right, along).normalized;
+            gun.rotation = Quaternion.LookRotation(along, top) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.forward, Vector3.left));
+            // Anchored on the chest, not the shoulder joint: the shoulders ride forward with the hauling arms and lifted the rifle off the pack.
+            gun.position = chest.position + right * SlingSide - forward * SlingDepth - up * SlingDrop;
+        }
+        internal const float SlingUp = .97f, SlingBack = .06f, SlingOut = .1f, SlingSide = .14f, SlingDepth = .26f, SlingDrop = .3f;
+        /// <summary>Both hands on one of Hùng's wrists, a fist's width apart.</summary>
+        private static void Haul(Animator actor, Vector3 wrist)
+        {
+            var side = actor.transform.right * .045f;
+            TutorialCapturePoses.Arm(actor, true, wrist + side); TutorialCapturePoses.Arm(actor, false, wrist - side);
         }
         private Vector3 Eye() => TutorialCapturePoses.Point(hung, HumanBodyBones.Head, mission.player.position + Vector3.up * .8f) + forward * .12f + Vector3.up * .045f;
         private Vector3 impactEye;
-        private Vector3 VictimFocus() => Vector3.Lerp(blockingActor.GetBoneTransform(HumanBodyBones.Head).position, blockingActor.GetBoneTransform(HumanBodyBones.Chest).position, .42f);
+        private Vector3 VictimFocus() => Vector3.Lerp(blockingActor.GetBoneTransform(HumanBodyBones.Head).position, blockingActor.GetBoneTransform(HumanBodyBones.Chest).position, .32f); // .42 until 10/12: Hùng grew 4.9 % to Nam's size, his eye sits higher
         private void Compose(float p)
         {
             var at = mission.player.position; var f = forward; var right = this.right;

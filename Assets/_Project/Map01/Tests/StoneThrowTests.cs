@@ -33,6 +33,10 @@ namespace ShadowVale.Map01.Tests
             return guard;
         }
 
+        /// <summary>Before the rescue order Map01BunkerHold (26/11) pulls Nam back under the bunker roof every frame.</summary>
+        private static void LeaveBunker(Map01Mission mission) =>
+            mission.GetComponent<Map01Quest>().RestoreStage(Map01Quest.ScoutStage);
+
         private static void Teleport(Map01Mission mission, Vector3 position, float yaw)
         {
             var controller = mission.player.GetComponent<CharacterController>();
@@ -90,6 +94,7 @@ namespace ShadowVale.Map01.Tests
             try {
             var mission = Object.FindFirstObjectByType<Map01Mission>();
             mission.GetComponent<Map01Rescue>().MarkIntroSeen(); // Near jetty B the overseer's intro would take the camera and stop the throw.
+            LeaveBunker(mission);
             var inventory = mission.GetComponent<Map01Inventory>();
             var stones = mission.GetComponent<Map01StoneThrow>();
             Assert.IsNotNull(stones, "Map01PlayerInteraction must bring the stone throw along.");
@@ -137,6 +142,7 @@ namespace ShadowVale.Map01.Tests
             yield return null;
             var mission = Object.FindFirstObjectByType<Map01Mission>();
             mission.GetComponent<Map01Rescue>().MarkIntroSeen(); // Near jetty B the overseer's intro would take the camera and stop the throw.
+            LeaveBunker(mission);
             var inventory = mission.GetComponent<Map01Inventory>();
             var stones = mission.GetComponent<Map01StoneThrow>();
             var guard = OnlyGuard(mission, "patrol_2"); // Open jetty approach; the C1 route crosses the new warehouse roof.
@@ -177,6 +183,8 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(guard.Returning);
             Assert.Less(Vector3.Distance(guard.transform.position, post), 1.2f, "Back at his post.");
             Assert.Less(Quaternion.Angle(guard.transform.rotation, facing), 10f, "Facing out again.");
+            yield return WaitGameSeconds(1.5f);
+            Assert.Less(Quaternion.Angle(guard.transform.rotation, facing), 10f, "And he stays that way once he has settled.");
             Assert.IsFalse(guard.Engaged);
             yield return new ExitPlayMode();
         }
@@ -188,6 +196,7 @@ namespace ShadowVale.Map01.Tests
             yield return new EnterPlayMode();yield return WaitForMap01Ready();
             var mission=Object.FindFirstObjectByType<Map01Mission>();
             mission.GetComponent<Map01Rescue>().MarkIntroSeen();
+            LeaveBunker(mission);
             var stones=mission.GetComponent<Map01StoneThrow>();
             var guard=OnlyGuard(mission,"Outpost guard 0");
             yield return WaitGameSeconds(.2f);
@@ -218,6 +227,7 @@ namespace ShadowVale.Map01.Tests
             yield return null;
             var mission = Object.FindFirstObjectByType<Map01Mission>();
             mission.GetComponent<Map01Rescue>().MarkIntroSeen(); // Near jetty B the overseer's intro would take the camera and stop the throw.
+            LeaveBunker(mission);
             var inventory = mission.GetComponent<Map01Inventory>();
             var routing = RouteInputToGame();
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -237,6 +247,9 @@ namespace ShadowVale.Map01.Tests
                 Assert.IsTrue(mission.Crouched);
                 Assert.AreEqual(0f, guard.Suspicion, "Crouched behind him, Nam goes unnoticed.");
                 var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
+                var victim = guard.GetComponentInChildren<Animator>();
+                var hips = victim.GetBoneTransform(HumanBodyBones.Hips);
+                Vector3 stood = hips.position;
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = centre }.WithButton(MouseButton.Left));
                 yield return null; yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = centre });
@@ -245,6 +258,17 @@ namespace ShadowVale.Map01.Tests
                 Assert.IsFalse(AnyAlertedBut(mission, guard), "Silently: no one else heard it.");
                 // The takedown plays as a scene (Nam pulls him back, covers his mouth, cuts): wait it out.
                 var actions = mission.player.GetComponent<Map01NamActions>();
+                // Both takes run from Nam's spot, so his root goes back a metre: the body must not be seen going with it.
+                float pulled = 0; var trace = new System.Text.StringBuilder();
+                for (float from = Time.time; Time.time < from + .6f;)
+                {
+                    yield return new WaitForEndOfFrame();
+                    float off = Vector3.ProjectOnPlane(hips.position - stood, Vector3.up).magnitude;
+                    pulled = Mathf.Max(pulled, off);
+                    if (trace.Length < 600) trace.Append($"{Time.time - from:F2}s {off * 100:F0}cm {(victim.GetCurrentAnimatorStateInfo(0).IsName("TakedownVictim") ? "V" : "-")}{(victim.IsInTransition(0) ? "t" : "")}; ");
+                }
+                Debug.Log("[Takedown] guard hips off his spot: " + trace);
+                Assert.Less(pulled, .35f, "He is taken where he stood: " + trace);
                 for (float until = Time.time + 6; actions != null && actions.Busy && Time.time < until;) yield return null;
                 Assert.IsTrue(actions == null || !actions.Busy, "The takedown scene ends and hands Nam back.");
 

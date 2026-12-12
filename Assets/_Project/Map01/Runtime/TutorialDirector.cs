@@ -9,7 +9,11 @@ using UnityEngine.InputSystem;
 
 namespace ShadowVale.Map01
 {
-    public enum TutorialStep { Move, Sprint, Crouch, Weapons, StoneKnife, Shoot, Heal, Squad, Scout, Return, Capture }
+    /// <summary>
+    /// 11/12 step 2: the lessons are Hùng's last mission (scout the wooden jetty), numbered 0–9 as in
+    /// Docs/Handoff/HuongDanTanThu_ThietKeLai_2026-12-09.md §3. Old Move+Sprint became LeaveBase, Crouch became EnemyZone.
+    /// </summary>
+    public enum TutorialStep { Briefing, LeaveBase, EnemyZone, Weapons, StoneKnife, Shoot, Heal, Squad, Scout, Return, Capture }
 
     /// <summary>In-session checkpoints, one per lesson. World results, never input alone, finish a lesson.</summary>
     public sealed partial class TutorialDirector : MonoBehaviour, IMapObjectives
@@ -28,7 +32,7 @@ namespace ShadowVale.Map01
         public string FailureReason { get; private set; }
         public bool AwaitingArrival { get; private set; }
         public string KeyLabel { get; private set; } = "W A S D";
-        public string Instruction { get; private set; } = "Giữ phím để di chuyển";
+        public string Instruction { get; private set; } = "Giữ W/A/S/D đi tới gặp chỉ huy ở bàn nhiệm vụ";
         /// <summary>An optional move for the current lesson, shown on its own line (null when there is none).</summary>
         public string Tip { get; private set; }
         public float Progress { get; private set; }
@@ -36,8 +40,30 @@ namespace ShadowVale.Map01
         public bool Transitioning { get; private set; }
         public int RetryCount { get; private set; }
         public string LessonTitle => Titles[(int)Step];
-        public string ObjectiveText => AwaitingArrival ? "Đi tới điểm hướng dẫn tiếp theo — " + LessonTitle : LessonTitle;
-        private static readonly string[] Titles = { "Di chuyển và quan sát", "Chạy nhanh", "Đi khom để giảm tiếng động", "Đổi giữa súng và dao", "Ẩn vào bụi rồi ám sát bằng dao", "Ngắm, bắn và nạp đạn", "Dùng băng hồi máu", "Hạ tổ lính gần cầu gỗ", "Quét hàng trên cầu gỗ", "Quay về căn cứ", "Hùng bị phát hiện" };
+        public const string MissionName = "Trinh sát bến cầu gỗ";
+        /// <summary>Missions 1–9 are counted; the briefing (0) and the capture film are not.</summary>
+        public const int MissionCount = 9;
+        /// <summary>"Nhiệm vụ: Trinh sát bến cầu gỗ — 4/9: Chốt gác thứ nhất".</summary>
+        public string MissionLine => Step == TutorialStep.Briefing || Step == TutorialStep.Capture
+            ? $"Nhiệm vụ: {MissionName} — {LessonTitle}" : $"Nhiệm vụ: {MissionName} — {(int)Step}/{MissionCount}: {LessonTitle}";
+        public string ObjectiveText => AwaitingArrival ? MissionLine + " (theo dấu chỉ dẫn)" : MissionLine;
+        private static readonly string[] Titles = { "Nhận lệnh", "Rời căn cứ", "Vào vùng địch", "Chuẩn bị vũ khí", "Chốt gác thứ nhất", "Bị phát hiện", "Bị thương nhẹ", "Đầu cầu", "Trinh sát hàng", "Rút về báo cáo", "Hùng bị phát hiện" };
+        /// <summary>What Hùng says as each mission begins (subtitles only, director's choice 11/12).</summary>
+        private static readonly string[] Openers = { null,
+            "Hùng: Phải ra tới bến trước khi chúng bốc xong hàng.",
+            "Hùng: Qua bãi ngập này là vùng địch. Phải đi thật khẽ.",
+            "Hùng: Kiểm tra lại súng và dao trước khi đi tiếp.",
+            "Hùng: Có lính gác chắn đường mòn. Phải hạ nó thật êm.",
+            "Hùng: Nó thấy mình rồi! Phải hạ nó trước khi nó gọi thêm người.",
+            "Hùng: Vừa bị đạn sượt qua. Phải băng lại trước khi đi tiếp.",
+            "Hùng: Cả một tổ lính giữ đầu cầu. Phải tìm chỗ nấp.",
+            "Hùng: Hàng chất đầy trên cầu. Phải đếm cho kỹ.",
+            "Hùng: Đủ rồi. Về báo cáo thôi.", null };
+        public static string Opener(TutorialStep step) => Openers[(int)step];
+        /// <summary>Mission 2: a footstep louder than this (m) carries to the enemy zone. Sneaking steps are 3 m.</summary>
+        public const float QuietRadius = 3.5f;
+        public int LoudSteps { get; private set; }
+        public float LastLoudRadius { get; private set; }
         private Map01Mission mission;
         private Map01Inventory inventory;
         private TutorialTimeControl clock;
@@ -46,7 +72,7 @@ namespace ShadowVale.Map01
         private Quaternion cameraStart;
         private float distance, beganAt, advanceAt = -1;
         private bool moved, looked, rifle, knife, stoneHeard, hid, aimed, shot, reloading, reloaded, healed;
-        private bool killedWithRifle;
+        private bool killedWithRifle, hasBriefing, sneakSeen;
         private int reloadReserveBefore;
         private string cue;
         private Checkpoint checkpoint;
@@ -72,18 +98,32 @@ namespace ShadowVale.Map01
             mission.ModernCombat.Attacked += OnAttack;
             shootingGuard.GetComponent<Health>().onDied.AddListener(OnShootingGuardDied);
             mission.ModernCombat.TrySpecialMelee = TryKnife;
+            mission.NoiseEmitted += OnNoise;
+            hasBriefing = SetUpBriefing();
             foreach (var enemy in squad) enemy.SquadId = "T3";
             knifeGuard.HoldsPost = true; // The knife lesson's sentry looks round at a sound but never walks into Hùng's bush.
             foreach (var enemy in AllEnemies()) { enemy.gameObject.SetActive(true); enemy.BindMission(mission); mission.Noise.Unregister(enemy); enemy.gameObject.SetActive(false); }
-            BeginStep(TutorialStep.Move);
+            BeginStep(hasBriefing ? TutorialStep.Briefing : TutorialStep.LeaveBase);
         }
+        /// <summary>
+        /// How close to a lesson marker counts as arrived. The scouting spot is on the jetty deck 4.4 m past the dry-branch
+        /// trap (trigger 1.3 m deep): arriving at 5 m left Hùng standing inside the trap, so lowering the binoculars started the
+        /// capture at once, with no walk back (bot playthrough 12/12). On the deck he must reach the marker itself.
+        /// </summary>
+        public static float ArrivalRadius(TutorialStep step) => step == TutorialStep.Scout ? 2f : 5f;
+        /// <summary>Where a mission starts: the briefing beside the commander, mission 1 just outside the shelter door
+        /// (Lesson 0), the rest at their own Lesson anchor (Lesson 1, 14 m up the trail, is mission 1's waymark).</summary>
+        public Vector3 LessonStart(TutorialStep step) => step == TutorialStep.Briefing && briefingSpot != null ? briefingSpot.position
+            : lessonStarts[step == TutorialStep.Briefing || step == TutorialStep.LeaveBase ? 0 : (int)step].position;
         private IEnumerable<Map01EnemyController> AllEnemies() => new[] { knifeGuard, shootingGuard }.Concat(squad).Concat(patrol).Where(e => e != null).Distinct();
         private IEnumerable<Map01EnemyController> CurrentEnemies() => Step == TutorialStep.StoneKnife ? new[] { knifeGuard }
             : Step == TutorialStep.Shoot ? new[] { shootingGuard } : Step == TutorialStep.Squad ? squad : Array.Empty<Map01EnemyController>();
         public bool TryGetObjectiveTarget(out Vector3 target, out string label)
         {
             label = Titles[(int)Step];
-            target = lessonStarts.Length > (int)Step && lessonStarts[(int)Step] != null ? lessonStarts[(int)Step].position : transform.position;
+            target = Step == TutorialStep.Capture ? transform.position : LessonStart(Step);
+            if (Step == TutorialStep.Briefing && Commander != null) { target = Commander.transform.position; label = "CHỈ HUY"; }
+            if (Step == TutorialStep.LeaveBase && !AwaitingArrival) target = lessonStarts[1].position;
             if (Step == TutorialStep.Scout && !AwaitingArrival && scouting != null && scouting.supplyCache != null) target = scouting.supplyCache.position;
             if (Step == TutorialStep.StoneKnife && !AwaitingArrival && !hid && knifeBush != null) { target = knifeBush.position; label = "BỤI CÂY — ẨN NẤP"; }
             return !Failed && !Transitioning && Step != TutorialStep.Capture;
@@ -93,12 +133,13 @@ namespace ShadowVale.Map01
             CancelTargetReveal();
             Step = step; Failed = false; FailureReason = null; checkpoint = null; advanceAt = -1;
             distance = Progress = 0; moved = looked = rifle = knife = stoneHeard = hid = aimed = shot = reloading = reloaded = healed = false;
-            killedWithRifle = false;
+            killedWithRifle = false; LoudSteps = 0; LastLoudRadius = 0; sneakSeen = false;
+            if (step == TutorialStep.Briefing) ResetBriefing();
             cue = null; Tip = null; beganAt = Time.time; scouting.ResetScan(); clock.SetSlow(false);
             noiseTrap.gameObject.SetActive(step == TutorialStep.Return);
             foreach (var enemy in AllEnemies()) { mission.Noise.Unregister(enemy); enemy.gameObject.SetActive(false); }
             lastPosition = mission.player.position; cameraStart = mission.gameCamera.transform.rotation;
-            AwaitingArrival = Vector3.Distance(mission.player.position, lessonStarts[(int)step].position) > 5f && step != TutorialStep.Return;
+            AwaitingArrival = Vector3.Distance(mission.player.position, LessonStart(step)) > 5f && step != TutorialStep.Return && step != TutorialStep.Briefing;
             if (!AwaitingArrival) PrepareLesson(); else CaptureCheckpoint();
         }
         private void PrepareLesson()
@@ -118,8 +159,8 @@ namespace ShadowVale.Map01
                 inventory.Add("medkit_small", Mathf.Max(0, Mathf.Max(1, StartingCount("medkit_small")) - inventory.Count("medkit_small")));
                 if (mission.PlayerHealth >= mission.Settings.playerHP)
                     mission.RestoreHealthFromSave(mission.Settings.playerHP - mission.Settings.tutorialPracticeDamage);
-                mission.Say("Hùng: Vừa bị đạn sượt qua. Phải băng lại trước khi đi tiếp.", 4);
             }
+            if (Opener(Step) != null) mission.Say(Opener(Step), 4);
             lastPosition = mission.player.position; cameraStart = mission.gameCamera.transform.rotation; beganAt = Time.time;
             CaptureCheckpoint();
             StartTargetReveal();
@@ -155,7 +196,8 @@ namespace ShadowVale.Map01
             Failed = false; FailureReason = null; CuePending = false; cue = null; Tip = null;
             AwaitingArrival = checkpoint.awaitingArrival;
             advanceAt = -1; Progress = distance = 0; moved = looked = rifle = knife = stoneHeard = hid = aimed = shot = reloading = reloaded = healed = false;
-            killedWithRifle = false;
+            killedWithRifle = false; LoudSteps = 0; LastLoudRadius = 0; sneakSeen = false;
+            if (Step == TutorialStep.Briefing) ResetBriefing();
             lastPosition = checkpoint.position; cameraStart = checkpoint.camera; beganAt = Time.time;
             clock.Apply();
             if (!AwaitingArrival) StartTargetReveal();
@@ -172,6 +214,15 @@ namespace ShadowVale.Map01
             if (cue != key + text) { cue = key + text; KeyLabel = key; Instruction = text; CuePending = true; clock.SetSlow(slow); }
             if (accepted && CuePending) { CuePending = false; clock.SetSlow(false); }
         }
+        /// <summary>Mission 2: a loud footstep in the enemy zone sends the quiet stretch back to its start.</summary>
+        private void OnNoise(Vector3 position, float radius, ShadowVale.AI.Perception.NoiseKind kind)
+        {
+            // Steps before his first crouch here are the walk in: the lesson has not asked for quiet yet.
+            if (Step != TutorialStep.EnemyZone || AwaitingArrival || Failed || advanceAt >= 0 || !sneakSeen) return;
+            if (kind != ShadowVale.AI.Perception.NoiseKind.Footstep && kind != ShadowVale.AI.Perception.NoiseKind.Landing) return;
+            if (radius <= QuietRadius) return;
+            LoudSteps++; LastLoudRadius = radius; distance = 0;
+        }
         private void OnItemUsed(string id) { if (Step == TutorialStep.Heal && id == "medkit_small") healed = true; }
         private void OnAttack(WeaponKind kind, Vector3 point)
         {
@@ -183,6 +234,7 @@ namespace ShadowVale.Map01
         private void Update()
         {
             if (mission == null || !mission.IsInitialized || Transitioning) return;
+            TickBriefing();
             if (Failed) { if (!ForestMenu.Visible && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) RetryStep(); return; }
             if (mission.ModernHealth.IsDead) { Fail("Hùng đã gục. Thử lại hướng dẫn hiện tại."); return; }
             if (ForestMenu.Visible || mission.Paused || mission.Cinematic || mission.InventoryOpen || mission.MapOpen) return;
@@ -192,7 +244,7 @@ namespace ShadowVale.Map01
                 // The knife guard hears a walking step from 9 m: tell the player to sneak before he is in earshot.
                 if (Step == TutorialStep.StoneKnife) { KeyLabel = "CTRL"; Instruction = "Khom người rồi đi lén tới — lính nghe được tiếng chân"; }
                 else { KeyLabel = "W A S D"; Instruction = "Đi tới dấu chỉ dẫn để học thao tác tiếp theo"; }
-                if (Vector3.Distance(mission.player.position, lessonStarts[(int)Step].position) <= 5f) PrepareLesson();
+                if (Vector3.Distance(mission.player.position, LessonStart(Step)) <= ArrivalRadius(Step)) PrepareLesson();
                 return;
             }
             float travel = Vector3.ProjectOnPlane(mission.player.position - lastPosition, Vector3.up).magnitude;
@@ -201,18 +253,24 @@ namespace ShadowVale.Map01
             var combat = mission.ModernCombat; var player = mission.ModernPlayer;
             bool done = false; var mouse = Mouse.current;
             switch (Step) {
-                case TutorialStep.Move:
-                    distance += travel; moved |= distance > 2; looked |= mouse != null && mouse.delta.ReadValue().sqrMagnitude > .1f && Quaternion.Angle(cameraStart, mission.gameCamera.transform.rotation) > 12;
-                    Cue(moved ? "CHUỘT" : "W A S D", moved ? "Di chuyển chuột để nhìn xung quanh" : "Giữ W/A/S/D để di chuyển", moved ? looked : player.IsMoving);
-                    Progress = (moved ? .5f : Mathf.Min(.5f, distance / 4)) + (looked ? .5f : 0); done = moved && looked; break;
-                case TutorialStep.Sprint:
-                    Cue("SHIFT", "Nhấn Shift để bật chạy nhanh, rồi di chuyển", player.IsSprinting);
-                    if (player.IsSprinting) distance += travel;
-                    Progress = distance / mission.Settings.tutorialSprintDistance; done = Progress >= 1; break;
-                case TutorialStep.Crouch:
-                    Cue("CTRL", "Nhấn Ctrl để đi khom. Nhấn lại để đứng lên.", player.IsSneaking);
+                case TutorialStep.Briefing:
+                    done = BriefingUpdate(); break;
+                case TutorialStep.LeaveBase:
+                    // Look round once outside, then sprint up the trail.
+                    looked |= mouse != null && mouse.delta.ReadValue().sqrMagnitude > .1f && Quaternion.Angle(cameraStart, mission.gameCamera.transform.rotation) > 12;
+                    if (!looked) Cue("CHUỘT", "Di chuột để nhìn quanh trước khi rời căn cứ", false);
+                    else Cue("SHIFT", "Nhấn Shift để bật chạy nhanh, chạy theo đường mòn", player.IsSprinting);
+                    if (looked && player.IsSprinting) distance += travel;
+                    Progress = (looked ? .3f : 0) + .7f * Mathf.Clamp01(distance / mission.Settings.tutorialSprintDistance);
+                    done = looked && distance >= mission.Settings.tutorialSprintDistance; break;
+                case TutorialStep.EnemyZone:
+                    // Cross the tidal flat sneaking: only quiet steps count, a loud one (OnNoise) starts the stretch over.
+                    Cue("CTRL", player.IsSneaking ? "Giữ tư thế khom, đi tiếp qua bãi ngập" : "Nhấn Ctrl để đi khom qua bãi ngập — gần vùng địch",
+                        player.IsSneaking, slow: false);
+                    sneakSeen |= player.IsSneaking;
                     if (player.IsSneaking) distance += travel;
-                    Progress = distance / mission.Settings.tutorialCrouchDistance; done = Progress >= 1; break;
+                    Tip = LoudSteps > 0 ? $"Tiếng chân vừa vang xa {LastLoudRadius:0} m — lính sẽ nghe thấy. Khom lại, đi lại đoạn này." : null;
+                    Progress = Mathf.Clamp01(distance / mission.Settings.tutorialQuietDistance); done = Progress >= 1; break;
                 case TutorialStep.Weapons:
                     // Map 1's slots: 1 long gun (the AK), 2 pistol (Hùng has none), 3 knife. Knife, then back to the AK:
                     // the switch counts only after the knife, so starting with the AK in hand still teaches key 1.
@@ -282,6 +340,8 @@ namespace ShadowVale.Map01
             CancelTargetReveal();
             if (inventory != null) inventory.ItemUsed -= OnItemUsed;
             if (shootingGuard != null) shootingGuard.GetComponent<Health>().onDied.RemoveListener(OnShootingGuardDied);
+            DisposeBriefing();
+            if (mission != null) mission.NoiseEmitted -= OnNoise;
             if (mission != null) { mission.RetryRequested = null; mission.StopRequested = null; if (mission.ModernCombat != null) { mission.ModernCombat.Attacked -= OnAttack; mission.ModernCombat.TrySpecialMelee = null; } }
         }
     }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -92,6 +93,12 @@ namespace ShadowVale.Map01.Tests
             yield return WaitGameSeconds(.3f);
             var rest=visual.GetComponent<Map01HungRest>();
             Assert.NotNull(rest);Assert.IsTrue(rest.IsResting);Assert.NotNull(rest.Cot);
+            // 12/12: he hung 47 cm above the cot after his mesh moved onto a node scaled 100x.
+            var bed=GameObject.Find("Hung resting on cot").GetComponentInChildren<Animator>();
+            var lying=bed.GetBoneTransform(HumanBodyBones.Head).position-bed.GetBoneTransform(HumanBodyBones.Hips).position;
+            float canvas=rest.Cot.GetComponentsInChildren<Renderer>().First(r=>r.name.Contains("canvas")).bounds.max.y;
+            Assert.That(bed.GetBoneTransform(HumanBodyBones.Hips).position.y-canvas,Is.InRange(.05f,.28f),"He lies on the canvas, not above or inside it.");
+            Assert.Less(Vector3.Angle(Vector3.ProjectOnPlane(lying,Vector3.up),Vector3.ProjectOnPlane(rest.Cot.forward,Vector3.up)),10,"He lies along the cot.");
             foreach(var renderer in visual.actor.GetComponentsInChildren<Renderer>())
                 Assert.IsTrue(renderer.forceRenderingOff,"The hidden standing actor must not overlap the resting proxy.");
             visual.Speak(5);yield return WaitGameSeconds(.5f);

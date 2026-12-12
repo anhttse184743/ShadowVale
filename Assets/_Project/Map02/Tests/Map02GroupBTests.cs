@@ -52,6 +52,9 @@ namespace ShadowVale.Map01.Tests
                 c.enabled=true;yield return WaitGameSeconds(.25f);ScreenCapture.CaptureScreenshot(Folder+"/medicine-mocap.png");yield return null;c.enabled=false;
                 Set("sceneClock",start+2.4f);Call("LateUpdate");lh=lanh.Animator.GetBoneTransform(HumanBodyBones.RightHand).position;
                 Assert.True(packet.gameObject.activeSelf);Assert.Less(Vector3.Distance(lh,packet.position),.2f,"Her hands are on the packet he holds out.");
+                {var na=m.Player.GetComponentInChildren<Animator>();Transform Joint(string n)=>na.GetComponentsInChildren<Transform>().First(x=>x.name==n);
+                 foreach(var side in new[]{"Left","Right"}){Assert.Greater(Quaternion.Angle(Joint(side+"HandIndex1").rotation,Joint(side+"HandIndex3").rotation),30,"Nam's "+side+" fingers bend round the packet.");Assert.Less(Vector3.Distance(Joint(side+"HandMiddle1").position,packet.position),.14f,"Nam's "+side+" palm is on the packet, not his wrist.");}
+                 Assert.Less(lh.y,packet.position.y-.04f,"Her hands hold it from under.");}
                 Set("sceneClock",start+3.6f);Call("LateUpdate");Assert.AreEqual(1,c.State.dayOne.medicineMask&1,"Given once she has it.");Assert.NotNull(c.CurrentScene,"The scene holds until the packet is hers.");c.Cancel();
                 // D1_05: Nam at the stake with the two-handed mallet, chú Bảy observing beside the spare boards; a press lands a blow.
                 LoadBefore("D1_05");var dock=Map02ChapterDefinition.Load().Find("D1_05");var kind=typeof(Map02ChapterDirector).GetNestedType("DayActivity",BindingFlags.NonPublic);

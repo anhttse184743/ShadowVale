@@ -68,8 +68,45 @@ namespace ShadowVale.Map01.Editor
             model.localPosition += Vector3.up * (reference.sole - resized.sole);
             var sourceBody = nam.GetComponent<CharacterController>(); var body = root.GetComponent<CharacterController>();
             body.height = sourceBody.height; body.center = sourceBody.center; body.radius = sourceBody.radius;
+            // Hùng's FBX skeleton carries the armature's ×100 unit scale and Nam's does not. Weapons and their
+            // WeaponGripConfig offsets are sized for Nam's anchor, so match its world scale or the AK grows 110×.
+            var anchor = HandAnchor(root); Vector3 want = HandAnchor(nam).lossyScale, parent = anchor.parent.lossyScale;
+            anchor.localScale = new Vector3(want.x / parent.x, want.y / parent.y, want.z / parent.z);
+            // The two hand bones point their axes differently, so Nam's local anchor turns the AK sideways in
+            // Hùng's fist whenever HungPlayerGrip is not holding it (binoculars, throws). Put both in the same
+            // humanoid pose and give Hùng's anchor the world orientation and hand offset Nam's has there.
+            // Statures already match, so Nam's hand offset carries over unscaled.
+            var namPose = AnchorInIdle(nam, null);
+            var hungPose = AnchorInIdle(root, namPose);
+            anchor.SetLocalPositionAndRotation(hungPose.local.position, hungPose.local.rotation);
             if (root.GetComponent<HungPlayerGrip>() == null) root.AddComponent<HungPlayerGrip>();
             Debug.Log($"[Hung player] Uniform scale ×{factor:F3}; standing stature matches Nam, capsule {body.height:F2} m. Nam and source FBX are unchanged.");
+        }
+
+        private static Transform HandAnchor(GameObject owner) =>
+            (Transform)new SerializedObject(owner.GetComponent<ShadowVale.Gameplay.Combat.PlayerCombat>()).FindProperty("handAnchor").objectReferenceValue;
+
+        /// <summary>
+        /// Samples <paramref name="prefab"/> in the idle pose at the origin. Returns its weapon anchor's world
+        /// rotation and offset from the right hand, and — given <paramref name="target"/> from another rig — the
+        /// anchor-local pose under this rig's hand that reproduces the target's rotation and offset.
+        /// </summary>
+        private static (Quaternion rotation, Vector3 offset, Pose local) AnchorInIdle(GameObject prefab, (Quaternion rotation, Vector3 offset, Pose local)? target)
+        {
+            var sample = Object.Instantiate(prefab);
+            sample.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            try {
+                var actor = sample.GetComponentsInChildren<Animator>(true).First(a => a.name == "Model");
+                var idle = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Animations/Clips/Breathing Idle.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__"));
+                using (var pose = new Map01Extraction.PosePlayer(actor)) {
+                    pose.Play(idle); pose.Settle(); pose.Rate(1); pose.Tick(.2f);
+                    var hand = actor.GetBoneTransform(HumanBodyBones.RightHand); var anchor = HandAnchor(sample);
+                    var local = new Pose(anchor.localPosition, anchor.localRotation);
+                    if (target.HasValue)
+                        local = new Pose(hand.InverseTransformPoint(hand.position + target.Value.offset), Quaternion.Inverse(hand.rotation) * target.Value.rotation);
+                    return (anchor.rotation, anchor.position - hand.position, local);
+                }
+            } finally { Object.DestroyImmediate(sample); }
         }
 
         // Compare the same evaluated pose. Renderer.bounds includes animation padding and

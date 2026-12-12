@@ -474,6 +474,7 @@ namespace ShadowVale.Map01
             }
             public void Rate(float rate) {if(playable.IsValid())playable.SetSpeed(rate);}
             public double Time => playable.IsValid()?playable.GetTime():0;
+            public AnimationClip Current => selected;
             public void Sample() { if(graph.IsValid()){SampleFreeArms();graph.Evaluate(0);} }
             public void Settle(bool end=false) {
                 blend=1;mixer.SetInputWeight(0,0);mixer.SetInputWeight(1,1);

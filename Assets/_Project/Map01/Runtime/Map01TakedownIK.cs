@@ -100,6 +100,10 @@ namespace ShadowVale.Map01
             new Vector3(-0.223f,0.881f,-1.348f),
             new Vector3(-0.249f,0.905f,-1.371f)
         };
+        // The soldier in the game is broader in the shoulder than the one in that Blender scene: as baked, the knife hand
+        // sank 6–8 cm into his upper arm. Lifted over it, the blade still enters his neck (measured on the game's meshes, 12/12/2026).
+        private static readonly Vector3 OverShoulder = new Vector3(.02f, .08f, -.02f);
+        private const float ReachLift = .12f;   // the left hand comes up round his shoulder, not through it
         private static readonly int TakedownState = Animator.StringToHash("Act_Takedown");
 
         private Animator nam;
@@ -134,11 +138,12 @@ namespace ShadowVale.Map01
             var info = nam.GetCurrentAnimatorStateInfo(0);
             if (guard != null && guardRoot != null && info.shortNameHash == TakedownState) {
                 float frame = Map01NamActions.TakedownSourceFrame(Mathf.Clamp01(info.normalizedTime)*Map01NamActions.TakedownSeconds);
-                lw = Window(frame, 64, 70, 82, 92);      // the hand closes over his mouth, holds, lets go
+                lw = Window(frame, 18, 68, 82, 92);      // the hand closes over his mouth, holds, lets go
                 rw = Window(frame, 66, 72, 80, 88);      // the thrust and the rip
                 Transform head = guard.GetBoneTransform(HumanBodyBones.Head), neck = guard.GetBoneTransform(HumanBodyBones.Neck);
                 Vector3 r = guardRoot.right, f = guardRoot.forward;
-                Vector3 l = Sample(LeftFromHead, frame), k = Sample(RightFromNeck, frame);
+                Vector3 l = Sample(LeftFromHead, frame), k = Sample(RightFromNeck, frame) + OverShoulder;
+                if (frame < 68) l += new Vector3(-.05f, ReachLift, -.04f) * Mathf.Sin(lw * Mathf.PI);
                 if (head != null) left = head.position + r * l.x + Vector3.up * l.y + f * l.z; else lw = 0;
                 if (neck != null) right = neck.position + r * k.x + Vector3.up * k.y + f * k.z; else rw = 0;
             }

@@ -103,9 +103,7 @@ namespace ShadowVale.Map01
             dayMaterials.Add(wickMaterial);dayMaterials.Add(chimney);dayLampFlame=Part(lampPost,"Flame",new Vector3(0,.11f,0),new Vector3(.03f,.06f,.03f),wickMaterial,PrimitiveType.Sphere);
             Part(dayLampFlame,"Glass chimney",Vector3.zero,new Vector3(1.7f,1f,1.7f),chimney,PrimitiveType.Cylinder);   // goes out with the flame by day
             BuildFamilyFurniture(wood,cloth);
-            // Hùng is the signaller: the set rides on his back through Day 1 and the night patrol (Tí stares at it; "vác máy").
-            hungRadio=Group("Hùng's radio set — Day 1 to Night 1",Vector3.zero);Part(hungRadio,"Set",Vector3.zero,new Vector3(.28f,.27f,.11f),iron);
-            Part(hungRadio,"Whip antenna",new Vector3(-.1f,.58f,0),new Vector3(.012f,.45f,.012f),iron,PrimitiveType.Cylinder);hungRadio.gameObject.SetActive(false);
+            BuildHungRadio();
             restMat=Group("Night watch sleeping mat",sites["nightOneRest"].position);Part(restMat,"Woven reed mat",new Vector3(0,.035f,0),new Vector3(.8f,.035f,1.9f),cloth);Part(restMat,"Folded pillow",new Vector3(0,.09f,.7f),new Vector3(.42f,.13f,.28f),cloth);PlaceRestMat();
         }
         void PrepareDayScene(Map02ChapterTask task)
@@ -142,7 +140,7 @@ namespace ShadowVale.Map01
             else if(task.id=="D1_03"||task.id=="N1_03")
             {
                 namPose?.Sample(DayClip("Medicine")??namCalmIdle,Mathf.Min(sceneClock,4),false);
-                medicineArt.gameObject.SetActive(sceneClock>=1.3f&&sceneClock<3.3f);if(medicineArt.gameObject.activeSelf){var hand=dayNamAnimator.GetBoneTransform(HumanBodyBones.RightHand);medicineArt.position=hand.position;medicineArt.rotation=hand.rotation;}
+                SamplePostMedicine();
                 if(sceneClock>=3.3f)Day.GiveMedicine(task.id=="D1_03"?0:1);
             }
             if(task.id=="N1_01"){SampleSupper();return;}
@@ -160,7 +158,7 @@ namespace ShadowVale.Map01
         }
         // Chị Lành's veranda lies between the front posts and the doorway of the house beside the family site.
         // Read from that house's own door jambs, so the supper follows the house if the village is re-laid.
-        Vector3 porchDoor,porchAlong,porchOut;bool porchKnown;Transform hungRadio;
+        Vector3 porchDoor,porchAlong,porchOut;bool porchKnown;
         // The middle of the veranda in front of the doorway, a little off the curtain that hangs on the doorway's north jamb.
         Vector3 PorchMeal=>porchDoor+porchOut*mealOut+porchAlong*.28f;
         float mealOut=1;   // the tray's distance out from the doorway, set from the deck's depth
@@ -175,27 +173,6 @@ namespace ShadowVale.Map01
             var door=(jambs[0].bounds.center+jambs[1].bounds.center)*.5f;
             if(!Physics.Raycast(door+outward,Vector3.down,out var deck,4,~0,QueryTriggerInteraction.Ignore))return;
             porchDoor=new Vector3(door.x,deck.point.y,door.z);porchAlong=along;porchOut=outward;
-        }
-        void UpdateHungRadio()
-        {
-            if(hungRadio==null)return;var hung=roles["Hùng"];
-            bool worn=State.phase<=1&&sceneTask?.id!="N1_01"&&sceneTask?.id!="N1_04"&&hung.visual!=null&&hung.visual.gameObject.activeInHierarchy;   // off for supper and for sleep
-            if(hungRadio.gameObject.activeSelf!=worn)hungRadio.gameObject.SetActive(worn);if(!worn)return;
-            var animator=hung.visual.GetComponentInChildren<Animator>();var chest=animator!=null&&animator.isHuman?animator.GetBoneTransform(HumanBodyBones.Chest)??animator.GetBoneTransform(HumanBodyBones.Spine):null;
-            var back=chest!=null?chest.position:hung.transform.position+Vector3.up*1.25f;var facing=BodyForward(animator,hung.transform);
-            if(radioBack<0)radioBack=BackDepth(hung.visual,back,facing);
-            hungRadio.SetPositionAndRotation(back-facing*(radioBack+.065f)+Vector3.down*.04f,Quaternion.LookRotation(facing));
-        }
-        float radioBack=-1;
-        /// <summary>How far behind the chest bone the model's back surface lies, measured once on the skinned mesh.</summary>
-        static float BackDepth(Transform model,Vector3 chest,Vector3 facing)
-        {
-            float depth=.14f;var baked=new Mesh();
-            foreach(var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                skin.BakeMesh(baked);foreach(var v in baked.vertices){var p=skin.transform.TransformPoint(v);if(Mathf.Abs(p.y-chest.y)<.12f&&Vector3.ProjectOnPlane(p-chest,Vector3.up).magnitude<.4f)depth=Mathf.Max(depth,-Vector3.Dot(p-chest,facing));}
-            }
-            Destroy(baked);return Mathf.Min(depth,.3f);
         }
         /// <summary>Which way the body itself faces, from the shoulders: an actor slot and its model need not agree.</summary>
         public static Vector3 BodyForward(Animator body,Transform fallback)
