@@ -142,7 +142,7 @@ namespace ShadowVale.Map01
             else if(task.id=="D1_03"||task.id=="N1_03")
             {
                 namPose?.Sample(DayClip("Medicine")??namCalmIdle,Mathf.Min(sceneClock,4),false);
-                medicineArt.gameObject.SetActive(sceneClock>=1.3f&&sceneClock<3.3f);if(medicineArt.gameObject.activeSelf){var hand=dayNamAnimator.GetBoneTransform(HumanBodyBones.RightHand);medicineArt.position=hand.position;medicineArt.rotation=hand.rotation;}
+                SamplePostMedicine();
                 if(sceneClock>=3.3f)Day.GiveMedicine(task.id=="D1_03"?0:1);
             }
             if(task.id=="N1_01"){SampleSupper();return;}

@@ -281,7 +281,7 @@ namespace ShadowVale.Map01.Tests
             float gap = float.PositiveInfinity; int hits = 0;
             foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                var mesh = new Mesh(); skin.BakeMesh(mesh, false);
+                var mesh = new Mesh(); skin.BakeMesh(mesh, true);   // Hùng V119 hangs under a 100x node
                 mesh.vertices = mesh.vertices.Select(skin.transform.TransformPoint).ToArray();
                 mesh.RecalculateBounds();
                 var probe = new GameObject("Test only: evaluated shirt collider");
