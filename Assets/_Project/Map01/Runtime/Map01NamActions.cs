@@ -47,6 +47,10 @@ namespace ShadowVale.Map01
         private float upperWeight, fullUntil, upperUntil;
         private bool locked, cancelable, holding, rootMotionWas;
         private bool stonePose;
+        // The binocular take has both hands at the eyes, and the weapon in hand rides the right hand: it points
+        // straight up through the head. The first-person camera hides it only while the glasses are up; the arms
+        // still come down for Blend seconds after. The weapon in hand stays hidden until the layer has let go.
+        private bool binocularPose;
         public const float StoneReleaseDelay=.18f;
         private float stoneReleaseAt;
         private GameObject handStone;
@@ -157,7 +161,7 @@ namespace ShadowVale.Map01
         {
             if (!Ready(upperLayer)) return;
             if (on && !holding) {
-                stonePose=id==ThrowAim; holding = true; actor.SetBool("ActionHold", true);
+                stonePose=id==ThrowAim; binocularPose=id==Binoculars||id==BinocularsCrouch; holding = true; actor.SetBool("ActionHold", true);
                 if(stonePose) {
                     actor.SetInteger("Action",id);actor.ResetTrigger("DoAction");
                     HoldStonePose();
@@ -285,6 +289,7 @@ namespace ShadowVale.Map01
                 upperWeight = Mathf.MoveTowards(upperWeight, holding || Time.time < upperUntil ? 1 : 0, Time.deltaTime / Blend);
                 actor.SetLayerWeight(upperLayer, upperWeight);
             }
+            if (binocularPose && !holding && upperWeight <= 0) binocularPose = false;
         }
 
         private void HoldStonePose()
@@ -301,6 +306,7 @@ namespace ShadowVale.Map01
             // throwing hand. Renderer overrides also cover weapon switches mid-aim.
             bool stone = StoneActionPlaying;
             if (stone || BandageActionPlaying || (inventory != null && (inventory.ThrowableEquipped || inventory.IsFieldCrafting))) HideWeaponRenderers();
+            else if (binocularPose) HideWeaponInHand();
             else RestoreWeaponVisibility();
             bool selectedStone=inventory!=null && inventory.ThrowableEquipped && inventory.Count(inventory.Throwable)>0;
             bool releasing=stonePose && !holding && Time.time<upperUntil;
@@ -341,6 +347,15 @@ namespace ShadowVale.Map01
                 r.forceRenderingOff=true;
             }
         }
+        // Only the weapon in hand: a rifle slung on the back stays where it is.
+        private void HideWeaponInHand() {
+            var weapon=combat!=null?combat.WeaponFor(combat.EquippedKind):null;
+            if(weapon==null)return;
+            foreach(var r in weapon.GetComponentsInChildren<Renderer>(true)) {
+                if(!hiddenWeapons.ContainsKey(r))hiddenWeapons.Add(r,r.forceRenderingOff);
+                r.forceRenderingOff=true;
+            }
+        }
         private void CurlStoneFingers()
         {
             foreach(var finger in stoneFingers)finger.bone.localRotation=finger.rest*Quaternion.AngleAxis(finger.curl,finger.axis);
@@ -363,9 +378,9 @@ namespace ShadowVale.Map01
             if(handStone!=null)handStone.SetActive(false);
         }
         private void OnDestroy(){if(handStone!=null)Destroy(handStone);}
-        public void CancelAction() { if (locked) Finish(); holding = false; upperUntil = 0; upperWeight = 0; if (Ready(upperLayer)) actor.SetLayerWeight(upperLayer, 0); RestoreWeaponVisibility(); }
+        public void CancelAction() { if (locked) Finish(); holding = false; binocularPose = false; upperUntil = 0; upperWeight = 0; if (Ready(upperLayer)) actor.SetLayerWeight(upperLayer, 0); RestoreWeaponVisibility(); }
         private void OnDisable() {
-            if (locked) Finish(); holding = false;upperUntil=0;upperWeight=0;
+            if (locked) Finish(); holding = false;binocularPose=false;upperUntil=0;upperWeight=0;
             if(Ready(upperLayer))actor.SetLayerWeight(upperLayer,0);
             RestoreWeaponVisibility();
         }

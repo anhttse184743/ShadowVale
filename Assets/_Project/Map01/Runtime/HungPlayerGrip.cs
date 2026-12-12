@@ -69,10 +69,6 @@ namespace ShadowVale.Map01
         private Transform[] arms;
         private ReloadMagazineCarrier magazines;
         private Transform magazineRoot, magazineHand;
-        // Renderers of the rifle hidden while the binoculars are up or coming down (see HideBehindBinoculars).
-        private readonly System.Collections.Generic.Dictionary<Renderer, bool> binocularHidden = new();
-        private bool binocularsLatched;
-        static readonly int BinocularsState = Animator.StringToHash("Act_Binoculars"), BinocularsCrouchState = Animator.StringToHash("Act_BinocularsCrouch");
 
         private void Awake()
         {
@@ -86,38 +82,14 @@ namespace ShadowVale.Map01
             // fingers wrongly, and it runs after this component — Hùng's left hand is handled here instead.
             foreach (var namGrip in GetComponentsInChildren<RifleLeftHandGrip>(true)) namGrip.enabled = false;
         }
-        private void OnDisable() => ShowRifle();
-        // Nam's binocular take has both hands at the eyes, and the rifle rides the right hand: it points straight
-        // up through the head. The first-person camera hides it while the glasses are up, but shows it again the
-        // moment they come down, while the action layer still blends the arms down (0.15 s). Keep the rifle hidden
-        // from the binocular state until that layer has let go.
-        private void HideBehindBinoculars()
-        {
-            if (rifle == null || actionLayer <= 0) return;
-            bool layerOn = actor.GetLayerWeight(actionLayer) > .01f;
-            if (layerOn && IsBinocularState(actor.GetCurrentAnimatorStateInfo(actionLayer).shortNameHash)
-                        || layerOn && actor.IsInTransition(actionLayer) && IsBinocularState(actor.GetNextAnimatorStateInfo(actionLayer).shortNameHash))
-                binocularsLatched = true;
-            else if (!layerOn) binocularsLatched = false;
-            if (!binocularsLatched) { ShowRifle(); return; }
-            foreach (var r in rifle.GetComponentsInChildren<Renderer>(true))
-                if (!binocularHidden.ContainsKey(r)) { binocularHidden.Add(r, r.forceRenderingOff); r.forceRenderingOff = true; }
-        }
-        static bool IsBinocularState(int hash) => hash == BinocularsState || hash == BinocularsCrouchState;
-        private void ShowRifle()
-        {
-            if (binocularHidden.Count == 0) return;
-            foreach (var pair in binocularHidden) if (pair.Key != null) pair.Key.forceRenderingOff = pair.Value;
-            binocularHidden.Clear();
-        }
         private void OnAttack(WeaponKind kind, Vector3 origin) { if (kind == WeaponKind.Rifle) firedUntil = Time.time + .35f; }
         private void LateUpdate()
         {
             // Full-body actions, reloads and cinematic playables own the hands themselves.
-            if (!combat.enabled || combat.EquippedKind != WeaponKind.Rifle || actor.runtimeAnimatorController == null) { raised = 0; ShowRifle(); return; }
+            if (!combat.enabled || combat.EquippedKind != WeaponKind.Rifle || actor.runtimeAnimatorController == null) { raised = 0; return; }
             // The AK slung on the back is a second, inactive rifle Weapon: always take the one in the hands.
-            if (rifle == null || !rifle.gameObject.activeInHierarchy) { ShowRifle(); rifle = GetComponentsInChildren<Weapon>().FirstOrDefault(w => w.Kind == WeaponKind.Rifle); }
-            HideBehindBinoculars();
+            if (rifle == null || !rifle.gameObject.activeInHierarchy) rifle = GetComponentsInChildren<Weapon>().FirstOrDefault(w => w.Kind == WeaponKind.Rifle);
+            // The rifle hidden behind the binoculars: Map01NamActions.HideWeaponInHand.
             AimMagazineCarrier();
             if (combat.IsReloading) { raised = 0; Reload(); return; }
             if (actions == null) actions = GetComponent<Map01NamActions>();
