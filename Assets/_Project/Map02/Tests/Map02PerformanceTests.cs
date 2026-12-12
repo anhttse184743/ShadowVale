@@ -93,7 +93,7 @@ namespace ShadowVale.Map01.Tests
                 Set(c,"sceneClock",outroAt+1.53f);Call(c,"LateUpdate");
                 var loweringHips=hung.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
                 var loweringChest=hung.Animator.GetBoneTransform(HumanBodyBones.Chest).position;
-                Assert.That(loweringHips.y-mat.transform.position.y,Is.InRange(.20f,.6f));
+                Assert.That(loweringHips.y-mat.transform.position.y,Is.InRange(.12f,.6f));   // 12/12: the take of 05/12 has him nearly seated here (hips 16 cm, seat 5 cm above the mat)
                 Assert.Greater(Vector3.Dot((loweringChest-loweringHips).normalized,Vector3.up),.86f,"Hùng first sits upright before leaning back.");
                 Assert.That(hung.Animator.GetBoneTransform(HumanBodyBones.LeftHand).position.y-mat.transform.position.y,
                     Is.InRange(-.03f,.23f),"The left hand reaches for the mat during the transfer.");
