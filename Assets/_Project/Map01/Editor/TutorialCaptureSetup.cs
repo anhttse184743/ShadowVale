@@ -77,6 +77,8 @@ namespace ShadowVale.Map01.Editor
             assets.commanderPoint = Clip("Assets/_Project/Art/cutsence/Pointing.fbx");
             assets.hungAtEase = AssetDatabase.LoadAllAssetsAtPath(TutorialAtEaseClipInstall.Path).OfType<AnimationClip>()
                 .FirstOrDefault(c => c.name == TutorialAtEaseClipInstall.Name);   // optional: briefing keeps the carry without it
+            assets.hungNod = AssetDatabase.LoadAllAssetsAtPath(TutorialAtEaseClipInstall.NodPath).OfType<AnimationClip>()
+                .FirstOrDefault(c => c.name == TutorialAtEaseClipInstall.NodName);   // optional too
             assets.concussionProfile = BuildConcussion();
             assets.footMeshes = BuildFootContacts();
             EditorUtility.SetDirty(assets); AssetDatabase.SaveAssets();

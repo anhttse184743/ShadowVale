@@ -94,6 +94,7 @@ namespace ShadowVale.Map01
             for (int i = 0; i < BriefingLines.Length; i++) {
                 var (line, seconds) = BriefingLines[i];
                 commanderPose?.Play(i == 1 ? briefingClips?.commanderPoint : i == 0 ? briefingClips?.commanderTalk : briefingClips?.commanderIdle);
+                if (i == BriefingLines.Length - 1) hungPose?.Play(briefingClips?.hungNod);   // "Rõ." with a nod; it ends on the at-ease pose
                 mission.Say(line, seconds);
                 Progress = (i + .5f) / BriefingLines.Length;
                 yield return new WaitForSeconds(seconds);
@@ -160,6 +161,8 @@ namespace ShadowVale.Map01
         }
         /// <summary>True while Hùng plays the at-ease pose (tests).</summary>
         public bool HungAtEase => hungPose != null;
+        /// <summary>Which clip Hùng's at-ease pose player is on (tests).</summary>
+        public AnimationClip HungPoseClip => hungPose?.Current;
         private void TickBriefing()
         {
             if (hungPose != null) {

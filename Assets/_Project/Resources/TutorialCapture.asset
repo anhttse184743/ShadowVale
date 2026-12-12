@@ -32,6 +32,7 @@ MonoBehaviour:
   commanderTalk: {fileID: -203655887218126122, guid: 33e95fe0e9bed664bac54458b3cf41ca, type: 3}
   commanderPoint: {fileID: -623603649343465320, guid: dcf7cc4229e537e44ada9f50df670db6, type: 3}
   hungAtEase: {fileID: -623603649343465320, guid: e75ede8434f1e1d43bd873f6d3379d6f, type: 3}
+  hungNod: {fileID: -623603649343465320, guid: c0d64074d14ddf545aa55a361561ec1b, type: 3}
   concussionProfile: {fileID: 11400000, guid: 96336c38d0f58274aa5df6156ca27de9, type: 2}
   footMeshes:
   - rendererPath: Sau_TrongSo_v28_THU

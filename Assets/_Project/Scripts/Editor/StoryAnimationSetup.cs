@@ -50,7 +50,7 @@ namespace ShadowVale.Editor
             (9, "Act_Untie", "Nam_Untie", false, 1f, false),
         };
         /// <summary>Frame (fraction) the held moves freeze on: the stone drawn back, the glasses at the eyes.</summary>
-        public const float ThrowWindUp = .42f, BinocularsUp = .45f, BinocularsCrouchUp = .45f;
+        public const float ThrowWindUp = .28f, BinocularsUp = .45f, BinocularsCrouchUp = .45f;
 
         private static readonly (string file, bool loop)[] NamClips = {
             ("Nam_Rifle_Idle", true), ("Nam_Rifle_AimIdle", true), ("Nam_Rifle_Fire", false), ("Nam_Rifle_Run", true),

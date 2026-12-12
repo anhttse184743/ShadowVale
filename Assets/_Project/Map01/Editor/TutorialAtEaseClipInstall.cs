@@ -22,9 +22,20 @@ namespace ShadowVale.Map01.Editor
         public const string Path = StoryAnimationSetup.NamFolder + Name + ".fbx";
         const string Staging = @"D:\DO_AN_GAME\chuyen_dong\nghi_sung_11-12\fbx\Nam_Rifle_AtEase.fbx";
         const string Label = "BLENDER 11-12 nghi_sung (Nam_NghiSung_11-12.blend, Claude)";
+        // 12/12: "Rõ." — cùng tư thế nghỉ súng, rướn thẳng người và gật một cái (mocap Thoughtful Head Nod, khung 34–70).
+        public const string NodName = "Nam_Rifle_AtEase_Nod";
+        public const string NodPath = StoryAnimationSetup.NamFolder + NodName + ".fbx";
+        const string NodStaging = @"D:\DO_AN_GAME\chuyen_dong\huong_dan_tron_12-12\fbx\Nam_Rifle_AtEase_Nod.fbx";
+        const string NodLabel = "BLENDER 12-12 nghi_sung_gat (Nam_NghiSung_Gat_12-12.blend, Claude)";
 
         [MenuItem("ShadowVale/Tutorial/Cài clip nghỉ cầm súng (Blender 11-12)", priority = 25)]
         public static void Run()
+        {
+            Install(Name, Path, Staging, Label, true);
+            Install(NodName, NodPath, NodStaging, NodLabel, false);
+            TutorialCaptureSetup.BuildAssets();
+        }
+        static void Install(string Name, string Path, string Staging, string Label, bool loop)
         {
             if (!File.Exists(Staging)) throw new FileNotFoundException(Staging);
             bool same = File.Exists(Path) && File.ReadAllBytes(Staging).SequenceEqual(File.ReadAllBytes(Path));
@@ -40,7 +51,7 @@ namespace ShadowVale.Map01.Editor
             importer.importAnimation = true; importer.resampleCurves = true;
             importer.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
             var take = importer.defaultClipAnimations[0];
-            take.name = Name; take.loopTime = true; take.loopPose = false;
+            take.name = Name; take.loopTime = loop; take.loopPose = false;
             take.lockRootRotation = true; take.keepOriginalOrientation = true;
             take.lockRootHeightY = true; take.keepOriginalPositionY = false; take.heightFromFeet = true;
             take.lockRootPositionXZ = true; take.keepOriginalPositionXZ = true;
@@ -51,7 +62,6 @@ namespace ShadowVale.Map01.Editor
             importer.SaveAndReimport();
             var clip = AssetDatabase.LoadAllAssetsAtPath(Path).OfType<AnimationClip>().FirstOrDefault(c => c.name == Name);
             if (clip == null) throw new System.Exception("Import produced no clip " + Name);
-            TutorialCaptureSetup.BuildAssets();
             string report = $"{Name}: {(same ? "da giong" : "chep moi")} -> {clip.length:F2}s loop={clip.isLooping} humanMotion={clip.humanMotion}";
             File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Staging), "bao_cao_cai.txt"), report);
             Debug.Log("[Tutorial at-ease] " + report);

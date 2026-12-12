@@ -30,6 +30,8 @@ namespace ShadowVale.Map01
         /// <summary>Mission 0 (11/12): Hùng stands at ease (rifle lowered across the body, muzzle down-left) while the
         /// commander talks — Nam's clip Nam_Rifle_AtEase, built in Blender (`chuyen_dong\Nam_NghiSung_11-12.blend`).</summary>
         public AnimationClip hungAtEase;
+        /// <summary>Mission 0 (12/12): "Rõ." — he straightens up and nods once, at ease with the rifle (Nam_Rifle_AtEase_Nod).</summary>
+        public AnimationClip hungNod;
         public UnityEngine.Rendering.VolumeProfile concussionProfile;
         public FootMesh[] footMeshes;
         public static TutorialCaptureAssets Load() => Resources.Load<TutorialCaptureAssets>("TutorialCapture");

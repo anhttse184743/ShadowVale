@@ -99,8 +99,10 @@ namespace ShadowVale.Map01.Tests
                 rifle.transform.TransformPoint(new Vector3(-.08f, -.026f, .331f)));
             Assert.Less(palmGap, .06f, $"Left palm on the handguard ({palmGap * 100:F1} cm).");
             Debug.Log($"[AtEase] barrel→commander {atCommander:F0}°, barrel y {barrel.y:F2}, palm gap {palmGap * 100:F1} cm");
-            float lines = TutorialDirector.BriefingLines.Sum(l => l.seconds);
-            yield return WaitGameSeconds(lines + .3f);
+            // "Rõ." on the last line comes with the nod (12/12).
+            float lines = TutorialDirector.BriefingLines.Sum(l => l.seconds), rest = TutorialDirector.BriefingLines.Last().seconds + .3f;
+            yield return Until(IsNodding, lines + 1, "He nods on his own line.");
+            yield return WaitGameSeconds(rest);
             Assert.IsTrue(d.Briefed);
             Assert.IsFalse(d.HungAtEase, "Back to the carry after the briefing.");
             Assert.IsTrue(mission.ModernPlayer.enabled, "Control returns after the briefing.");
@@ -179,6 +181,27 @@ namespace ShadowVale.Map01.Tests
             float radius = TutorialDirector.ArrivalRadius(TutorialStep.Scout);
             TestContext.WriteLine($"[ScoutTrap] marker→trap box {gap:F2} m, arrival radius {radius:F1} m");
             Assert.Greater(gap, radius + .5f, "Hùng (0.35 m radius) can stand anywhere in the arrival circle without touching the trap.");
+        }
+        private static bool IsNodding() => Object.FindFirstObjectByType<TutorialDirector>().HungPoseClip?.name == "Nam_Rifle_AtEase_Nod";
+
+        /// <summary>12/12: aiming a stone standing held the throw at a point past the release, arm out in front. On Hùng (no
+        /// NamMotionRefresh over it) the held pose must be the wind-up: hand behind the shoulder, and up.</summary>
+        [Test]
+        public void StandingStoneAimIsTheDrawnBackHand()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/_Project/Art/Characters/Animations/Controllers/AC_Player.controller");
+            var machine = controller.layers.Single(l => l.name == "ActionsUpper").stateMachine;
+            var aim = machine.states.Single(x => x.state.name == "Act_ThrowAim").state; var thrown = machine.states.Single(x => x.state.name == "Act_Throw").state;
+            foreach (var t in machine.anyStateTransitions.Concat(machine.states.SelectMany(x => x.state.transitions)).Where(t => t.destinationState == thrown))
+                Assert.AreEqual(Map01NamActions.ThrowWindUp, t.offset, .001f, "The throw starts where the aim holds.");
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/PlayerHung.prefab"));
+            try {
+                var actor = root.GetComponentsInChildren<Animator>(true).First(a => a.name == "Model"); var clip = (AnimationClip)aim.motion;
+                var pose = new Map01Extraction.PosePlayer(actor); pose.Play(clip); pose.Tick(Map01NamActions.ThrowWindUp * clip.length);
+                var hand = actor.transform.InverseTransformVector(actor.GetBoneTransform(HumanBodyBones.RightHand).position - actor.GetBoneTransform(HumanBodyBones.RightUpperArm).position);
+                TestContext.WriteLine($"[ThrowAim] hand from shoulder (model axes) {hand:F2}"); pose.Dispose();
+                Assert.Less(hand.z, -.08f, "The hand is behind the shoulder."); Assert.Greater(hand.y, 0f, "And above it.");
+            } finally { Object.DestroyImmediate(root); }
         }
     }
 }

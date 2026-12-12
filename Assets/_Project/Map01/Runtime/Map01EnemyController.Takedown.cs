@@ -95,10 +95,12 @@ namespace ShadowVale.Map01
         public bool TrySilentTakedown()
         {
             if (!CanSilentTakedown()) return false;
+            var stood = transform.position; var facing = transform.rotation;   // PlayTakedown moves him back onto Nam's spot
             if (!Map01NamActions.For(_mission).PlayTakedown(transform)) return false;
             TakenDownSilently = true; SetSilent(true); ShowRifle(false);
             if (_agent.isOnNavMesh) { _agent.ResetPath(); _agent.isStopped = true; }
             _health.TakeDamage(_health.Current, transform.position + Vector3.up, _mission.player.gameObject);
+            if (_health.IsDead) Map01TakedownVictim.Begin(this, _animator, stood, facing);
             if (_health.IsDead) _mission.Skills?.Award(ShadowVale.Gameplay.Skills.SkillKind.Stealth);
             EventBus.Publish(new TakedownEvent(LegacyId, transform.position));
             EventBus.Publish(new EnemyKilledEvent(LegacyId, "takedown", "knife", transform.position));

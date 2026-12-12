@@ -52,6 +52,10 @@ namespace ShadowVale.Map01
         // still come down for Blend seconds after. The weapon in hand stays hidden until the layer has let go.
         private bool binocularPose;
         public const float StoneReleaseDelay=.18f;
+        /// <summary>Where Nam_Throw has the hand drawn back beside the head (normalized). It was .42 for the first take; the
+        /// clip re-exported since peaks at .28 and has already let go at .42, so Hùng aimed with his arm out in front (12/12).
+        /// Nam never showed it: NamMotionRefresh plays his own throw takes over this layer. The crouched clips have their own timeline.</summary>
+        public const float ThrowWindUp=.28f;
         private float stoneReleaseAt;
         private GameObject handStone;
         private readonly System.Collections.Generic.List<(Transform bone,Quaternion rest,Vector3 axis,float curl)> stoneFingers=new();
@@ -297,7 +301,7 @@ namespace ShadowVale.Map01
             // A zero-speed non-looping state does not sample its cycle offset.
             // Seek the wind-up explicitly instead of freezing the first idle frame.
             bool crouched=controller!=null && controller.IsSneaking;
-            actor.Play(crouched?"Act_ThrowAimCrouch":"Act_ThrowAim",upperLayer,crouched?0f:.42f);
+            actor.Play(crouched?"Act_ThrowAimCrouch":"Act_ThrowAim",upperLayer,crouched?0f:ThrowWindUp);
         }
 
         private void LateUpdate()
