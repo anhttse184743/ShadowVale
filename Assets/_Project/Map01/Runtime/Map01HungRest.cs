@@ -7,7 +7,7 @@ namespace ShadowVale.Map01
     [DefaultExecutionOrder(160)]
     public sealed class Map01HungRest:MonoBehaviour
     {
-        bool mapOne;Map01Mission mission;Map01Quest quest;Map01HungVisual owner;GameObject bedActor,model;Transform cot,head;
+        bool mapOne;Map01Mission mission;Map01Quest quest;Map01HungVisual owner;GameObject bedActor,model;Transform cot,head,hipBone;
         Renderer[] originals;bool[] previous;Collider[] colliders;bool[] colliderEnabled;AnimationClip clip;Vector3 anchor;Quaternion rotation;
         Map01CinematicPose pose;HumanPoseHandler handler;HumanPose human;float nod;
         Transform[] thighs,shins,soles;Vector3[] footRest;readonly List<Mesh> stowed=new();
@@ -82,7 +82,24 @@ namespace ShadowVale.Map01
             // A quiet breathing pose remains lying down even while the dialogue system marks him speaking.
             Settle(clip.length-1.2f+Mathf.PingPong(Time.time*.25f,1.2f),nod);
             bedActor.transform.SetPositionAndRotation(anchor,rotation);
+            if(!AlongCot()&&retries<MaxRetries){retries++;Discard();return;}
             PlantFeet();
+        }
+        // 12/12: once in ten runs the fresh copy had not taken the cot clip yet when Create measured it, so he was placed and
+        // turned for another pose and then lay across the cot, in the air, for good. Such a copy is thrown away and made again.
+        const int MaxRetries=30;int retries;
+        bool AlongCot()
+        {
+            var body=head.position-hipBone.position;var along=cot.forward;along.y=0;var flat=new Vector3(body.x,0,body.z);
+            return Mathf.Abs(body.y)<body.magnitude*.5f&&Vector3.Angle(flat,along)<20;
+        }
+        void Discard()
+        {
+            handler?.Dispose();handler=null;pose?.Dispose();pose=null;
+            bedActor.SetActive(false);Destroy(bedActor);bedActor=null;model=null;
+            foreach(var m in stowed)if(m!=null)Destroy(m);stowed.Clear();
+            for(int i=0;i<originals.Length;i++)if(originals[i]!=null)originals[i].forceRenderingOff=previous[i];
+            for(int i=0;i<colliders.Length;i++)if(colliders[i]!=null)colliders[i].enabled=colliderEnabled[i];
         }
         void Settle(float time,float bend)
         {
@@ -112,12 +129,12 @@ namespace ShadowVale.Map01
             model.transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);model.transform.localScale=source.lossyScale;
             foreach(var r in model.GetComponentsInChildren<Renderer>(true))r.forceRenderingOff=false;
             foreach(var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)){var flat=StowPouches(s);if(flat!=null){s.sharedMesh=flat;stowed.Add(flat);}}
-            var restActor=model.GetComponent<Animator>();restActor.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+            var restActor=model.GetComponent<Animator>();restActor.enabled=true;restActor.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             pose=new Map01CinematicPose(restActor,null,false);clip=data.hungRestHuman;
             handler=new HumanPoseHandler(restActor.avatar,restActor.transform);human=new HumanPose();
             var names=HumanTrait.MuscleName;settledIndex??=Settled.Select(m=>Array.IndexOf(names,m.muscle)).ToArray();nodIndex??=Nod.Select(m=>Array.IndexOf(names,m.muscle)).ToArray();
             Settle(clip.length,0);
-            head=restActor.GetBoneTransform(HumanBodyBones.Head);var hips=restActor.GetBoneTransform(HumanBodyBones.Hips);
+            head=restActor.GetBoneTransform(HumanBodyBones.Head);var hips=hipBone=restActor.GetBoneTransform(HumanBodyBones.Hips);
             soles=new[]{restActor.GetBoneTransform(HumanBodyBones.LeftFoot),restActor.GetBoneTransform(HumanBodyBones.RightFoot)};
             var lengthwise=Vector3.ProjectOnPlane(cot.forward,Vector3.up).normalized;var across=Vector3.Cross(Vector3.up,lengthwise);
             var towardHead=Vector3.ProjectOnPlane(head.position-(soles[0].position+soles[1].position)*.5f,Vector3.up).normalized;
@@ -127,11 +144,12 @@ namespace ShadowVale.Map01
             var surface=canvas!=null?canvas.bounds:renderers.Select(r=>r.bounds).Aggregate((a,b)=>{a.Encapsulate(b);return a;});
             float top=canvas!=null?surface.max.y:surface.max.y-.035f;
             var skins=bedActor.GetComponentsInChildren<SkinnedMeshRenderer>();var mesh=new Mesh();var points=new List<Vector3>();var buffer=new List<Vector3>();var onArm=new List<bool>();
-            // BakeMesh(useScale:true) already applies the skin's 1.08 scale: map to world without scaling again.
+            // BakeMesh(useScale:true) divides the renderer's scale out of the vertices, so its full matrix maps them to world.
+            // V119 (02/12) has his mesh on a node scaled 100x: a unit-scale matrix here shrank him to 2 cm and left him .47 m above the cot.
             // The arms lie on the canvas beside him: only his body decides how high he lies and how far the head sinks.
             var arms=new HashSet<Transform>(new[]{HumanBodyBones.LeftUpperArm,HumanBodyBones.RightUpperArm}.Select(b=>restActor.GetBoneTransform(b)).Where(t=>t!=null).SelectMany(t=>t.GetComponentsInChildren<Transform>(true)));
             var armVertex=skins.Select(s=>{var bones=s.bones;return s.sharedMesh!=null&&s.sharedMesh.isReadable?s.sharedMesh.boneWeights.Select(w=>w.boneIndex0>=0&&w.boneIndex0<bones.Length&&arms.Contains(bones[w.boneIndex0])).ToArray():new bool[0];}).ToArray();
-            void Bake(){points.Clear();onArm.Clear();for(int s=0;s<skins.Length;s++){skins[s].BakeMesh(mesh,true);mesh.GetVertices(buffer);var m=Matrix4x4.TRS(skins[s].transform.position,skins[s].transform.rotation,Vector3.one);for(int i=0;i<buffer.Count;i++){points.Add(m.MultiplyPoint3x4(buffer[i]));onArm.Add(i<armVertex[s].Length&&armVertex[s][i]);}}}
+            void Bake(){points.Clear();onArm.Clear();for(int s=0;s<skins.Length;s++){skins[s].BakeMesh(mesh,true);mesh.GetVertices(buffer);var m=skins[s].transform.localToWorldMatrix;for(int i=0;i<buffer.Count;i++){points.Add(m.MultiplyPoint3x4(buffer[i]));onArm.Add(i<armVertex[s].Length&&armVertex[s][i]);}}}
             float Lowest(Func<Vector3,bool> where){float low=float.PositiveInfinity;for(int i=0;i<points.Count;i++){var w=points[i];if(w.y<low&&!onArm[i]&&where(w))low=w.y;}return low;}
             // The cot carries him on his back and seat: V119's hip satchel hangs lower when he lies down.
             bool Back(Vector3 w){var d=w-hips.position;return Mathf.Abs(Vector3.Dot(d,across))<.11f&&Vector3.Dot(d,lengthwise)>-.2f&&Vector3.Dot(d,lengthwise)<.45f;}
