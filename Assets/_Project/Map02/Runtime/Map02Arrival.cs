@@ -234,8 +234,9 @@ namespace ShadowVale.Map01
                 float reveal=Mathf.SmoothStep(0,1,(clock-RevealStart)/8);
                 Vector3 shotFrom=new Vector3(-5.5f,3.2f,-90.8f),shotOn=DockPoint(new Vector3(-1.2f,1.1f,0));
                 if(MisstepCamera(out var landingEye,out var landingFocus,out float landing)){shotFrom=Vector3.Lerp(shotFrom,landingEye,landing);shotOn=Vector3.Lerp(shotOn,landingFocus,landing);}
-                var pos=Vector3.Lerp(shotFrom,new Vector3(-8,5,-92),reveal);
-                var focus=Vector3.Lerp(shotOn,new Vector3(-23,1.5f,-86.2f),reveal);
+                // The last view keeps the moored boat in frame: cut off at the edge, the jetty looked as if the boat had gone.
+                var pos=Vector3.Lerp(shotFrom,new Vector3(-5,5.5f,-93.5f),reveal);
+                var focus=Vector3.Lerp(shotOn,new Vector3(-18.5f,1.2f,-86f),reveal);
                 float join=Mathf.SmoothStep(0,1,clock/1.1f);
                 pos=Vector3.Lerp(Docked+new Vector3(6.2f,3.2f,-4.6f),pos,join);
                 focus=Vector3.Lerp(Docked+Vector3.up*.8f,focus,join);

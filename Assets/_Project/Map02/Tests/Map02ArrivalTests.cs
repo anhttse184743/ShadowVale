@@ -156,7 +156,7 @@ var chapter=Object.FindFirstObjectByType<Map02Mission>()?.Chapter;
 if(chapter?.CurrentScene?.id=="D1_01"){
 typeof(Map02ChapterDirector).GetMethod("EndScene",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(chapter,null);
 Assert.IsFalse(chapter.State.Done("D1_01"),"The bank briefing must not complete contact with Lực.");yield return WaitGameSeconds(.2f);}
-VerifyGameplayRifle(arrival.Passengers[0]);
+VerifyGameplayRifle(Object.FindFirstObjectByType<Map02Mission>()?.Player??arrival.Passengers[0]);   // the village's Nam once he has taken over
 Capture(Camera.main,"Logs/Map02/Checkpoint/gameplay.png");yield return new ExitPlayMode();
 }
 [Test]public void StairContactsGatherBothFeetAndKeepSupportPlanted() {
