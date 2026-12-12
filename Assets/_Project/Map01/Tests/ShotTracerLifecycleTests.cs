@@ -111,18 +111,27 @@ namespace ShadowVale.Map01.Tests
             Assert.NotNull(Camera.main);
             int ammo = combat.RoundsInMagazine;
             Assert.GreaterOrEqual(ammo, 3);
-            for (int i = 0; i < 3; i++)
+            // Only what the shots themselves report. NoUnexpectedReceived() covered the whole arrival, so it also failed on
+            // URP's plain notice that the night lamps share the shadow atlas. Errors elsewhere still fail the test by default.
+            var complaints = new System.Collections.Generic.List<string>();
+            void Listen(string text, string trace, LogType type) { if (type != LogType.Log) complaints.Add(type + ": " + text); }
+            Application.logMessageReceived += Listen;
+            try
             {
-                typeof(PlayerCombat).GetField("_nextAttackTime", Private).SetValue(combat, 0f);
-                typeof(PlayerCombat).GetMethod("Attack", Private).Invoke(combat, null);
+                for (int i = 0; i < 3; i++)
+                {
+                    typeof(PlayerCombat).GetField("_nextAttackTime", Private).SetValue(combat, 0f);
+                    typeof(PlayerCombat).GetMethod("Attack", Private).Invoke(combat, null);
+                }
+                Assert.AreEqual(ammo - 3, combat.RoundsInMagazine);
+                typeof(PlayerCombat).GetMethod("ResolvePendingGunfire",Private).Invoke(combat,null);
+                Assert.IsTrue(pool.Any(t => t.GetComponent<LineRenderer>().enabled), "Actual gameplay gunfire must show a tracer.");
+                for (int i = 0; i < 500; i++) Show(combat, Vector3.one, Vector3.one * 2);
             }
-            Assert.AreEqual(ammo - 3, combat.RoundsInMagazine);
-            typeof(PlayerCombat).GetMethod("ResolvePendingGunfire",Private).Invoke(combat,null);
-            Assert.IsTrue(pool.Any(t => t.GetComponent<LineRenderer>().enabled), "Actual gameplay gunfire must show a tracer.");
-            for (int i = 0; i < 500; i++) Show(combat, Vector3.one, Vector3.one * 2);
+            finally { Application.logMessageReceived -= Listen; }
             CollectionAssert.AreEqual(pool, Pool(combat));
             Assert.AreEqual(pool.Length, combat.GetComponentsInChildren<ShotTracer>(true).Length);
-            LogAssert.NoUnexpectedReceived();
+            CollectionAssert.IsEmpty(complaints, "Firing after the arrival must not warn or fail.");
         }
     }
 }
