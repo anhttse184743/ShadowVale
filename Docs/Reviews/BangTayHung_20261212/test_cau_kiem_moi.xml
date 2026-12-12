@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-12 14:25:06Z" end-time="2026-12-12 14:25:12Z" duration="6,7949388">
+  <test-suite type="TestSuite" id="1000" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="1068" result="Passed" start-time="2026-12-12 14:25:06Z" end-time="2026-12-12 14:25:12Z" duration="6.794939" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2067" name="ShadowVale.Map02.Tests.dll" fullname="D:/DO_AN_GAME/ShadowVale/Library/ScriptAssemblies/ShadowVale.Map02.Tests.dll" runstate="Runnable" testcasecount="255" result="Passed" start-time="2026-12-12 14:25:09Z" end-time="2026-12-12 14:25:12Z" duration="3.217148" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29324" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2068" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="255" result="Passed" start-time="2026-12-12 14:25:10Z" end-time="2026-12-12 14:25:12Z" duration="2.487151" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2069" name="Map01" fullname="ShadowVale.Map01" runstate="Runnable" testcasecount="255" result="Passed" start-time="2026-12-12 14:25:10Z" end-time="2026-12-12 14:25:12Z" duration="2.111311" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2070" name="Tests" fullname="ShadowVale.Map01.Tests" runstate="Runnable" testcasecount="255" result="Passed" start-time="2026-12-12 14:25:10Z" end-time="2026-12-12 14:25:12Z" duration="2.081414" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1789" name="Map02BandageQaTests" fullname="ShadowVale.Map01.Tests.Map02BandageQaTests" classname="ShadowVale.Map01.Tests.Map02BandageQaTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-12 14:25:10Z" end-time="2026-12-12 14:25:12Z" duration="2.055450" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1790" name="CaptureBandageContacts" fullname="ShadowVale.Map01.Tests.Map02BandageQaTests.CaptureBandageContacts" methodname="CaptureBandageContacts" classname="ShadowVale.Map01.Tests.Map02BandageQaTests" runstate="Runnable" seed="820058536" result="Passed" start-time="2026-12-12 14:24:59Z" end-time="2026-12-12 14:25:12Z" duration="13.388357" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="240000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: Logs/Map02Chapter/latest-full-results.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

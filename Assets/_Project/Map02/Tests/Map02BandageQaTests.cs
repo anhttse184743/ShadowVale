@@ -73,6 +73,8 @@ public sealed class Map02BandageQaTests:ForestSceneTestBase {
    Object.Destroy(previous.gameObject);yield return null;m.Restore(completed);Call("LateUpdate");
    var restored=(Transform)typeof(Map02ChapterDirector).GetField("bandageSleeve",Flags).GetValue(c);
    Assert.NotNull(restored,"A fresh load must rebuild the completed upper-arm dressing");Assert.True(restored.gameObject.activeInHierarchy);
+   var dressing=restored.GetComponent<SkinnedMeshRenderer>();Assert.NotNull(dressing,"The dressing is skinned to his sleeve, not a rigid tube (12/12: it stood open like a cup at supper)");
+   Assert.Contains(hung.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm),dressing.bones);Assert.Greater(dressing.sharedMesh.GetIndexCount(0),0u,"The whole dressing shows after a load");
    var roll=(Transform)typeof(Map02ChapterDirector).GetField("bandageRoll",Flags).GetValue(c);Assert.False(roll.gameObject.activeSelf,"The loose roll must not float beside the family after load");
    var body=hung.Animator;Assert.Less(Distance(restored.position,body.GetBoneTransform(HumanBodyBones.RightUpperArm).position,body.GetBoneTransform(HumanBodyBones.RightLowerArm).position),.004f);
    Assert.IsEmpty(contactFailures, string.Join(System.Environment.NewLine, contactFailures));
