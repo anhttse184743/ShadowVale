@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-12 14:24:09Z" end-time="2026-12-12 14:24:23Z" duration="14,2087467">
+  <test-suite type="TestSuite" id="1000" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="1069" result="Passed" start-time="2026-12-12 14:24:09Z" end-time="2026-12-12 14:24:23Z" duration="14.208747" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2069" name="ShadowVale.Map02.Tests.dll" fullname="D:/DO_AN_GAME/ShadowVale/Library/ScriptAssemblies/ShadowVale.Map02.Tests.dll" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-12 14:24:11Z" end-time="2026-12-12 14:24:23Z" duration="11.476600" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25504" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2070" name="ShadowVale" fullname="ShadowVale" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-12 14:24:12Z" end-time="2026-12-12 14:24:23Z" duration="11.228373" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2071" name="Map01" fullname="ShadowVale.Map01" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-12 14:24:12Z" end-time="2026-12-12 14:24:23Z" duration="11.182512" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2072" name="Tests" fullname="ShadowVale.Map01.Tests" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-12 14:24:12Z" end-time="2026-12-12 14:24:23Z" duration="11.122367" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1773" name="Map02ArmSceneQaTests" fullname="ShadowVale.Map01.Tests.Map02ArmSceneQaTests" classname="ShadowVale.Map01.Tests.Map02ArmSceneQaTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-12 14:06:15Z" end-time="2026-12-12 14:06:21Z" duration="6.216867" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1774" name="CaptureMealAndSleepArms" fullname="ShadowVale.Map01.Tests.Map02ArmSceneQaTests.CaptureMealAndSleepArms" methodname="CaptureMealAndSleepArms" classname="ShadowVale.Map01.Tests.Map02ArmSceneQaTests" runstate="Runnable" seed="2125387400" result="Passed" start-time="2026-12-12 14:05:49Z" end-time="2026-12-12 14:06:21Z" duration="31.746711" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="300000" />
+                </properties>
+                <output><![CDATA[Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1789" name="Map02BandageQaTests" fullname="ShadowVale.Map01.Tests.Map02BandageQaTests" classname="ShadowVale.Map01.Tests.Map02BandageQaTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-12 14:06:42Z" end-time="2026-12-12 14:06:45Z" duration="3.601122" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1790" name="CaptureBandageContacts" fullname="ShadowVale.Map01.Tests.Map02BandageQaTests.CaptureBandageContacts" methodname="CaptureBandageContacts" classname="ShadowVale.Map01.Tests.Map02BandageQaTests" runstate="Runnable" seed="382181708" result="Passed" start-time="2026-12-12 14:06:21Z" end-time="2026-12-12 14:06:45Z" duration="24.395108" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="240000" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1865" name="Map02DayOnePlayableFlowTests" fullname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests" classname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-12 14:18:33Z" end-time="2026-12-12 14:23:33Z" duration="300.358357" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1867" name="DayOneAndNightOneAtRealPace" fullname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests.DayOneAndNightOneAtRealPace" methodname="DayOneAndNightOneAtRealPace" classname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests" runstate="Runnable" seed="560194042" result="Passed" start-time="2026-12-12 14:06:45Z" end-time="2026-12-12 14:18:22Z" duration="696.871527" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="3600000" />
+                </properties>
+                <output><![CDATA[Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+]]></output>
+              </test-case>
+              <test-case id="1866" name="LandingToDayTwoThroughPlayerInput" fullname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests.LandingToDayTwoThroughPlayerInput" methodname="LandingToDayTwoThroughPlayerInput" classname="ShadowVale.Map01.Tests.Map02DayOnePlayableFlowTests" runstate="Runnable" seed="623841622" result="Passed" start-time="2026-12-12 14:18:22Z" end-time="2026-12-12 14:23:33Z" duration="310.730464" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="1200000" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1893" name="Map02DayOneVisualTests" fullname="ShadowVale.Map01.Tests.Map02DayOneVisualTests" classname="ShadowVale.Map01.Tests.Map02DayOneVisualTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-12 14:23:44Z" end-time="2026-12-12 14:23:46Z" duration="2.428605" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1894" name="CaptureWorkAndPorchStaging" fullname="ShadowVale.Map01.Tests.Map02DayOneVisualTests.CaptureWorkAndPorchStaging" methodname="CaptureWorkAndPorchStaging" classname="ShadowVale.Map01.Tests.Map02DayOneVisualTests" runstate="Runnable" seed="1692279271" result="Passed" start-time="2026-12-12 14:23:33Z" end-time="2026-12-12 14:23:46Z" duration="13.302788" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="240000" />
+                </properties>
+                <output><![CDATA[Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1971" name="Map02PresentationTests" fullname="ShadowVale.Map01.Tests.Map02PresentationTests" classname="ShadowVale.Map01.Tests.Map02PresentationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-12 14:24:12Z" end-time="2026-12-12 14:24:23Z" duration="11.024018" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1975" name="ActualFamilyCargoAndPostPresentation" fullname="ShadowVale.Map01.Tests.Map02PresentationTests.ActualFamilyCargoAndPostPresentation" methodname="ActualFamilyCargoAndPostPresentation" classname="ShadowVale.Map01.Tests.Map02PresentationTests" runstate="Runnable" seed="1978140966" result="Passed" start-time="2026-12-12 14:23:46Z" end-time="2026-12-12 14:24:03Z" duration="17.018982" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="300000" />
+                </properties>
+                <output><![CDATA[Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Reduced additional punctual light shadows resolution by 2 to make 13 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+]]></output>
+              </test-case>
+              <test-case id="1973" name="CargoMaskPreservesForwardFeetAndChangesHandContact" fullname="ShadowVale.Map01.Tests.Map02PresentationTests.CargoMaskPreservesForwardFeetAndChangesHandContact" methodname="CargoMaskPreservesForwardFeetAndChangesHandContact" classname="ShadowVale.Map01.Tests.Map02PresentationTests" runstate="Runnable" seed="1432474748" result="Passed" start-time="2026-12-12 14:24:03Z" end-time="2026-12-12 14:24:03Z" duration="0.006503" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1974" name="CarryFramesAreForwardAndHungUsesTheMapOneAsset" fullname="ShadowVale.Map01.Tests.Map02PresentationTests.CarryFramesAreForwardAndHungUsesTheMapOneAsset" methodname="CarryFramesAreForwardAndHungUsesTheMapOneAsset" classname="ShadowVale.Map01.Tests.Map02PresentationTests" runstate="Runnable" seed="897559561" result="Passed" start-time="2026-12-12 14:24:03Z" end-time="2026-12-12 14:24:03Z" duration="0.015198" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1972" name="LiveWalkingMealApproachAndDockControls" fullname="ShadowVale.Map01.Tests.Map02PresentationTests.LiveWalkingMealApproachAndDockControls" methodname="LiveWalkingMealApproachAndDockControls" classname="ShadowVale.Map01.Tests.Map02PresentationTests" runstate="Runnable" seed="1032205194" result="Passed" start-time="2026-12-12 14:24:03Z" end-time="2026-12-12 14:24:23Z" duration="19.529116" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="300000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+Animator is not playing an AnimatorController
+Animator is not playing an AnimatorController
+Animator is not playing an AnimatorController
+Saving results to: Logs/Map02Chapter/latest-full-results.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

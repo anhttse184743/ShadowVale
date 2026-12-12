@@ -1,0 +1,102 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object=UnityEngine.Object;
+namespace ShadowVale.Map01.Tests
+{
+    // TEMPORARY (12/12): films Hùng's dressing in the game and measures the gap between the cloth and his sleeve. Delete after use.
+    public sealed class ZzBangTayHungTests:ForestSceneTestBase
+    {
+        const BindingFlags F=BindingFlags.Instance|BindingFlags.NonPublic;
+        static string Out=>System.Environment.GetEnvironmentVariable("BT_OUT")??"Logs/BangTay/truoc";
+        static Map02Mission m;static Map02ChapterDirector c;static Camera side;static Light lamp;static RenderTexture wide,tall;static Texture2D sheet;static int frame;static List<string> rows;static Mesh baked,cloth;
+        static object Call(string n,params object[] a)=>typeof(Map02ChapterDirector).GetMethod(n,F).Invoke(c,a);
+        static T Get<T>(string n)=>(T)typeof(Map02ChapterDirector).GetField(n,F).GetValue(c);
+        static void Set(string n,object v)=>typeof(Map02ChapterDirector).GetField(n,F).SetValue(c,v);
+        static Camera GameCamera()=>Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(x=>x.enabled&&x.targetTexture==null&&x!=side);
+        static void LoadBefore(string id){var snap=m.Capture();var state=new Map02ChapterState();foreach(var task in Map02ChapterDefinition.Load().tasks){if(task.id==id)break;state.Complete(task.id);}state.dayOne.arrivalSeen=true;snap.chapter=state;m.Restore(snap);}
+        static void Place(Vector3 p){var cc=m.Player.GetComponent<CharacterController>();cc.enabled=false;m.Player.position=p;cc.enabled=true;Physics.SyncTransforms();}
+        [UnityTest,Timeout(1500000)]public IEnumerator Film()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 2.unity");yield return new EnterPlayMode();yield return Run();yield return new ExitPlayMode();
+        }
+        static IEnumerator Run()
+        {
+            float end=Time.realtimeSinceStartup+100;while(Time.realtimeSinceStartup<end){m=Object.FindFirstObjectByType<Map02Mission>();if(m?.Ready==true&&m.Chapter!=null)break;Object.FindFirstObjectByType<Map02Arrival>()?.Skip();yield return null;}
+            Assert.NotNull(m?.Chapter);c=m.Chapter;c.Cancel();EditorSettings.asyncShaderCompilation=false;ShaderUtil.allowAsyncCompilation=false;
+            Directory.CreateDirectory(Out);foreach(var old in Directory.GetFiles(Out,"*.jpg"))File.Delete(old);
+            rows=new List<string>{"frame,part,clock,gap-mean-cm,gap-p95-cm,gap-max-cm,inside-percent,deepest-cm,samples"};frame=0;baked=new Mesh();cloth=new Mesh();
+            side=new GameObject("Arm camera").AddComponent<Camera>();side.CopyFrom(GameCamera());side.enabled=false;side.nearClipPlane=.03f;side.fieldOfView=26;
+            lamp=new GameObject("Arm lamp").AddComponent<Light>();lamp.type=LightType.Point;lamp.range=3;lamp.intensity=1.1f;lamp.enabled=false;
+            wide=new RenderTexture(960,540,24);tall=new RenderTexture(480,540,24);sheet=new Texture2D(1920,540,TextureFormat.RGB24,false);
+            Time.captureDeltaTime=1/30f;var define=Map02ChapterDefinition.Load();var hung=c.Actor("Hùng");
+            try
+            {
+                // 1. A save loaded after the dressing scene was skipped past: the dressing is built with no measuring scene before it.
+                LoadBefore("N1_01");Call("TickLight",10f);Place(hung.transform.position+Map02ChapterDirector.BodyForward(hung.Animator,hung.transform)*2.2f);yield return Wait(8);yield return Rec(2,"tai-save");
+                // 2. Supper.
+                Place(c.Sites["dayOneFamily"].position+Vector3.back*1.6f);Call("BeginScene",define.Find("N1_01"),0,0);float approach=Get<float>("dayApproachDuration");
+                foreach(var (at,length) in new[]{(1f,3f),(6f,4f),(33.5f,6f),(58.6f,9.5f)}){Set("sceneClock",approach+at);yield return Wait(2);yield return Rec(length,"bua-com");}
+                c.Cancel();
+                // 3. The night round.
+                LoadBefore("N1_02");Call("TickLight",10f);Place(hung.transform.position+Vector3.right*2.5f);yield return Wait(8);hung.GoTo(c.Sites["bamboo"].position,1.25f);yield return Rec(8,"di-tuan");
+                // 4. The approved dressing scene.
+                LoadBefore("D1_02");hung.StopAt(c.Sites["dayOneFamily"].position+Vector3.forward*.6f);Call("BeginScene",define.Find("D1_02"),0,0);Set("sceneClock",3f);yield return Wait(2);yield return Rec(20,"thay-bang");
+            }
+            finally{Time.captureDeltaTime=0;File.WriteAllLines(Out+"/khe_ho.csv",rows);Object.Destroy(side.gameObject);Object.Destroy(lamp.gameObject);c.Cancel();}
+        }
+        static IEnumerator Wait(int frames){for(int i=0;i<frames;i++)yield return null;}
+        static IEnumerator Rec(float seconds,string part)
+        {
+            int n=Mathf.RoundToInt(seconds*30);for(int i=0;i<n;i++)
+            {
+                yield return null;var hung=c.Actor("Hùng");var body=hung.Animator;var a=body.GetBoneTransform(HumanBodyBones.RightUpperArm).position;var b=body.GetBoneTransform(HumanBodyBones.RightLowerArm).position;
+                var forward=Map02ChapterDirector.BodyForward(body,hung.transform);var right=Vector3.Cross(Vector3.up,forward);var middle=Vector3.Lerp(a,b,.55f);
+                bool follow=part=="di-tuan"||part=="tai-save";   // Nam's own camera looks away from Hùng here: film him walking instead
+                if(!follow)Shot(GameCamera(),wide,0);
+                lamp.enabled=true;
+                if(follow){side.fieldOfView=40;View(middle-Vector3.up*.35f,right*2.1f+forward*1.5f+Vector3.up*.35f);lamp.range=6;Shot(side,wide,0);lamp.range=3;side.fieldOfView=26;}
+                View(middle,forward*1.15f+right*.45f+Vector3.up*.3f);Shot(side,tall,960);
+                View(middle,part=="thay-bang"?right*.15f+forward*.9f+Vector3.up*1f:right*1.15f-forward*.35f+Vector3.up*.3f);Shot(side,tall,1440);
+                lamp.enabled=false;
+                sheet.Apply();File.WriteAllBytes($"{Out}/f{frame:D5}.jpg",sheet.EncodeToJPG(90));
+                if(i%15==0)Measure(part,body,a,b);
+                if(i%60==30){lamp.enabled=true;int k=0;foreach(var o in new[]{-forward*1.1f+right*.35f+Vector3.up*.25f,right*.35f+Vector3.up*1.1f+forward*.1f,forward*.8f-right*.1f+Vector3.up*.5f,right*1.1f+forward*.3f}){View(middle,o);Shot(side,tall,480*k++);}sheet.Apply();File.WriteAllBytes($"{Out}/goc_{frame:D5}_{part}.jpg",sheet.EncodeToJPG(90));lamp.enabled=false;}frame++;
+            }
+        }
+        static void View(Vector3 focus,Vector3 offset){side.transform.SetPositionAndRotation(focus+offset,Quaternion.LookRotation(-offset));lamp.transform.position=focus+offset+Vector3.up*.3f;}
+        static void Shot(Camera camera,RenderTexture target,int x)
+        {
+            var before=camera.targetTexture;camera.targetTexture=target;camera.Render();camera.targetTexture=before;
+            RenderTexture.active=target;sheet.ReadPixels(new Rect(0,0,target.width,target.height),x,0);RenderTexture.active=null;
+        }
+        static void Measure(string part,Animator body,Vector3 a,Vector3 b)
+        {
+            var band=Get<Transform>("bandageSleeve");if(band==null||!band.gameObject.activeInHierarchy){rows.Add($"{frame},{part},,,,,,,0");return;}
+            var upper=body.GetBoneTransform(HumanBodyBones.RightUpperArm);var skin=body.GetComponentsInChildren<SkinnedMeshRenderer>().OrderByDescending(s=>s.sharedMesh.vertexCount).First();
+            skin.BakeMesh(baked,true);var weights=skin.sharedMesh.boneWeights;var arm=skin.bones.Select(t=>t!=null&&(t==upper||t.IsChildOf(upper))).ToArray();var axis=(b-a).normalized;float length=Vector3.Distance(a,b);
+            var sleeve=new List<Vector3>();var vertices=baked.vertices;
+            for(int i=0;i<vertices.Length;i++){var w=weights[i];float s=(arm[w.boneIndex0]?w.weight0:0)+(arm[w.boneIndex1]?w.weight1:0)+(arm[w.boneIndex2]?w.weight2:0)+(arm[w.boneIndex3]?w.weight3:0);if(s<.5f)continue;var p=skin.transform.TransformPoint(vertices[i]);float y=Vector3.Dot(p-a,axis);if(y>0&&y<length*1.05f)sleeve.Add(p);}
+            Vector3[] v;int[] tri;var skinned=band.GetComponent<SkinnedMeshRenderer>();
+            if(skinned!=null){skinned.BakeMesh(cloth,true);v=cloth.vertices;tri=skinned.sharedMesh.GetTriangles(0);}else{var mesh=band.GetComponent<MeshFilter>().sharedMesh;v=mesh.vertices;tri=mesh.triangles;}
+            v=v.Select(band.TransformPoint).ToArray();var gaps=new List<float>();Vector3 worst=a;float most=0;string worstAt;int step=Mathf.Max(1,tri.Length/3/160)*3;
+            for(int i=0;i+2<tri.Length;i+=step)
+            {
+                var p=(v[tri[i]]+v[tri[i+1]]+v[tri[i+2]])/3;if((v[tri[i]]-v[tri[i+1]]).sqrMagnitude<1e-10f&&(v[tri[i+1]]-v[tri[i+2]]).sqrMagnitude<1e-10f)continue;
+                var radial=Vector3.ProjectOnPlane(p-a,axis);float r=radial.magnitude;radial/=r;float outer=0;
+                foreach(var q in sleeve){var d=q-p;if((d-radial*Vector3.Dot(d,radial)).sqrMagnitude>.007f*.007f||Vector3.Dot(q-a,radial)<.01f||Vector3.Dot(q-a,radial)>.1f)continue;outer=Mathf.Max(outer,Vector3.Dot(q-a,radial));}
+                if(outer>0){if(r-outer>most){most=r-outer;worst=p;}gaps.Add((r-outer)*100);}
+            }
+            gaps.Sort();if(gaps.Count==0){rows.Add($"{frame},{part},,,,,,,0");return;}
+            var fw=Map02ChapterDirector.BodyForward(body,body.transform);worstAt=System.FormattableString.Invariant($",front {Vector3.Dot(worst-a,fw)*100:F1} right {Vector3.Dot(worst-a,Vector3.Cross(Vector3.up,fw))*100:F1} along {Vector3.Dot(worst-a,axis)/length:F2}");
+            rows.Add(System.FormattableString.Invariant($"{frame},{part},{Get<float>("sceneClock"):F2},{gaps.Average():F2},{gaps[(int)(gaps.Count*.95f)]:F2},{gaps[^1]:F2},{100f*gaps.Count(g=>g<0)/gaps.Count:F1},{gaps[0]:F2},{gaps.Count}")+worstAt);
+        }
+    }
+}
