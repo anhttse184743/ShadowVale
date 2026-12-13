@@ -262,7 +262,7 @@ namespace ShadowVale.Map01
             if (!mission.InventoryOpen && !mission.MapOpen) DrawCombatHud(width, height);
             if (mission.BenchOpen && trade != null && trade.Open) DrawTrade(width, height, trade);
             else if (mission.BenchOpen) DrawBench(width, height); // Map01Hud.Craft.cs
-            else if (!mission.MapOpen && mission.InventoryOpen) DrawInventory(width);
+            else if (!mission.MapOpen && mission.InventoryOpen) DrawInventory(width, height);
             DrawHudFeedback(width, height);
             if (!mission.InventoryOpen && !mission.MapOpen) DrawPickups(width);
             if (!mission.InventoryOpen && !mission.MapOpen) {

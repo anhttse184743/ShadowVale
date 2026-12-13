@@ -17,7 +17,7 @@ namespace ShadowVale.Map01
                 if(m.Panel==4){DrawBench(width,height);return;}
                 if(m.Panel==1)
                 {
-                    DrawInventory(width);
+                    DrawInventory(width, height);
                     if(m.Phase<=1)GUI.Label(new Rect(28,height-75,width-56,60),m.ReservedMedicine,hudSmall);
                     if(inventory.NearWorkbench()&&GUI.Button(new Rect(28,100,250,50),"CHẾ TẠO / SỬA SÚNG",hudKey))mission.SetBenchOpen(true);
                     DrawHudFeedback(width,height);return;
