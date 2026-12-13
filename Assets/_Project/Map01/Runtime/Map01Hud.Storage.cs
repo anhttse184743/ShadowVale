@@ -48,12 +48,13 @@ namespace ShadowVale.Map01
             GUI.Label(new Rect(bagPanel.x + 16, top + 83, bagWidth - 32, 25), $"{Map01Inventory.BagSize - inventory.FreeCells}/{Map01Inventory.BagSize} ô", bagHint);
 
             int hotChest = -1, hotBag = -1;
+            Rect hoveredRect = default;
             for (int i = 0; i < Map01StorageChest.Capacity; i++)
             {
                 var rect = new Rect(chestPanel.x + 20 + i % Map01StorageChest.Columns * StorageStep,
                     top + 116 + i / Map01StorageChest.Columns * StorageStep, StorageCellSize, StorageCellSize);
                 bool hot = rect.Contains(cursor);
-                if (hot) hotChest = i;
+                if (hot) { hotChest = i; hoveredRect = rect; }
                 DrawStorageCell(rect, chest.CellAt(i), true, i, hot);
             }
             if (chest.OverflowCount > 0)
@@ -65,7 +66,7 @@ namespace ShadowVale.Map01
                 var rect = new Rect(bagPanel.x + 20 + i % Map01Inventory.BagColumns * StorageStep,
                     top + 116 + i / Map01Inventory.BagColumns * StorageStep, StorageCellSize, StorageCellSize);
                 bool hot = rect.Contains(cursor);
-                if (hot) hotBag = i;
+                if (hot) { hotBag = i; hoveredRect = rect; }
                 DrawStorageCell(rect, inventory.Cell(i), false, i, hot);
             }
 
@@ -89,6 +90,11 @@ namespace ShadowVale.Map01
 
             if (storageDragging && storageSelection != null && (cursor - storagePress).sqrMagnitude >= 25)
                 HudIcon(new Rect(cursor.x + 6, cursor.y + 6, 52, 52), storageSelection.id, showAmmoLabel: false);
+            if (!storageDragging && hovered != null && ev.type == EventType.Repaint)
+            {
+                var storageEdge = Rect.MinMaxRect(chestPanel.xMin, top, bagPanel.xMax, bagPanel.yMax);
+                DrawItemHover(hoveredRect, storageEdge, new Rect(0, 0, width, height), hovered.id, hovered.count, hovered.condition);
+            }
         }
 
         private void DrawStorageCell(Rect rect, Cell cell, bool inChest, int index, bool hot)

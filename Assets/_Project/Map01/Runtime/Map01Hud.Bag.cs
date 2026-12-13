@@ -45,6 +45,8 @@ namespace ShadowVale.Map01
                  : new Rect(p.x + 18, p.y + 385, p.width - 36, 100);
         }
         private static Rect ThrowCard(float width) { var p = EquipPlate(width); return new Rect(p.x + 18, p.y + 495, p.width - 36, 160); }
+        private static Rect ThrowPreview(Rect card) => new Rect(card.x + 14, card.y + 56, 150, 66);
+        private static Rect ThrowOption(Rect card, int index) => new Rect(card.x + 176 + index * 60, card.y + 86, 54, 48);
         private static Rect BinRect(float width) { var p = EquipPlate(width); return new Rect(p.x + 18, p.y + 668, p.width - 36, 117); }
         private static Rect SortButton(float width) { var p = BagPlate(width); return new Rect(p.xMax - 175, p.y + 24, 150, 40); }
         private static Rect DetailPlate(float width) { var p = BagPlate(width); return new Rect(p.x + 22, p.y + 578, p.width - 44, 150); }
@@ -66,7 +68,13 @@ namespace ShadowVale.Map01
         }
 
         private int lastSelectedStack;
-        private void DrawInventory(float width)
+        private void DrawInventory(float width, float height)
+        {
+            DrawInventoryContents(width);
+            DrawInventoryItemHover(width, height);
+        }
+
+        private void DrawInventoryContents(float width)
         {
             BagStyles();
             var ev = Event.current;
@@ -191,7 +199,7 @@ namespace ShadowVale.Map01
             HudBorder(keyBox, HudGold, 2); GUI.Label(keyBox, "4", bagButton);
             GUI.Label(new Rect(card.x + 58, card.y + 12, 260, 34), "ĐỒ NÉM", bagSlotHead);
             string sel = inventory.Throwable;
-            var pic = new Rect(card.x + 14, card.y + 56, 150, 66);
+            var pic = ThrowPreview(card);
             HudFill(pic, new Color(.06f, .07f, .04f, .7f));
             HudIcon(new Rect(pic.x + 42, pic.y + 2, 66, 62), sel, inventory.Count(sel) <= 0);
             GUI.Label(new Rect(card.x + 178, card.y + 52, card.width - 190, 28), ForestInventory.Name(sel) + " ×" + inventory.Count(sel), bagName);
@@ -199,7 +207,7 @@ namespace ShadowVale.Map01
             for (int k = 0; k < Map01Inventory.Throwables.Length; k++)
             {
                 string t = Map01Inventory.Throwables[k];
-                var box = new Rect(card.x + 176 + k * 60, card.y + 86, 54, 48);
+                var box = ThrowOption(card, k);
                 HudFill(box, new Color(.06f, .07f, .04f, .75f));
                 if (t == sel) HudBorder(box, HudGold, 2);
                 HudIcon(new Rect(box.x + 5, box.y + 2, 44, 44), t, inventory.Count(t) <= 0);
