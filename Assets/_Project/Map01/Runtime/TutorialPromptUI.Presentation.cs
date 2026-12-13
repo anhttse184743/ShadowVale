@@ -21,12 +21,19 @@ namespace ShadowVale.Map01
         private static readonly Color Ink = new(.035f, .055f, .048f, .97f);
         private static readonly Color Paper = new(.96f, .96f, .94f);
         private static readonly Color LightGold = new(1, .9f, .59f);
+        private static readonly Vector2 CardSize = new(420, 280);
 
         // Restyle the existing hint hierarchy so scene/prefab references and buttons stay intact.
         private void ImprovePresentation()
         {
+            // 13/12: the card sits in the left column under the objective panel (same x as the IMGUI HUD), anchored to the
+            // bottom, so the bottom centre stays free for the dialogue card and the [E] prompt (Map01Hud.DrawHudFeedback),
+            // which used to draw right on top of it. The canvas scales by min(width, height) like the IMGUI HUD (Expand) so the column lines up at every aspect.
+            var scaler = GetComponent<UnityEngine.UI.CanvasScaler>();
+            if (scaler != null) scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
             var rect = (RectTransform)card.transform;
-            rect.sizeDelta = new Vector2(880, 228); rect.anchoredPosition = new Vector2(0, 188);
+            rect.anchorMin = rect.anchorMax = Vector2.zero; rect.pivot = Vector2.zero;
+            rect.sizeDelta = CardSize; rect.anchoredPosition = new Vector2(28, 40);
             var background = card.GetComponent<UnityEngine.UI.Image>(); background.color = Color.white;
             var border = card.GetComponent<UnityEngine.UI.Outline>(); if (border != null) border.enabled = false;
             glassMaterial = Surface("Tutorial glass panel", rect.sizeDelta, 18, 0, true);
@@ -35,25 +42,33 @@ namespace ShadowVale.Map01
             background.material = glassMaterial;
             glassCamera = mission.gameCamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (glassCamera != null) { previousColorOption = glassCamera.requiresColorOption; glassCamera.requiresColorTexture = true; }
-            Place(lesson.rectTransform, new Vector2(832, 30), new Vector2(0, 85));
-            lesson.alignment = TextAnchor.MiddleLeft; lesson.fontSize = 21; lesson.fontStyle = FontStyle.Normal; lesson.color = new Color(.96f, .8f, .43f);
+            // Card 420×280, coordinates from its centre: lesson title on top, keys (left) beside the instruction (right),
+            // a divider, the supporting note across the full width, and the progress line at the bottom.
+            Place(lesson.rectTransform, new Vector2(388, 26), new Vector2(0, 113));
+            lesson.alignment = TextAnchor.MiddleLeft; lesson.fontSize = 18; lesson.fontStyle = FontStyle.Normal; lesson.color = new Color(.96f, .8f, .43f);
+            lesson.horizontalOverflow = HorizontalWrapMode.Wrap; lesson.verticalOverflow = VerticalWrapMode.Truncate;
             ShadowText(lesson);
-            Place(keyPlate.rectTransform, new Vector2(198, 156), new Vector2(-311, -10));
+            Place(keyPlate.rectTransform, new Vector2(198, 156), new Vector2(-110, 22));
+            keyPlate.rectTransform.localScale = Vector3.one * .85f;
             keyPlate.enabled = false;
             key.enabled = false; // Preserve the original serialized label for existing consumers.
-            Place(instruction.rectTransform, new Vector2(570, 72), new Vector2(115, 25));
-            instruction.alignment = TextAnchor.MiddleLeft; instruction.fontSize = 28; instruction.color = Paper;
+            Place(instruction.rectTransform, new Vector2(208, 130), new Vector2(90, 22));
+            instruction.alignment = TextAnchor.MiddleLeft; instruction.fontSize = 21; instruction.color = Paper;
             ShadowText(instruction);
             instruction.horizontalOverflow = HorizontalWrapMode.Wrap; instruction.verticalOverflow = VerticalWrapMode.Truncate;
-            Place(progressText.rectTransform, new Vector2(570, 60), new Vector2(115, -40));
-            progressText.alignment = TextAnchor.MiddleLeft; progressText.fontSize = 21;
+            var divider = card.transform.Find("Divider") as RectTransform;
+            if (divider == null) divider = Panel("Divider", card.transform, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, new Color(.7f, .74f, .68f, .3f));
+            Place(divider, new Vector2(388, 1), new Vector2(0, -56));
+            Place(progressText.rectTransform, new Vector2(388, 60), new Vector2(0, -92));
+            progressText.alignment = TextAnchor.MiddleLeft; progressText.fontSize = 16;
             progressText.color = new Color(.83f, .85f, .82f); progressText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            progressText.verticalOverflow = VerticalWrapMode.Truncate;
             ShadowText(progressText);
             var track = card.transform.Find("Track") as RectTransform;
-            if (track != null) { Place(track, new Vector2(570, 2), new Vector2(115, -84)); trackImage = track.GetComponent<UnityEngine.UI.Image>(); }
-            Place(fill.rectTransform, new Vector2(570, 2), new Vector2(115, -84));
+            if (track != null) { Place(track, new Vector2(388, 2), new Vector2(0, -130)); trackImage = track.GetComponent<UnityEngine.UI.Image>(); }
+            Place(fill.rectTransform, new Vector2(388, 2), new Vector2(0, -130));
             // Keep the left edge fixed as progress increases.
-            fill.rectTransform.pivot = new Vector2(0, .5f); fill.rectTransform.anchoredPosition = new Vector2(-170, -84);
+            fill.rectTransform.pivot = new Vector2(0, .5f); fill.rectTransform.anchoredPosition = new Vector2(-194, -130);
             controlMode = Label("Control mode", keyPlate.transform, new Vector2(194, 24), new Vector2(0, 66), 16, Paper);
             controlMode.fontStyle = FontStyle.Bold; ShadowText(controlMode);
             controlCaption = Label("Control caption", keyPlate.transform, new Vector2(194, 24), new Vector2(0, -66), 15, Paper); ShadowText(controlCaption);

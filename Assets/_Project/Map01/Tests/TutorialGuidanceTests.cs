@@ -51,6 +51,15 @@ namespace ShadowVale.Map01.Tests
                 Assert.That(p.y, Is.InRange(parent.rect.yMin - 1, parent.rect.yMax + 1), child.name);
             }
         }
+        /// <summary>13/12: the hint card used to sit bottom-centre, right where Map01Hud draws the dialogue card and the
+        /// [E] prompt (centred, min(680, width − 440) HUD units wide), so the commander's lines covered the instruction.</summary>
+        private static void AssertClearOfDialogue(RectTransform card)
+        {
+            float scale = Mathf.Min(Screen.width / 1600f, Screen.height / 900f), width = Screen.width / scale;
+            float dialogueLeft = (width - Mathf.Min(680, width - 440)) / 2 * scale;
+            var corners = new Vector3[4]; card.GetWorldCorners(corners);
+            Assert.Less(corners[2].x, dialogueLeft - 4, "The hint card must leave the bottom-centre dialogue lane free.");
+        }
         [UnityTest]
         public IEnumerator KeycapsMouseAndNotesStayReadableAtCommonResolutions()
         {
@@ -67,6 +76,7 @@ namespace ShadowVale.Map01.Tests
                 AssertInside(text.name == "Next caption" ? (RectTransform)ui.transform : card, text.rectTransform);
                 Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.name + ": " + text.text);
             }
+            AssertClearOfDialogue(card);
             yield return Photo("01-move-and-route");
             Lesson(d, TutorialStep.EnemyZone); yield return Frames();
             StringAssert.Contains("một lần", card.Find("Progress text").GetComponent<UnityEngine.UI.Text>().text);
@@ -81,12 +91,14 @@ namespace ShadowVale.Map01.Tests
             Lesson(d, TutorialStep.StoneKnife); yield return FinishReveal(d);
             Assert.IsNotEmpty(d.Tip); yield return Photo("03-stealth-note");
             SetPreviewResolution(1280, 720); yield return Frames(); Canvas.ForceUpdateCanvases();
-            AssertInside((RectTransform)ui.transform, card);
+            AssertInside((RectTransform)ui.transform, card); AssertClearOfDialogue(card);
             foreach (string name in new[] { "Instruction", "Lesson", "Progress text" }) {
                 var text = card.Find(name).GetComponent<UnityEngine.UI.Text>();
                 AssertInside(card, text.rectTransform); Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.name + ": " + text.text);
             }
             yield return Photo("04-1280x720");
+            SetPreviewResolution(1600, 1200); yield return Frames(); Canvas.ForceUpdateCanvases();
+            AssertInside((RectTransform)ui.transform, card); AssertClearOfDialogue(card);
             yield return new ExitPlayMode();
         }
         [UnityTest]

@@ -21,7 +21,7 @@ namespace ShadowVale.Map01.Tests
         {
             Map02Mission mission=null;float deadline=Time.realtimeSinceStartup+120;
             while(Time.realtimeSinceStartup<deadline){mission=Object.FindFirstObjectByType<Map02Mission>();Object.FindFirstObjectByType<Map02Arrival>()?.Skip();if(mission?.Ready==true&&mission.Chapter!=null)break;yield return null;}
-            Assert.NotNull(mission?.Chapter);var chapter=mission.Chapter;chapter.Cancel();
+            Assert.NotNull(mission?.Chapter);var chapter=mission.Chapter;chapter.Cancel();AudioListener.volume=0;AudioListener.pause=true;
             var clearance=(Map02FenceClearance)typeof(Map02ChapterDirector).GetField("fenceClearance",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(chapter);
             Assert.Greater(clearance.Buildings.Count,5,"Must detect the real village houses");Assert.Greater(clearance.Routes.Count,100,"Protect routes across all mission sites");
             Directory.CreateDirectory("Logs/FenceReview_20261128");var report=new System.Text.StringBuilder();
@@ -52,7 +52,7 @@ namespace ShadowVale.Map01.Tests
                             Assert.True(Vector3.Distance(edge.position,route.corners[i-1])<.1f||Vector3.Distance(edge.position,route.corners[i])<.1f,first+" original corridor blocked away from its existing corner "+edge.position);
                         var from=route.corners[i-1]+Vector3.up*.9f;var delta=route.corners[i]-route.corners[i-1];
                         foreach(var hit in Physics.SphereCastAll(from,.4f,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
-                            Assert.False(hit.collider.GetComponentsInParent<Transform>().Any(t=>t.name.StartsWith("Continuous village boundary fence")),first+" fence collision on original mission corridor "+hit.point);
+                            Assert.False(hit.collider.name=="Village boundary fence"||hit.collider.GetComponentsInParent<Transform>().Any(t=>t.name.StartsWith("Continuous village boundary fence")),first+" fence collision on original mission corridor "+hit.point);
                     }
                     checkedRoutes++;
                 }                report.AppendLine(first+" routes="+checkedRoutes+" sections="+chapter.NightFenceSections);File.WriteAllText("Logs/FenceReview_20261128/routes.txt",report.ToString());

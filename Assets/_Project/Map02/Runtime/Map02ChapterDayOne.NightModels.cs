@@ -41,8 +41,11 @@ namespace ShadowVale.Map01
                     var bounds=meshes[0].bounds;foreach(var mesh in meshes)bounds.Encapsulate(mesh.bounds);
                     if(fenceClearance.AllowsBounds(bounds))continue;
                     child.gameObject.SetActive(false);
+                    // The wing's collider is a sibling at the prefab root. Match it by side in gate space: Collider.bounds would
+                    // still report the spawn pose here (autoSyncTransforms is off), leaving an invisible wall on the lane.
+                    float side=Mathf.Sign(gate.InverseTransformPoint(bounds.center).x);
                     foreach(var barrier in gate.GetComponentsInChildren<Collider>())
-                        if(barrier.name=="Village boundary fence"&&bounds.SqrDistance(barrier.bounds.center)<.5f)barrier.gameObject.SetActive(false);
+                        if(barrier.name=="Village boundary fence"&&Mathf.Sign(gate.InverseTransformPoint(barrier.transform.position).x)==side)barrier.gameObject.SetActive(false);
                 }
             postGates.Add(gate); postLatches.Add(gate.GetComponent<Map02NightWatchVisual>().bolt);
             var start=point-gate.forward*2.2f+gate.right*.5f;start.y=NightGround(start);
@@ -57,7 +60,7 @@ namespace ShadowVale.Map01
         {
             var post = Day.posts[index];
             postLamps[index].GetComponent<Map02NightWatchVisual>().SetLamp(post.lampAngle, State.phase % 2 == 1);
-            postGates[index].GetComponent<Map02NightWatchVisual>().SetGate(State.phase==1&&post.gateClosed, State.phase==1&&post.latchSeated);
+            postGates[index].GetComponent<Map02NightWatchVisual>().SetGate(State.phase==1&&post.gateClosed, State.phase==1&&post.latchSeated, State.phase!=1);
             postBundles[index].position=post.bundleStowed?nightWoodStow[index]+Vector3.up*.2f:nightWoodStart[index];
         }
         void TickNightPropPreview()
