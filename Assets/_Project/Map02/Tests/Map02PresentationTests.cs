@@ -58,7 +58,8 @@ namespace ShadowVale.Map01.Tests
                 Assert.Less(Vector3.Distance(namBody.position,supper.TransformPoint(new Vector3(.92f,0,-.35f))),.03f,"Nam sits at his place behind the tray.");
                 Assert.Less(Vector3.Distance(hungBody.position,supper.TransformPoint(new Vector3(.92f,0,.35f))),.03f,"Hùng sits on his right.");
                 Assert.Greater(Vector3.Dot(namBody.forward,-supper.right),.99f);Assert.Greater(Vector3.Dot(hungBody.forward,-supper.right),.99f,"Both face the tray and the doorway.");
-                Assert.AreEqual(1f,hungBody.lossyScale.y,.01f,"Hùng at his own size for the supper, as it was made.");
+                Assert.AreEqual(hungGameScale,hungBody.localScale,"Hùng keeps his game size: the supper was redone on it (04/12).");
+                for(int i=0;i<60;i++){yield return null;Assert.Less(Vector3.Distance(hungBody.position,supper.TransformPoint(new Vector3(.92f,0,.35f))),.005f,"He stays on his seat, not bobbing with the floor correction (12/12: 21 cm).");}
                 Assert.AreEqual("LoiHuaHung",((AnimationClip)typeof(Map01CinematicPose).GetField("selected",flags).GetValue(typeof(Map02ChapterActor).GetField("pose",flags).GetValue(c.Actor("Hùng")))).name);
                 Assert.True((bool)typeof(Map02ChapterDirector).GetProperty("HoldMealVoice",flags).GetValue(c),"The opening is silent until the rice-bowl exchange.");
                 ScreenCapture.CaptureScreenshot("Logs/Map02Presentation_20261022/live-meal-start.png");yield return null;c.Cancel();
@@ -73,7 +74,7 @@ namespace ShadowVale.Map01.Tests
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");var go=Object.Instantiate(prefab);go.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             try {
-                var a=go.GetComponentInChildren<Animator>();var walk=a.runtimeAnimatorController.animationClips.First(c=>c.name=="Walk_Tuned");Vector3 left,right,hand;
+                var a=go.GetComponentInChildren<Animator>();var walk=a.runtimeAnimatorController.animationClips.First(c=>c.name=="Nam_Unarmed_Walk");Vector3 left,right,hand;
                 using(var pose=new Map01CinematicPose(a,null,false)){pose.Sample(walk,.32f,true);left=a.GetBoneTransform(HumanBodyBones.LeftFoot).position;right=a.GetBoneTransform(HumanBodyBones.RightFoot).position;hand=a.GetBoneTransform(HumanBodyBones.RightHand).position;}
                 using(var cargo=new Map02UpperBodyPose(a,Resources.Load<Map02DayOneArt>("Story/Map02DayOneArt").Find("Carry"))){cargo.Sample(walk,.32f);Assert.Less(Vector3.Distance(left,a.GetBoneTransform(HumanBodyBones.LeftFoot).position),.03f);Assert.Less(Vector3.Distance(right,a.GetBoneTransform(HumanBodyBones.RightFoot).position),.03f);Assert.Greater(Vector3.Distance(hand,a.GetBoneTransform(HumanBodyBones.RightHand).position),.1f,"Upper layer must actually position the hands, not merely leave them swinging.");}
             } finally {Object.DestroyImmediate(go);}
@@ -94,7 +95,9 @@ namespace ShadowVale.Map01.Tests
             foreach(var (id,file,loop) in new[]{("LoiHuaNam","LoiHua_Nam",false),("LoiHuaHung","LoiHua_Hung",false),("HungArmWalk","Hung_DiOmTay",true),("HungStartleGrab","Hung_GiatMinh_ChopVai",false),("HungStartle","Hung_GiatMinh",false)})
             {var clip=art.Find(id);Assert.NotNull(clip,id);StringAssert.Contains("Mocap/"+file+".fbx",AssetDatabase.GetAssetPath(clip));Assert.True(clip.humanMotion,id);Assert.AreEqual(loop,clip.isLooping,id);}
             Assert.AreEqual(70,art.Find("LoiHuaNam").length,.1f,"The supper take runs the whole 70 s scene.");
-            foreach(var id in new[]{"CarryWalk","AssistWalk"})foreach(var binding in AnimationUtility.GetCurveBindings(art.Find(id)).Where(b=>b.propertyName=="RootQ.y"))foreach(var key in AnimationUtility.GetEditorCurve(art.Find(id),binding).keys)Assert.AreEqual(0,key.value,.001f);
+            foreach(var id in new[]{"CarryWalk","AssistWalk"})foreach(var binding in AnimationUtility.GetCurveBindings(art.Find(id)).Where(b=>b.propertyName=="RootQ.y"))foreach(var key in AnimationUtility.GetEditorCurve(art.Find(id),binding).keys)
+                // 28–29/11: reconverted with every clip onto Nam's corrected joints, which left a steady 1.6° (.014) of hip yaw. Forward = within 3°.
+                Assert.AreEqual(0,key.value,Mathf.Sin(1.5f*Mathf.Deg2Rad),id);
         }
         [UnityTest,Timeout(300000)]public IEnumerator ActualFamilyCargoAndPostPresentation()
         {
@@ -140,9 +143,13 @@ namespace ShadowVale.Map01.Tests
                 Place(c.Sites["dayOneFamily"].position+Vector3.back*1.6f);Call("BeginScene",Map02ChapterDefinition.Load().Find("N1_01"),0,0);
                 float approach=(float)typeof(Map02ChapterDirector).GetField("dayApproachDuration",flags).GetValue(c);var bowl=(Transform)typeof(Map02ChapterDirector).GetField("fishBowl",flags).GetValue(c);
                 void Clock(float meal)=>typeof(Map02ChapterDirector).GetField("sceneClock",flags).SetValue(c,approach+meal);
-                Clock(.2f);Call("SampleDayScene");var dish=bowl.localPosition;Clock(6f);Call("SampleDayScene");Assert.Less(Vector3.Distance(bowl.localPosition,dish),.005f,"The fish dish waits until Nam pushes it over (6.8 s), it does not jump there.");
-                Clock(8.5f);Call("SampleDayScene");Assert.Greater(bowl.localPosition.z-dish.z,.1f,"Nam has pushed the fish dish over toward Hùng.");
-                Clock(5f);Call("LateUpdate");
+                Clock(.2f);Call("SampleDayScene");var dish=bowl.localPosition;// Redone 04/12: the dish stays; Nam lifts a morsel across into Hùng's bowl (by 7 s) and Hùng puts it back in Nam's (by 11 s).
+                var morsel=meal.Find("Mieng_ca");var hungRice=meal.Find("Chen_Hung");var namRice=meal.Find("Chen_Nam");Assert.NotNull(morsel);
+                float Apart(Transform rice)=>Vector3.Distance(morsel.localPosition,rice.localPosition);
+                Clock(6f);Call("SampleDayScene");Assert.Greater(Apart(hungRice),.15f,"The morsel is still on its way over at 6 s.");
+                Clock(7.5f);Call("SampleDayScene");Assert.Less(Apart(hungRice),.05f,"Nam has put the fish in Hùng's bowl.");Assert.Less(Vector3.Distance(bowl.localPosition,dish),.005f,"The dish itself stays put.");
+                Clock(11.5f);Call("SampleDayScene");Assert.Less(Apart(namRice),.05f,"Hùng has given it back.");
+                Clock(2f);Call("LateUpdate");   // the wide shot; from 4.5 s the camera goes in close on the tray (04/12)
                 // "Lời hứa" (doc): Nam and Hùng alone on the porch; the family is indoors, Lành speaks from the kitchen; seen from inside, through the doorway.
                 foreach(var person in new[]{"Chị Lành","Ông Sáu","Bé Tí"})Assert.False(c.Actor(person).visual.gameObject.activeInHierarchy,person+" is indoors, not at the porch supper.");
                 var door=(Vector3)typeof(Map02ChapterDirector).GetField("porchDoor",flags).GetValue(c);var outward=(Vector3)typeof(Map02ChapterDirector).GetField("porchOut",flags).GetValue(c);
@@ -171,7 +178,9 @@ namespace ShadowVale.Map01.Tests
                 View(c.Sites["bamboo"].position+Vector3.up*1f,new Vector3(-2.5f,1.2f,4.5f));c.enabled=true;yield return WaitGameSeconds(.3f);ScreenCapture.CaptureScreenshot("Logs/Map02Presentation_20261022/bamboo-watch.png");yield return null;c.enabled=false;
                 Call("StartPost",Map02ChapterDefinition.Load().Find("N1_02"));var lamp=(System.Collections.Generic.List<Transform>)typeof(Map02ChapterDirector).GetField("postLamps",flags).GetValue(c);Place(lamp[0].position+Vector3.back*.6f);var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.E));InputSystem.Update();Assert.True(c.TryInteractNearbyPost(),$"post input: nearby={c.HasNearbyPost} busy={c.Busy} panel={m.Panel} phase={c.State.phase} companion={c.Companion} held={keyboard.eKey.wasPressedThisFrame} posts={c.State.dayOne.postsReached}");Assert.AreEqual("Lamp",c.DayActivityName);InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState());InputSystem.Update();
                 yield return null;ScreenCapture.CaptureScreenshot("Logs/Map02Presentation_20261022/post-lamp.png");yield return null;c.Cancel();
-                var bundle=(System.Collections.Generic.List<Transform>)typeof(Map02ChapterDirector).GetField("postBundles",flags).GetValue(c);Place(bundle[0].position);InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.E));InputSystem.Update();Assert.True(c.TryInteractNearbyPost(),$"post input: nearby={c.HasNearbyPost} busy={c.Busy} panel={m.Panel} phase={c.State.phase} companion={c.Companion} held={keyboard.eKey.wasPressedThisFrame} posts={c.State.dayOne.postsReached}");Assert.AreEqual("Path",c.DayActivityName);InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState());InputSystem.Update();yield return null;ScreenCapture.CaptureScreenshot("Logs/Map02Presentation_20261022/post-path.png");yield return null;
+                // The first post only ever has its lamp to mend (Map02DayOneState.MakePost): block its path here to reach that panel.
+                {var post=c.State.dayOne.posts[0];post.lampAngle=180;post.bundleStowed=false;Call("SyncDayProps");}
+                var bundle=(System.Collections.Generic.List<Transform>)typeof(Map02ChapterDirector).GetField("postBundles",flags).GetValue(c);Place(bundle[0].GetComponent<Map02NightWatchVisual>()?.InteractionPosition??bundle[0].position);InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.E));InputSystem.Update();Assert.True(c.TryInteractNearbyPost(),$"post input: nearby={c.HasNearbyPost} busy={c.Busy} panel={m.Panel} phase={c.State.phase} companion={c.Companion} held={keyboard.eKey.wasPressedThisFrame} posts={c.State.dayOne.postsReached}");Assert.AreEqual("Path",c.DayActivityName);InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState());InputSystem.Update();yield return null;ScreenCapture.CaptureScreenshot("Logs/Map02Presentation_20261022/post-path.png");yield return null;
             }
             finally{c.Cancel();c.enabled=true;RestoreInputRouting(route);EditorSettings.asyncShaderCompilation=oldShader;ShaderUtil.allowAsyncCompilation=oldAllow;}
         }

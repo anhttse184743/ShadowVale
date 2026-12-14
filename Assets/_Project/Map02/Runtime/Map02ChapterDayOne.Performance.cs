@@ -66,7 +66,7 @@ namespace ShadowVale.Map01
             dayArt=Resources.Load<Map02DayOneArt>("Story/Map02DayOneArt");
             dayNamAnimator=Mission.Player.GetComponentInChildren<Animator>();
             var clips=dayNamAnimator.runtimeAnimatorController.animationClips;
-            ordinaryWalk=clips.FirstOrDefault(c=>c.name=="Walk_Tuned");
+            ordinaryWalk=clips.FirstOrDefault(c=>c.name=="Nam_Unarmed_Walk");
             namCalmIdle=clips.FirstOrDefault(c=>c.name=="Idle_Tuned");
             crouchWalk=T005fApprovedPose.CrouchWalk(clips);
             crouchIdle=T005fApprovedPose.CrouchIdle(clips);
@@ -209,7 +209,7 @@ namespace ShadowVale.Map01
                 Mission.Player.position=namExit;lockedPosition=namExit;
                 roles["Hùng"].StopAt(ClearStandingPoint(MealSeat(true),namExit));
             }
-            dayStaging=false;dayNamPath=dayHungPath=System.Array.Empty<Vector3>();foreach(var actor in roles.Values)actor.ReleasePerformance();HungNativeBody(false);NamSupperGear(true);LaySupperRifle(false);
+            dayStaging=false;dayNamPath=dayHungPath=System.Array.Empty<Vector3>();foreach(var actor in roles.Values){actor.ReleasePerformance();actor.CinematicVisualPlacement=false;}HungNativeBody(false);NamSupperGear(true);LaySupperRifle(false);
             if(medicineArt!=null)medicineArt.gameObject.SetActive(false);if(bandageRoll!=null)bandageRoll.gameObject.SetActive(false);
         }
         void DayLateUpdate()

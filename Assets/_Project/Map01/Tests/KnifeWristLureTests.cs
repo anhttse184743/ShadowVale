@@ -35,33 +35,42 @@ namespace ShadowVale.Map01.Tests
             var drawer=mode.GetValue(pipeline);mode.SetValue(pipeline,Enum.ToObject(mode.PropertyType,0));
             Directory.CreateDirectory("Logs/KnifeWristLure");
             EditorSettings.asyncShaderCompilation=false;ShaderUtil.allowAsyncCompilation=false;
-            var cc=M.player.GetComponent<CharacterController>();cc.enabled=false;M.player.SetPositionAndRotation(R.Layout.guardPosts[0].position,Quaternion.identity);cc.enabled=true;
-            M.ModernPlayer.RestoreMotion(false);M.ModernCombat.Equip(WeaponKind.Knife);
-            yield return Seconds(.6f);var playerEnabled=M.ModernPlayer.enabled;M.ModernPlayer.enabled=false;
+            // What the player sees: NamMotionRefresh plays Nam's own knife takes over the Animator, so move him with real keys and
+            // read the drawn pose. The order is taken first, or Map01BunkerHold pulls him back to the bunker.
+            M.GetComponent<Map01Quest>().RestoreStoryStage(Map01Quest.RescueStage,RescueOrdered());R.MarkIntroSeen();
+            var input=RouteInputToGame();var previousKeyboard=Keyboard.current;var kb=InputSystem.AddDevice<Keyboard>("Knife wrist keyboard");kb.MakeCurrent();
+            var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=R.Layout.guardPosts[0].position+Vector3.up*24.9f;floor.transform.localScale=new Vector3(40,.2f,40);
+            var home=R.Layout.guardPosts[0].position+Vector3.up*25.08f;
+            var motion=M.player.GetComponent<NamMotionRefresh>();Assert.NotNull(motion);
+            void Hold(params Key[] keys){kb.MakeCurrent();InputSystem.QueueStateEvent(kb,new KeyboardState(keys));}
+            PlaceNam(M,home);M.ModernCombat.Equip(WeaponKind.Knife);yield return Seconds(1.2f);
             var a=M.player.GetComponentInChildren<Animator>();foreach(var mesh in a.GetComponentsInChildren<SkinnedMeshRenderer>())mesh.forceMatrixRecalculationPerRender=true;
-            var lines=new List<string>{"crouched,speed,phase,hand,wristDeviationDegrees"};float max=0;
+            var lines=new List<string>{"stance,motion,speed,time,hand,wristDeviationDegrees"};float max=0;
             try{
-                foreach(var stance in new[]{(false,0f),(false,2.5f),(false,6f),(true,0f),(true,1.2f)}){
-                    bool crouch=stance.Item1;float speed=stance.Item2;
-                    for(int i=0;i<16;i++){
-                        a.SetFloat("Speed",speed);a.SetBool("Sneaking",crouch);a.Play(crouch?"Sneak_Knife":"Locomotion_Knife",0,i/16f);a.Update(0);
+                foreach(var (stance,crouch,walk,run) in new[]{("stand",false,false,false),("walk",false,true,false),("run",false,true,true),("sneak",true,false,false),("sneak-walk",true,true,false)}){
+                    PlaceNam(M,home);M.ModernPlayer.RestoreMotion(crouch);M.Crouched=crouch;Hold(walk?new[]{Key.W}:new Key[0]);yield return Seconds(.5f);
+                    for(int t=0;t<4&&M.ModernPlayer.IsSprinting!=run;t++){Hold(Key.W,Key.LeftShift);yield return null;yield return null;Hold(Key.W);yield return Seconds(.2f);}
+                    yield return Seconds(.6f);Assert.AreEqual(run,M.ModernPlayer.IsSprinting,stance);Assert.AreEqual(crouch,M.ModernPlayer.IsSneaking,stance);
+                    float from=Time.time;bool drawn=false;
+                    while(Time.time<from+1.3f){
+                        yield return null;StringAssert.StartsWith("knife",motion.MotionId,stance);
                         foreach(var right in new[]{false,true}){
                             var lower=a.GetBoneTransform(right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);
                             var hand=a.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
                             var end=hand.Cast<Transform>().First(t=>t.name.IndexOf("end",StringComparison.OrdinalIgnoreCase)>=0);
                             var deviation=Vector3.Angle(hand.position-lower.position,end.position-hand.position);max=Mathf.Max(max,deviation);
-                            lines.Add($"{crouch},{speed},{i},{(right?"right":"left")},{deviation:F3}");
+                            lines.Add(FormattableString.Invariant($"{stance},{motion.MotionId},{M.ModernPlayer.PlanarSpeed:F2},{Time.time-from:F2},{(right?"right":"left")},{deviation:F3}"));
                         }
-                        if(i==4)for(int side=0;side<2;side++){
-                            var focus=M.player.position+Vector3.up*.95f;var eye=focus+Vector3.forward*2.7f+Vector3.right*(side==0?1.4f:2.8f)+Vector3.up*.25f;
+                        if(!drawn&&Time.time>from+.5f){drawn=true;
+                            var focus=M.player.position+Vector3.up*.95f;var eye=focus+M.player.forward*2.7f+M.player.right*1.4f+Vector3.up*.25f;
                             M.gameCamera.GetComponent<ThirdPersonCamera>().SetCinematicView(eye,Quaternion.LookRotation(focus-eye),44,1);
-                            yield return Draw($"Logs/KnifeWristLure/knife-{(crouch?"sneak-":"")}{speed}-{side}.png");
+                            yield return Draw($"Logs/KnifeWristLure/knife-{stance}.png");
                         }
                     }
                 }
                 File.WriteAllLines("Logs/KnifeWristLure/wrist-metrics.csv",lines);
                 Assert.Less(max,20f,"The hand's finger axis must stay close to the forearm, not kink sideways.");
-            }finally{M.ModernPlayer.enabled=playerEnabled;mode.SetValue(pipeline,drawer);}
+            }finally{Hold();InputSystem.Update();InputSystem.RemoveDevice(kb);previousKeyboard?.MakeCurrent();RestoreInputRouting(input);mode.SetValue(pipeline,drawer);Object.Destroy(floor);}
         }
         [UnityTest]public IEnumerator RealStoneFlightAndCrouchedApproachCanFinishOverseer()
         {
@@ -71,6 +80,8 @@ namespace ShadowVale.Map01.Tests
         }
         static IEnumerator Approach()
         {
+            // Order taken: before it Map01BunkerHold (26/11) pulls Nam back under the bunker roof every frame.
+            M.GetComponent<Map01Quest>().RestoreStoryStage(Map01Quest.RescueStage,RescueOrdered());R.MarkIntroSeen();
             var guard=R.Squad[0];foreach(var g in M.Enemies)g.enabled=g==guard;
             var input=RouteInputToGame();var previousKeyboard=Keyboard.current;
             // Isolate batchmode movement from the editor/hardware keyboard; another
