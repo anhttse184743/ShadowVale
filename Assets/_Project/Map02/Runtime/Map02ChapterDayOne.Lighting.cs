@@ -16,10 +16,16 @@ namespace ShadowVale.Map01
         {
             if(nightSurfaces.Count==0)foreach(var renderer in Mission.Player.GetComponentsInChildren<SkinnedMeshRenderer>(true).Concat(roles.Values.Where(a=>a.visual!=null).SelectMany(a=>a.visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))).Distinct())
             {
-                var original=renderer.sharedMaterials;var rough=original.Select(source=>{if(source==null)return null;var mat=new Material(source){name=source.name+" (Map2 matte night instance)"};mat.DisableKeyword("_EMISSION");if(mat.HasProperty("_EmissionColor"))mat.SetColor("_EmissionColor",Color.black);mat.DisableKeyword("_METALLICSPECGLOSSMAP");if(mat.HasProperty("_Metallic"))mat.SetFloat("_Metallic",0);if(mat.HasProperty("_Smoothness"))mat.SetFloat("_Smoothness",.04f);if(mat.HasProperty("_SpecularHighlights"))mat.SetFloat("_SpecularHighlights",0);mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");if(mat.HasProperty("_EnvironmentReflections"))mat.SetFloat("_EnvironmentReflections",0);mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");if(mat.HasProperty("_BaseColor")){var color=mat.GetColor("_BaseColor");mat.SetColor("_BaseColor",new Color(color.r*.8f,color.g*.8f,color.b*.8f,color.a));}return mat;}).ToArray();
+                var original=renderer.sharedMaterials;var rough=original.Select(source=>source==null?null:NightMatteMaterial(source)).ToArray();
                 nightSurfaces.Add(new NightSurface{renderer=renderer,original=original,rough=rough});
             }
             if(nightSurfacesActive==enabled)return;nightSurfacesActive=enabled;foreach(var surface in nightSurfaces)if(surface.renderer!=null)surface.renderer.sharedMaterials=enabled?surface.rough:surface.original;
+        }
+        /// <summary>The matte Night 1 copy of a character material. Public so the editor can keep its shader variant in
+        /// the player (ShaderVariantKeepers): no scene material turns specular highlights and reflections off.</summary>
+        public static Material NightMatteMaterial(Material source)
+        {
+            var mat=new Material(source){name=source.name+" (Map2 matte night instance)"};mat.DisableKeyword("_EMISSION");if(mat.HasProperty("_EmissionColor"))mat.SetColor("_EmissionColor",Color.black);mat.DisableKeyword("_METALLICSPECGLOSSMAP");if(mat.HasProperty("_Metallic"))mat.SetFloat("_Metallic",0);if(mat.HasProperty("_Smoothness"))mat.SetFloat("_Smoothness",.04f);if(mat.HasProperty("_SpecularHighlights"))mat.SetFloat("_SpecularHighlights",0);mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");if(mat.HasProperty("_EnvironmentReflections"))mat.SetFloat("_EnvironmentReflections",0);mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");if(mat.HasProperty("_BaseColor")){var color=mat.GetColor("_BaseColor");mat.SetColor("_BaseColor",new Color(color.r*.8f,color.g*.8f,color.b*.8f,color.a));}return mat;
         }
         Volume dayToneVolume;VolumeProfile dayToneProfile;bool originalCameraPost;
         void CaptureNaturalLighting()

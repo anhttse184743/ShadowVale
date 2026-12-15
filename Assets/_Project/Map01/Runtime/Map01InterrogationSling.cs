@@ -78,7 +78,9 @@ namespace ShadowVale.Map01 {
             slungPosition=chest.InverseTransformPoint(gun.position);slungRotation=Quaternion.Inverse(chest.rotation)*gun.rotation;
             var host=new GameObject("Interrogator canvas sling");host.transform.SetParent(root,false);
             strap=host.AddComponent<LineRenderer>();strap.useWorldSpace=true;strap.positionCount=4;strap.widthMultiplier=.026f;strap.numCapVertices=2;
-            material=new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));material.color=new Color(.12f,.105f,.07f);strap.sharedMaterial=material;strap.enabled=false;
+            // URP/Lit, not Simple Lit: no build material uses Simple Lit, so the player strips it and
+            // Shader.Find returns null there, aborting the jetty intro, which then replays forever.
+            material=new Material(Shader.Find("Universal Render Pipeline/Lit"));material.color=new Color(.12f,.105f,.07f);strap.sharedMaterial=material;strap.enabled=false;
         }
         public void Sample(float progress,bool solveHands=true){
             float u=Mathf.Clamp01(progress);Weight=u;
