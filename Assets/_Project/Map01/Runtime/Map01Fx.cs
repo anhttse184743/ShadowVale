@@ -235,6 +235,18 @@ namespace ShadowVale.Map01
         /// <summary>Fire smoke: lit, alpha-blended billowing cloud.</summary>
         public static Material Smoke => smoke != null ? smoke : smoke = Soft(Make("Fx smoke (cloud)", "Universal Render Pipeline/Particles/Simple Lit", false, Cloud), 1.5f);
 
+        /// <summary>Fresh, uncached copies of every material above, built the same way, without textures. The editor
+        /// saves their shader keyword sets as Resources materials (ShaderVariantKeepers) so the player ships these
+        /// shaders and variants: no scene material uses them, and a stripped one would look different from the editor.</summary>
+        public static Material[] FreshForShaderVariants() => new[]
+        {
+            Make("Fx smoke (lit)", "Universal Render Pipeline/Particles/Simple Lit", false, null),
+            Make("Fx grit", "Universal Render Pipeline/Particles/Unlit", false, null),
+            Make("Fx glow", "Universal Render Pipeline/Particles/Unlit", true, null),
+            Soft(Make("Fx fire", "Universal Render Pipeline/Particles/Unlit", true, null), .6f),
+            Soft(Make("Fx smoke (cloud)", "Universal Render Pipeline/Particles/Simple Lit", false, null), 1.5f),
+        };
+
         /// <summary>Soft particles: a billboard fades out where it meets the ground or a wall instead of being cut off in a
         /// hard line. Every quality tier keeps the camera depth texture this reads.</summary>
         private static Material Soft(Material m, float fadeDistance)

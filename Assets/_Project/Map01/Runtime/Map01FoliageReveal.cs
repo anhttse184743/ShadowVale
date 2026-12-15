@@ -62,13 +62,20 @@ namespace ShadowVale.Map01 {
         Material Variant(Material source) {
             if(source==null)return null;
             if(variants.TryGetValue(source,out var result))return result;
-            result=new Material(source){name=source.name+" (local foliage reveal)",renderQueue=3000};
+            result=RevealMaterial(source);
+            variants.Add(source,result);return result;
+        }
+        /// <summary>The see-through copy of a foliage material. Public so the editor can keep its shader variant in
+        /// the player (ShaderVariantKeepers): no scene material is transparent like this.</summary>
+        public static Material RevealMaterial(Material source)
+        {
+            var result=new Material(source){name=source.name+" (local foliage reveal)",renderQueue=3000};
             Float(result,"_Surface",1);Float(result,"_SrcBlend",(float)BlendMode.SrcAlpha);Float(result,"_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
             Float(result,"_ZWrite",0);result.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");result.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             Float(result,"_AlphaClip",0);result.DisableKeyword("_ALPHATEST_ON");
             result.SetOverrideTag("RenderType","Transparent");result.SetShaderPassEnabled("DepthOnly",false);
             result.SetShaderPassEnabled("DepthNormalsOnly",false);
-            variants.Add(source,result);return result;
+            return result;
         }
         void Query(Vector3 position) {
             var cell=new Vector2Int(Mathf.FloorToInt(position.x/Cell),Mathf.FloorToInt(position.z/Cell));
