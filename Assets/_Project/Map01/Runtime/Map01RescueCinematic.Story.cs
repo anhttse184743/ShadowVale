@@ -59,6 +59,9 @@ namespace ShadowVale.Map01
         public bool ShowIntro(Map01Rescue owner,Map01EnemyController overseer){
             if(IsPlaying||Map01CinematicPose.Clip("Hung_Captive_Recoil")==null||Map01CinematicPose.Clip("Enemy_Interrogation_Punch")==null||Map01CinematicPose.Clip("Enemy_Interrogation_Punch_Left")==null)return false;
             enemy=overseer;Begin(owner,Mode.Intro,36);
+            // Seen as soon as it starts: if any setup below throws, the intro still plays out once
+            // and is never offered again, instead of restarting every time it finishes.
+            owner.MarkIntroSeen();
             interrogatorStart=enemy.transform.position;
             var direction=Vector3.ProjectOnPlane(interrogatorStart-mission.hung.position,Vector3.up).normalized;
             var desired=mission.hung.position+direction*1.02f;
@@ -94,7 +97,7 @@ namespace ShadowVale.Map01
             BuildGuardSweep();
             scoutReturnControl=FlightControl(introCaptiveView,cameraStart);
             storyFlightControl=FlightControl(scoutViews.Length>0?scoutViews[scoutViews.Length-1]:cameraStart,introCaptiveView);
-            owner.MarkIntroSeen();return true;
+            return true;
         }
         bool IntroFrameContains(Vector3 lens,Vector3 point){
             var rotation=Quaternion.LookRotation(introCaptiveFocus-lens);
