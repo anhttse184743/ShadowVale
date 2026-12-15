@@ -472,7 +472,7 @@ namespace ShadowVale.Map01
             return nightJacket.transform.TransformPoint(blanketDraped[corner]);
         }
 
-        static Material NightRestMaterial(string name,Color color)
+        public static Material NightRestMaterial(string name,Color color)
         {
             var mat=new Material(Shader.Find("Universal Render Pipeline/Lit")){name=name,color=color};
             mat.SetFloat("_Smoothness",.14f);return mat;
