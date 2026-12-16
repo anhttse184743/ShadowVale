@@ -50,7 +50,20 @@ namespace ShadowVale.Map01.Editor
             ("Charge red", .48f, .07f, .05f, .55f, 0f, false),
             ("Gunpowder black", .045f, .045f, .042f, 1f, 0f, false),
             ("Grenade olive", .10f, .12f, .06f, .6f, .25f, false),
+            // survival items and forage bushes (SourceArt/Map01_Items/build_survival_items.py)
+            ("Oiled paper", .30f, .17f, .045f, .4f, 0f, false),
+            ("Scuffed aluminium", .42f, .42f, .40f, .55f, .9f, false),
+            ("Cap cloth grey", .16f, .16f, .15f, .95f, 0f, false),
+            ("Cap cloth salt white", .78f, .76f, .70f, .95f, 0f, false),
+            ("Cap cloth fresh blue", .04f, .13f, .36f, .9f, 0f, false),
+            ("Greens leaf", .05f, .17f, .035f, .6f, 0f, true),
+            ("Greens stem", .17f, .30f, .08f, .7f, 0f, false),
+            ("Bamboo strip", .40f, .30f, .13f, .7f, 0f, false),
+            ("Greens flower", .80f, .66f, .78f, .8f, 0f, true),
         };
+
+        /// <summary>Survival items whose bag, hotbar and bench pictures are rendered from their model.</summary>
+        public static readonly string[] SurvivalItems = { "ration_dry", "water_flask", "water_flask_salt", "water_flask_fresh", "wild_greens" };
 
         /// <summary>Items that keep a model the game already has.</summary>
         private static readonly (string id, string path, float scale)[] Existing =
@@ -85,11 +98,78 @@ namespace ShadowVale.Map01.Editor
                 entries.Add(new Map01ItemCatalog.Entry { id = id, model = AssetDatabase.LoadAssetAtPath<GameObject>(path), scale = scale });
             foreach (var path in Directory.GetFiles(ModelFolder, "Item_*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
                 entries.Add(new Map01ItemCatalog.Entry { id = Path.GetFileNameWithoutExtension(path).Substring("Item_".Length), model = AssetDatabase.LoadAssetAtPath<GameObject>(path) });
+            // Entries other tools added (the M16 and its ammunition, the supply key and cargo) stay as they are.
+            entries.AddRange(catalog.items.Where(old => entries.All(e => e.id != old.id)));
             catalog.items = entries.ToArray();
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             var missing = entries.Where(e => e.model == null).Select(e => e.id).ToArray();
             Debug.Log($"[ItemModels] chest {(catalog.chest != null ? "ok" : "MISSING")}, {entries.Count} items" + (missing.Length > 0 ? ", missing: " + string.Join(", ", missing) : "") + ".");
+        }
+
+        [MenuItem("ShadowVale/Map 1/Chụp icon vật phẩm sinh tồn")]
+        public static void RenderSurvivalIcons()
+        {
+            var catalog = Map01ItemCatalog.Load();
+            foreach (var id in SurvivalItems)
+            {
+                var model = catalog != null ? catalog.Model(id) : null;
+                if (model == null) throw new System.InvalidOperationException($"No model for {id}: run ShadowVale > Map 1 > Nhập mô hình vật phẩm.");
+                RenderIcon(id, model, catalog.Scale(id));
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[ItemModels] icons rendered: {string.Join(", ", SurvivalItems)}.");
+        }
+
+        /// <summary>For -executeMethod: import the models, fill the catalog, then render the survival icons.</summary>
+        public static void BuildAndRenderSurvivalIcons()
+        {
+            Build();
+            RenderSurvivalIcons();
+        }
+
+        /// <summary>The same picture the other model-rendered icons have (M16IntegrationSetup): 512 square,
+        /// orthographic from front-right above, on the bag's dark olive; written to the bag, hotbar and bench folders.</summary>
+        private static void RenderIcon(string id, GameObject model, float scale)
+        {
+            var preview = new PreviewRenderUtility();
+            var instance = Object.Instantiate(model);
+            instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            instance.transform.localScale *= scale;
+            preview.AddSingleGO(instance);
+            var renderers = instance.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            var cam = preview.camera;
+            cam.orthographic = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.075f, .085f, .06f, 1);
+            float extent = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            cam.transform.position = bounds.center + new Vector3(1, .55f, .6f).normalized * Mathf.Max(2, extent * 3);
+            cam.transform.LookAt(bounds.center);
+            cam.orthographicSize = Mathf.Max(.02f, extent * .65f); cam.nearClipPlane = .001f; cam.farClipPlane = 1000;
+            preview.lights[0].intensity = 1.7f; preview.lights[0].transform.rotation = Quaternion.Euler(40, 30, 0);
+            preview.lights[1].intensity = 1.2f; preview.lights[1].transform.rotation = Quaternion.Euler(340, 210, 0);
+            preview.ambientColor = new Color(.4f, .4f, .4f);
+            bool async = ShaderUtil.allowAsyncCompilation; ShaderUtil.allowAsyncCompilation = false;
+            var old = RenderTexture.active;
+            var rt = RenderTexture.GetTemporary(512, 512, 0);
+            var tex = new Texture2D(512, 512, TextureFormat.RGB24, false);
+            try
+            {
+                preview.BeginPreview(new Rect(0, 0, 512, 512), GUIStyle.none); preview.camera.Render();
+                Graphics.Blit(preview.EndPreview(), rt); RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, 512, 512), 0, 0); tex.Apply();
+                foreach (var folder in new[] { "ItemIcons", "ItemRenders", "HotbarIcons" })
+                {
+                    string dir = "Assets/_Project/Map01/Resources/Hud/" + folder;
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes($"{dir}/{id}.png", tex.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex);
+                preview.Cleanup(); ShaderUtil.allowAsyncCompilation = async;
+            }
         }
 
         /// <summary>The materials, made or brought up to date, by the names the models use.</summary>
