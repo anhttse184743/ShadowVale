@@ -133,7 +133,9 @@ namespace ShadowVale.Map01
         void SpawnEnemy(string id,string group,Vector3 position,float hp,bool hostile=true,bool looted=false)
         {
             var go=new GameObject("Map2Enemy_"+id);go.transform.SetPositionAndRotation(position,Quaternion.identity);go.transform.SetParent(root.transform);
-            var unit=go.AddComponent<Map02ChapterEnemy>();unit.Initialize(this,id,group,hp,hostile);unit.Looted=looted;unit.HoldPosition=group==Escort;Enemies.Add(unit);
+            if (looted) State.RememberDrop(id);
+            var unit=go.AddComponent<Map02ChapterEnemy>();unit.Initialize(this,id,group,hp,hostile);
+            unit.Looted=looted || State.collectedDrops?.Contains(id)==true;unit.HoldPosition=group==Escort;Enemies.Add(unit);
         }
         void CreateTank()
         {

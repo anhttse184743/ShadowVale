@@ -16,8 +16,9 @@ namespace ShadowVale.Map01
         [Tooltip("Seconds until a looted point refills with the same items; 0 = one-time pickup.")]
         public float restockSeconds;
         [NonSerialized] public float restockAt;
+        [NonSerialized] public bool partiallyTaken;
 
-        public void MarkLooted() { used = true; restockAt = Time.time + restockSeconds; }
+        public void MarkLooted() { used = true; partiallyTaken = false; restockAt = Time.time + restockSeconds; }
 
         private void OnDrawGizmosSelected()
         {

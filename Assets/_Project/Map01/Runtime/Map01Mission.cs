@@ -490,7 +490,7 @@ namespace ShadowVale.Map01
         {
             if (ModernHealth != null) hp = ModernHealth.Current;
             AdvancePlaySeconds();
-            // restockAt is not saved, so a checkpoint load refills restockable points straight away.
+            // A loaded resource site continues its remaining refill delay.
             foreach (var point in Interactables) // Only these restock; the bushes need no look.
                 if (point.used && point.restockSeconds > 0 && Time.time >= point.restockAt) point.used = false;
             var kb = UnityEngine.InputSystem.Keyboard.current;

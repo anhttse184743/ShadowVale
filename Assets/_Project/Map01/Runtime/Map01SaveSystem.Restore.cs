@@ -96,9 +96,10 @@ namespace ShadowVale.Map01
                 mission.hung.GetComponentInChildren<Map01HungVisual>()?.RestoreCheckpointPose();
                 GetComponent<Map01Scouting>().RestoreFound(data.scoutedCamps);
                 foreach (var point in mission.Points) point.used = data.used.Contains(point.id);
+                RestorePickups(data);
                 // Starting a scouting run over keeps the moment it started from; any other load
                 // takes whatever moment the save carries (none, outside scouting).
-                if (pendingMessage == null) scoutStart = string.IsNullOrEmpty(data.scoutStart) ? null : data.scoutStart;
+                if (pendingMessage == null || !string.IsNullOrEmpty(data.scoutStart)) scoutStart = string.IsNullOrEmpty(data.scoutStart) ? null : data.scoutStart;
                 if (pendingMessage != null) mission.Say(pendingMessage, 14);
                 else mission.Say("Đã khôi phục tiến trình và trạng thái giao chiến.");
             }

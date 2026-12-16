@@ -27,8 +27,8 @@ namespace ShadowVale.Map01
             if (suppressOperationLoot) return;
             var loot = gameObject.AddComponent<ForestPoint>();
             loot.id = "loot_" + LegacyId; loot.kind = ForestPointKind.Loot;
-            _mission.RegisterPoint(loot);
             FillLoot();
+            _mission.RegisterPoint(loot);
         }
 
         /// <summary>Gun piles of this guard: his rifle, and the commander's K-54.</summary>
@@ -42,7 +42,7 @@ namespace ShadowVale.Map01
         public void FillLoot()
         {
             var loot = _lootCreated && !Alive && _mission != null && !suppressOperationLoot ? GetComponent<ForestPoint>() : null;
-            if (loot == null) return;
+            if (loot == null || loot.partiallyTaken) return;
             var logistics = Map01Logistics.For(_mission);
             var pack = new System.Collections.Generic.List<ForestIngredient>(logistics.GuardPack(this, loot.id));
             if (IsSupplyKeyKeeper) pack.Add(new ForestIngredient { item_id = Map01Story.KeyItem, count = 1 });

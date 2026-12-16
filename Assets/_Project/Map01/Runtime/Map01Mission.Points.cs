@@ -26,6 +26,8 @@ namespace ShadowVale.Map01
             // Current extraction is owned by Map01Extraction after the C3 radio report.
             if (point.kind is ForestPointKind.Exit or ForestPointKind.Documents) { point.enabled = false; return; }
             Points.Add(point);
+            if (point.kind is ForestPointKind.Loot or ForestPointKind.Chest or ForestPointKind.Stones)
+                GetComponent<Map01SaveSystem>()?.ApplyPendingPickup(point);
             if (point.kind == ForestPointKind.Hide) {
                 hideSpots.Add(point);
                 var p=point.transform.position;
@@ -39,6 +41,8 @@ namespace ShadowVale.Map01
         }
         public void UnregisterPoint(ForestPoint point)
         {
+            if (point != null && (point.used || point.partiallyTaken))
+                GetComponent<Map01SaveSystem>()?.PickupRemoved(point);
             Points.Remove(point); hideSpots.Remove(point); coverPoints.Remove(point); Interactables.Remove(point);
             if(point.kind==ForestPointKind.Hide)foreach(var list in hideGrid.Values)list.Remove(point);
         }

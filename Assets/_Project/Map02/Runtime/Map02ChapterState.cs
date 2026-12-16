@@ -57,6 +57,13 @@ namespace ShadowVale.Map01
         public bool night2ObservationCheckpointReached;
         public bool night2StoreLootInitialized;
         public int night2StoreLootOrder,night2StoreLootMask;
+        // A defeated unit may not be part of the checkpoint's wave yet.
+        public List<string> collectedDrops = new List<string>();
+        public void RememberDrop(string id)
+        {
+            collectedDrops ??= new List<string>();
+            if (!string.IsNullOrEmpty(id) && !collectedDrops.Contains(id)) collectedDrops.Add(id);
+        }
         public int StoreLootKind(int box)
         {
             if(box<0||box>=3)throw new System.ArgumentOutOfRangeException(nameof(box));

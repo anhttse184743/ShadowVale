@@ -138,17 +138,18 @@ namespace ShadowVale.Map01.Tests
             // Spend: three medkits and a magazine's worth, run the stamina down, take hits, then fall.
             m.Bag.Spend("medkit_small",3);m.Bag.Spend(m.RifleAmmo,60);yield return null;
             var hp=m.Player.GetComponent<Health>();hp.CinematicInvulnerable=false;hp.TakeDamage(70,m.Player.position,null);yield return null;
-            typeof(Map02Mission).GetProperty("Stamina").SetValue(m,0f);m.StoreCheckpoint();atCheckpoint=Kit(m);log.Add("checkpoint while spent and winded: "+atCheckpoint);
+            typeof(Map02Mission).GetProperty("Stamina").SetValue(m,0f);m.StoreCheckpoint();var expected=m.Capture();atCheckpoint=Kit(m);log.Add("checkpoint while spent and winded: "+atCheckpoint);
             log.Add("spent: "+Kit(m));
             hp.TakeDamage(100000,m.Player.position,null);until=Time.time+1.5f;while(Time.time<until&&!m.World.story.failed)yield return null;
             log.Add("dead: "+Kit(m));Assert.IsTrue(m.World.story.failed,"Nam falls.");
-            Assert.IsTrue(m.Retry(),"There is a checkpoint to go back to.");until=Time.time+2;while(Time.time<until)yield return null;
+            Assert.IsTrue(m.Retry(),"There is a checkpoint to go back to.");
+            Assert.AreEqual(expected.stamina,m.Stamina,.01f,"Restore stamina before regeneration.");
+            Assert.AreEqual(expected.health,hp.Current,.01f,"Restore the saved health without a bonus.");
+            until=Time.time+2;while(Time.time<until)yield return null;
             string after=Kit(m);log.Add("retried: "+after);
             Directory.CreateDirectory("Logs/Map02Chapter");File.WriteAllLines("Logs/Map02Chapter/CheckpointRetry.txt",log);
             Assert.AreEqual(435,Held(m,m.RifleAmmo),"The rounds of the checkpoint.");Assert.AreEqual(7,Held(m,"medkit_small"),"The medkits of the checkpoint.");
             Assert.AreEqual(m.Bag.Count("medkit_small"),Held(m,"medkit_small"),"The bag the HUD shows agrees.");
-            Assert.AreEqual(m.CharacterSettings.stamina,m.Stamina,1,"Fresh legs after a retry.");
-            Assert.GreaterOrEqual(m.Player.GetComponent<Health>().Current,m.Player.GetComponent<Health>().Max*.5f-.01f,"At least half health after a retry.");
         }
     }
 }
