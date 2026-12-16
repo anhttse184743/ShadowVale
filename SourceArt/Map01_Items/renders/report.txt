@@ -1,0 +1,34 @@
+Item_ration_dry: 668 tris, 14.6 x 9.7 x 5.0 cm (x,y,z), 13 parts, OK
+    materials: Oiled paper, Aged paper, Ink, Hemp rope
+    intended contacts (4): knot/twine_a, knot/twine_b, knot/twine_end0, knot/twine_end1
+Item_water_flask: 1464 tris, 14.8 x 7.7 x 23.3 cm (x,y,z), 21 parts, OK
+    materials: Scuffed aluminium, Weathered olive canvas, Cap cloth grey, Hemp rope, Blued steel
+    intended contacts (8): belt_loop/cover, cap/cap_ear, cap_cloth/cap_cord, cap_ear/link0, cover/cover_seam+1, cover/cover_seam-1, link8/ring_ear, neck_ring/ring_ear
+Item_water_flask_salt: 1464 tris, 14.8 x 7.7 x 23.3 cm (x,y,z), 21 parts, OK
+    materials: Scuffed aluminium, Weathered olive canvas, Cap cloth salt white, Hemp rope, Blued steel
+    intended contacts (8): belt_loop/cover, cap/cap_ear, cap_cloth/cap_cord, cap_ear/link0, cover/cover_seam+1, cover/cover_seam-1, link8/ring_ear, neck_ring/ring_ear
+Item_water_flask_fresh: 1464 tris, 14.8 x 7.7 x 23.3 cm (x,y,z), 21 parts, OK
+    materials: Scuffed aluminium, Weathered olive canvas, Cap cloth fresh blue, Hemp rope, Blued steel
+    intended contacts (8): belt_loop/cover, cap/cap_ear, cap_cloth/cap_cord, cap_ear/link0, cover/cover_seam+1, cover/cover_seam-1, link8/ring_ear, neck_ring/ring_ear
+Item_wild_greens: 996 tris, 34.8 x 16.6 x 4.1 cm (x,y,z), 61 parts, OK
+    materials: Greens stem, Bamboo strip, Greens leaf
+    intended contacts (39): leaf0_1/stem0, leaf0_2/stem0, leaf0_3/stem0, leaf10_1/stem10, leaf1_0/stem1, leaf1_1/stem1, leaf1_2/stem1, leaf1_3/stem1, leaf2_0/stem2, leaf2_1/stem2, leaf2_2/stem2, leaf2_3/stem2, leaf3_0/stem3, leaf3_1/stem3, leaf3_2/stem3, leaf3_3/stem3, leaf4_1/stem4, leaf4_2/stem4, leaf4_3/stem4, leaf5_1/stem5, leaf5_2/stem5, leaf6_1/stem6, leaf6_2/stem6, leaf6_3/stem6, leaf7_0/stem7, leaf7_1/stem7, leaf7_2/stem7, leaf7_3/stem7, leaf8_0/stem8, leaf8_1/stem8, leaf8_2/stem8, leaf8_3/stem8, leaf9_0/stem9, leaf9_1/stem9, leaf9_2/stem9, leaf9_3/stem9, strip/strip_tail0, strip/strip_tail1, strip_tail0/strip_tail1
+Forage_wild_greens_A: 1280 tris, 53.5 x 50.4 x 20.7 cm (x,y,z), 118 parts, OK
+    materials: Greens stem, Greens leaf
+    intended contacts (120): crown/stem0, crown/stem1, crown/stem2, crown/stem3, crown/stem4, crown/stem5, crown/stem6, crown/stem7, crown/stem8, leaf0_0/petiole0_0, leaf0_1/petiole0_1, leaf0_2/petiole0_2, leaf0_3/petiole0_3, leaf0_4/petiole0_4, leaf0_5/petiole0_5, leaf1_0/petiole1_0, leaf1_1/petiole1_1, leaf1_2/petiole1_2, leaf1_3/petiole1_3, leaf1_4/petiole1_4, leaf1_5/petiole1_5, leaf2_0/petiole2_0, leaf2_1/petiole2_1, leaf2_2/petiole2_2, leaf2_3/petiole2_3, leaf2_4/petiole2_4, leaf2_5/petiole2_5, leaf2_5/stem2, leaf3_0/petiole3_0, leaf3_1/petiole3_1, leaf3_2/petiole3_2, leaf3_3/petiole3_3, leaf3_4/petiole3_4, leaf3_5/petiole3_5, leaf3_5/stem3, leaf4_0/petiole4_0, leaf4_1/petiole4_1, leaf4_2/petiole4_2, leaf4_3/petiole4_3, leaf4_4/petiole4_4 ...
+Forage_wild_greens_B: 1424 tris, 78.7 x 66.0 x 20.9 cm (x,y,z), 136 parts, OK
+    materials: Greens stem, Greens leaf
+    intended contacts (135): crown/stem0, crown/stem1, crown/stem2, crown/stem3, crown/stem4, crown/stem5, crown/stem6, crown/stem7, crown/stem8, leaf0_0/petiole0_0, leaf0_1/petiole0_1, leaf0_2/petiole0_2, leaf0_3/petiole0_3, leaf0_4/petiole0_4, leaf0_5/petiole0_5, leaf0_6/petiole0_6, leaf0_7/petiole0_7, leaf0_8/petiole0_8, leaf1_0/petiole1_0, leaf1_1/petiole1_1, leaf1_2/petiole1_2, leaf1_3/petiole1_3, leaf1_4/petiole1_4, leaf1_5/petiole1_5, leaf1_6/petiole1_6, leaf1_7/petiole1_7, leaf1_8/petiole1_8, leaf2_0/petiole2_0, leaf2_1/petiole2_1, leaf2_2/petiole2_2, leaf2_3/petiole2_3, leaf2_4/petiole2_4, leaf2_5/petiole2_5, leaf2_6/petiole2_6, leaf2_7/petiole2_7, leaf2_8/petiole2_8, leaf3_0/petiole3_0, leaf3_1/petiole3_1, leaf3_2/petiole3_2, leaf3_3/petiole3_3 ...
+Forage_wild_greens_C: 1250 tris, 43.3 x 40.1 x 25.8 cm (x,y,z), 108 parts, OK
+    materials: Greens stem, Greens leaf, Greens flower
+    intended contacts (115): crown/stem0, crown/stem1, crown/stem2, crown/stem3, crown/stem4, crown/stem5, crown/stem6, crown/stem7, crown/stem8, flower0_0/stalk0_0, flower3_0/stalk3_0, flower6_0/stalk6_0, flower7_4/stalk7_4, flower8_6/stalk8_6, leaf0_0/petiole0_0, leaf0_1/petiole0_1, leaf0_1/stem0, leaf0_2/petiole0_2, leaf0_3/petiole0_3, leaf0_4/petiole0_4, leaf1_0/petiole1_0, leaf1_1/petiole1_1, leaf1_2/petiole1_2, leaf1_3/petiole1_3, leaf1_3/stem1, leaf1_4/petiole1_4, leaf2_0/petiole2_0, leaf2_1/petiole2_1, leaf2_1/stem2, leaf2_2/petiole2_2, leaf2_2/stem2, leaf2_3/petiole2_3, leaf2_3/stem2, leaf2_4/petiole2_4, leaf3_0/petiole3_0, leaf3_1/petiole3_1, leaf3_2/petiole3_2, leaf3_3/petiole3_3, leaf3_4/petiole3_4, leaf4_0/petiole4_0 ...
+
+FBX read back:
+Forage_wild_greens_A.fbx: 1280 tris, size (0.5346, 0.5041, 0.207), min (-0.2718, -0.223, -0.0), roots ['Forage_wild_greens_A(EMPTY, rot (1.571, -0.0, 0.0))']
+Forage_wild_greens_B.fbx: 1424 tris, size (0.7871, 0.6598, 0.2091), min (-0.4024, -0.219, -0.0), roots ['Forage_wild_greens_B(EMPTY, rot (1.571, -0.0, 0.0))']
+Forage_wild_greens_C.fbx: 1250 tris, size (0.433, 0.4013, 0.2578), min (-0.2287, -0.1848, -0.0), roots ['Forage_wild_greens_C(EMPTY, rot (1.571, -0.0, 0.0))']
+Item_ration_dry.fbx: 668 tris, size (0.1463, 0.0967, 0.0502), min (-0.0731, -0.0483, -0.0), roots ['Item_ration_dry(EMPTY, rot (1.571, -0.0, 0.0))']
+Item_water_flask.fbx: 1464 tris, size (0.1484, 0.0772, 0.2331), min (-0.0742, -0.0386, -0.0), roots ['Item_water_flask(EMPTY, rot (1.571, -0.0, 0.0))']
+Item_water_flask_fresh.fbx: 1464 tris, size (0.1484, 0.0772, 0.2331), min (-0.0742, -0.0386, -0.0), roots ['Item_water_flask_fresh(EMPTY, rot (1.571, -0.0, 0.0))']
+Item_water_flask_salt.fbx: 1464 tris, size (0.1484, 0.0772, 0.2331), min (-0.0742, -0.0386, -0.0), roots ['Item_water_flask_salt(EMPTY, rot (1.571, -0.0, 0.0))']
+Item_wild_greens.fbx: 996 tris, size (0.3477, 0.1664, 0.0407), min (-0.1738, -0.0832, -0.0), roots ['Item_wild_greens(EMPTY, rot (1.571, -0.0, 0.0))']
