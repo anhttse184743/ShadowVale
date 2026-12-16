@@ -37,6 +37,8 @@ namespace ShadowVale.Map01
         public ForestBundle Bundle=>MapOne!=null?MapOne.Bundle:MapTwo?.CharacterContent;
         public float PlayerHealth=>MapOne!=null?MapOne.PlayerHealth:player.GetComponent<Health>().Current;
         public float Stamina=>MapOne!=null?MapOne.Stamina:MapTwo.Stamina;
+        /// <summary>Breath, hunger and thirst, one component in both maps (on the mission object).</summary>
+        public PlayerVitals Vitals=>GetComponent<PlayerVitals>();
         public bool Crouched=>MapOne!=null?MapOne.Crouched:player.GetComponent<ShadowVale.Gameplay.Player.PlayerController>().IsSneaking;
         public bool Hidden=>MapOne!=null?MapOne.Hidden:player!=null&&Map01Smoke.Blocks(player.position+Vector3.up,player.position+Vector3.up);
         public string Dialogue=>MapOne!=null?MapOne.Dialogue:MapTwo.HudMessage;

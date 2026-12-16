@@ -28,6 +28,8 @@ namespace ShadowVale.Map01
             public MapExplorationState exploration;
             public bool hasCharacterState;
             public float stamina,craftRemaining;
+            /// <summary>Breath, hunger and thirst; an older save has none (VitalsState.Upgrade fills it from stamina).</summary>
+            public VitalsState vitals;
             public string crafting;
             public GroundSnapshot[] ground;
             public Vector3 position;
@@ -359,7 +361,7 @@ namespace ShadowVale.Map01
         }
 
         public Snapshot Capture(){CollectLogisticsRewards(true);SyncSkills();var data = new Snapshot {
-            hasCharacterState=Bag!=null,stamina=Stamina,exploration=Exploration?.Capture(),
+            hasCharacterState=Bag!=null,stamina=Stamina,vitals=Vitals?.Model.Capture(),exploration=Exploration?.Capture(),
             chapter=Chapter?.Capture(),world=JsonUtility.FromJson<Map02WorldState>(JsonUtility.ToJson(World)),position=Player.position,yaw=Player.eulerAngles.y,
             health=health.Current,attackCooldown=combat!=null?combat.AttackCooldownRemaining:0,playSeconds=PlaySeconds,
             skills=player.GetComponent<PlayerSkills>()?.Capture(),skillMission=player.GetComponent<PlayerSkills>()?.CaptureMission(),checkpoint=checkpoint,patrolCheckpoint=patrolCheckpoint,skillRunId=player.GetComponent<SkillCampaignPersistence>()?.RunId

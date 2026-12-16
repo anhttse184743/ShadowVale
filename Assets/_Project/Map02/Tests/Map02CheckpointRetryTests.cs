@@ -138,7 +138,7 @@ namespace ShadowVale.Map01.Tests
             // Spend: three medkits and a magazine's worth, run the stamina down, take hits, then fall.
             m.Bag.Spend("medkit_small",3);m.Bag.Spend(m.RifleAmmo,60);yield return null;
             var hp=m.Player.GetComponent<Health>();hp.CinematicInvulnerable=false;hp.TakeDamage(70,m.Player.position,null);yield return null;
-            typeof(Map02Mission).GetProperty("Stamina").SetValue(m,0f);m.StoreCheckpoint();var expected=m.Capture();atCheckpoint=Kit(m);log.Add("checkpoint while spent and winded: "+atCheckpoint);
+            m.Vitals.Model.SetStamina(0f);m.StoreCheckpoint();var expected=m.Capture();atCheckpoint=Kit(m);log.Add("checkpoint while spent and winded: "+atCheckpoint);
             log.Add("spent: "+Kit(m));
             hp.TakeDamage(100000,m.Player.position,null);until=Time.time+1.5f;while(Time.time<until&&!m.World.story.failed)yield return null;
             log.Add("dead: "+Kit(m));Assert.IsTrue(m.World.story.failed,"Nam falls.");

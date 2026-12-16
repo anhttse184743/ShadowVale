@@ -29,7 +29,7 @@ namespace ShadowVale.UI.HUD
         private UniversalAdditionalCameraData cameraData;
         private bool originalPostProcessing;
         private int originalVolumeMask;
-        private float previousHealth, flash, opacity, phase;
+        private float previousHealth, previousDrained, flash, opacity, phase;
 
         public float Opacity => opacity;
 
@@ -37,6 +37,7 @@ namespace ShadowVale.UI.HUD
         {
             health = target;
             previousHealth = health != null ? health.Current : 0f;
+            previousDrained = health != null ? health.DrainedTotal : 0f;
             flash = opacity = phase = 0f;
         }
 
@@ -85,7 +86,10 @@ namespace ShadowVale.UI.HUD
                 return;
             }
             float current = health.Current;
-            if (current < previousHealth) flash = hitFlashOpacity;
+            // Health drained by hunger or thirst is not a hit: only a loss beyond the drain flashes.
+            float drained = health.DrainedTotal - previousDrained;
+            previousDrained = health.DrainedTotal;
+            if (current < previousHealth - drained - .001f) flash = hitFlashOpacity;
             if (current > previousHealth && previousHealth <= 0f)
                 flash = opacity = phase = 0f;
             previousHealth = current;
@@ -134,7 +138,7 @@ namespace ShadowVale.UI.HUD
             flash = opacity = phase = 0f;
             if (overlay != null) overlay.color = Color.clear;
             if (colorVolume != null) colorVolume.weight = 0f;
-            if (health != null) previousHealth = health.Current;
+            if (health != null) { previousHealth = health.Current; previousDrained = health.DrainedTotal; }
         }
 
         private void OnDestroy()

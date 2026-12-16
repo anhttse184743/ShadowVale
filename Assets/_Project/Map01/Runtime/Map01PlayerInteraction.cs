@@ -117,9 +117,7 @@ namespace ShadowVale.Map01
                 mission.ModernPlayer.SurfaceSpeedMultiplier = mission.MovementSurfaceMultiplier;
                 mission.Crouched = mission.ModernPlayer.IsSneaking;
                 mission.UpdateHiddenState();
-                // Sprint is a toggle: only running on it costs breath, not standing still with it on.
-                bool running = mission.ModernPlayer.IsSprinting && mission.ModernPlayer.IsMoving;
-                mission.SetStamina(mission.Stamina + (running ? -mission.Settings.staminaDrain : mission.Settings.staminaRecovery) * Time.deltaTime);
+                // Breath, hunger and thirst tick in PlayerVitals (shared with Map 2).
             }
             // Slot 4 owns the mouse before PlayerCombat reads it later in the frame.
             if (ShadowVale.Core.Services.InputFocus.OverlayOpen) { stoneThrow.Cancel(); return; }

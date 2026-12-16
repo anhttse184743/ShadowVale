@@ -11,5 +11,9 @@
   "guardAccuracy": { "enabled": true, "closeHit": 0.85, "closeDistance": 5, "farHit": 0.35,
     "sprintingTarget": 0.55, "walkingTarget": 0.8, "crouchedTarget": 0.8, "coverTarget": 0.6, "movingShooter": 0.6,
     "settleSeconds": 2.5, "firstShot": 0.5, "bossSkill": 1.25, "minHit": 0.05, "maxHit": 0.95,
-    "bossCurveDistances": [5, 10, 15, 18], "bossCurveHits": [1.0, 0.89, 0.80, 0.72], "bossMaxHit": 1.0 }
+    "bossCurveDistances": [5, 10, 15, 18], "bossCurveHits": [1.0, 0.89, 0.80, 0.72], "bossMaxHit": 1.0 },
+  "survival": { "hunger_max": 100, "thirst_max": 100,
+    "hunger_idle_minutes": 25, "thirst_idle_minutes": 15, "hunger_sprint_minutes": 5, "thirst_sprint_minutes": 3,
+    "hunger_damage_per_second": 2, "thirst_damage_per_second": 4, "warning_threshold": 20,
+    "blur_period_min": 3, "blur_period_max": 5, "salt_effect_seconds": 120, "salt_thirst_multiplier": 2 }
 }

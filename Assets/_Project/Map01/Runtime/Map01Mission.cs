@@ -85,7 +85,7 @@ namespace ShadowVale.Map01
         public IReadOnlyList<ForestPoint> CoverPoints => coverPoints;
         private const float HideCell=4;
         private readonly Dictionary<Vector2Int,List<ForestPoint>> hideGrid=new();
-        private float hp, stamina;
+        private float hp;
         private bool paused;
         private Map01Quest quest;
         private Map01Inventory inventory;
@@ -103,7 +103,9 @@ namespace ShadowVale.Map01
         public float MovementSurfaceMultiplier => IsWading ? .68f : 1f;
         public bool CameraInputEnabled => IsInitialized && !Stopped && !InventoryOpen && !MapOpen;
         public float PlayerHealth => hp;
-        public float Stamina => stamina;
+        public float Stamina => Vitals != null ? Vitals.Model.Stamina : Settings?.stamina ?? 0;
+        /// <summary>Breath, hunger and thirst (PlayerVitals), shared with Map 2.</summary>
+        public PlayerVitals Vitals { get; private set; }
 
         private void Awake()
         {
@@ -162,7 +164,10 @@ namespace ShadowVale.Map01
             // Point 3's command post (sets up in Start); Map 1's story only, not the tutorial.
             if (quest != null && GetComponent<Map01C3Mission>() == null) gameObject.AddComponent<Map01C3Mission>();
             if (quest != null && GetComponent<Map01FieldSupplies>() == null) gameObject.AddComponent<Map01FieldSupplies>();
-            hp = Settings.playerHP; stamina = Settings.stamina;
+            hp = Settings.playerHP;
+            // Hunger and thirst run in Map 1 and its test copies, not in the tutorial.
+            Vitals = PlayerVitals.Attach(gameObject, Settings, gameObject.scene.name != TutorialDirector.SceneName);
+            Vitals.Controllable = () => IsInitialized && !Stopped && !ForestMenu.Visible && !InventoryOpen && !MapOpen && ModernPlayer != null;
             Skills = player.GetComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             if (Skills == null) Skills = player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             Skills.LevelChanged += OnSkillLevelChanged;
@@ -202,7 +207,7 @@ namespace ShadowVale.Map01
             {
                 // The bench works on through its queue while Nam walks off, so crafting does not hold him.
                 ModernPlayer.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
-                ModernPlayer.SprintAllowed = () => stamina > 2;
+                ModernPlayer.SprintAllowed = () => Stamina > 2;
             }
             if (ModernHealth != null)
             {
@@ -425,7 +430,7 @@ namespace ShadowVale.Map01
         public void AdvancePlaySeconds() { if (!Stopped) PlaySeconds += Time.deltaTime; }
         public void SetPlaySeconds(float value) => PlaySeconds = value;
         public void SetHealth(float value) => hp = value;
-        public void SetStamina(float value) => stamina = Mathf.Clamp(value, 0, Settings.stamina);
+        public void SetStamina(float value) => Vitals?.Model.SetStamina(value);
         public void RestoreHealthFromSave(float value)
         {
             hp = value;

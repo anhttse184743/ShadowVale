@@ -84,7 +84,7 @@ namespace ShadowVale.Map01
                 mission.Alarmed = data.alarmed;
                 GetComponent<Map01Hud>()?.ClearIncomingFire();
                 mission.RestoreHealthFromSave(Mathf.Clamp(data.hp, 1, mission.Settings.playerHP));
-                mission.SetStamina(data.stamina);
+                mission.Vitals?.Model.Restore(VitalsState.Upgrade(data.vitals, data.stamina));
                 mission.Crouched = data.crouched;
                 mission.player.rotation = Quaternion.Euler(0, data.playerYaw, 0);
                 mission.hung.rotation = Quaternion.Euler(0, data.hungYaw, 0);

@@ -42,6 +42,27 @@ namespace ShadowVale.Map01
         public int tutorialMagazine = 10;
         /// <summary>How well guards (and the commander) shoot; missing from the JSON = the shared defaults.</summary>
         public ShadowVale.Gameplay.Enemies.ShotAccuracyProfile guardAccuracy = new ShadowVale.Gameplay.Enemies.ShotAccuracyProfile();
+        /// <summary>Hunger and thirst, shared by both maps (PlayerVitals). Missing from the JSON = these defaults.</summary>
+        public SurvivalSettings survival = new SurvivalSettings();
+    }
+
+    /// <summary>
+    /// Hunger and thirst tuning, named like the web's maps.layout.game_rules.survival block so one can be copied
+    /// over the other. Times are how long a full bar lasts, in minutes: standing or walking, and sprinting the whole way.
+    /// </summary>
+    [Serializable] public sealed class SurvivalSettings
+    {
+        public float hunger_max = 100, thirst_max = 100;
+        public float hunger_idle_minutes = 25, thirst_idle_minutes = 15;
+        public float hunger_sprint_minutes = 5, thirst_sprint_minutes = 3;
+        /// <summary>Health lost each second while that bar is empty; both empty, both apply.</summary>
+        public float hunger_damage_per_second = 2, thirst_damage_per_second = 4;
+        /// <summary>At or below this the HUD warns and the picture starts to swim.</summary>
+        public float warning_threshold = 20;
+        /// <summary>Seconds one blurred-and-clear cycle takes while a bar is empty, picked between the two.</summary>
+        public float blur_period_min = 3, blur_period_max = 5;
+        /// <summary>After drinking salt water, thirst falls this many times faster for this long.</summary>
+        public float salt_effect_seconds = 120, salt_thirst_multiplier = 2;
     }
 
     [Serializable] public sealed class ForestBundle

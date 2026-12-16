@@ -122,6 +122,24 @@ namespace ShadowVale.Gameplay.Combat
         public void TakeDamage(float amount, Vector3 hitPoint, GameObject source)
             => ApplyDamage(amount, hitPoint, source, false);
 
+        /// <summary>All the health <see cref="Drain"/> has taken so far. The low-health screen reads it so a drain is
+        /// not shown as a hit.</summary>
+        public float DrainedTotal { get; private set; }
+        private bool _draining;
+
+        /// <summary>
+        /// Health lost to the body rather than to a blow (hunger, thirst): no <see cref="Damaged"/> notice, so no hit
+        /// flash, hit reaction or damage direction, but dying from it is dying as from any other cause.
+        /// </summary>
+        public void Drain(float amount)
+        {
+            if (CinematicInvulnerable || IsDead || amount <= 0f) return;
+            DrainedTotal += Mathf.Min(_current, amount);
+            _draining = true;
+            try { ApplyDamage(amount, transform.position, null, false); }
+            finally { _draining = false; }
+        }
+
         private void ApplyDamage(float amount, Vector3 hitPoint, GameObject source, bool bullet, WeaponKind? firedWeapon = null)
         {
             if (CinematicInvulnerable || IsDead || amount <= 0f)
@@ -131,7 +149,7 @@ namespace ShadowVale.Gameplay.Combat
 
             float applied = Mathf.Min(_current, amount);
             _current = Mathf.Max(0f, _current - amount);
-            if (Damaged != null)
+            if (Damaged != null && !_draining)
             {
                 var combat = bullet && source != null ? source.GetComponent<PlayerCombat>() : null;
                 var kind = firedWeapon ?? (combat != null ? combat.EquippedKind : WeaponKind.Unarmed);
