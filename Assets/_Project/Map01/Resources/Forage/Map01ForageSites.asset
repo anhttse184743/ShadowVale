@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a13ffa309a214442b4031c1797c8e3e, type: 3}
+  m_Name: Map01ForageSites
+  m_EditorClassIdentifier: ShadowVale.Map01::ShadowVale.Map01.Map01ForageSiteData
+  sites:
+  - position: {x: 7.4405947, y: 0.6882343, z: -84}
+    yaw: 38
+    style: 0
+    greens: 2
+  - position: {x: -11.911373, y: 0.6354093, z: -76}
+    yaw: 97
+    style: 1
+    greens: 3
+  - position: {x: 1.1666927, y: 0.7036501, z: -54}
+    yaw: 67
+    style: 2
+    greens: 2
+  - position: {x: -15.2502575, y: 0.41300875, z: -46}
+    yaw: 228
+    style: 0
+    greens: 2
+  - position: {x: 1.1259041, y: 0.5005522, z: -24}
+    yaw: 159
+    style: 1
+    greens: 3
+  - position: {x: -11.351708, y: 0.6122743, z: -10}
+    yaw: 7
+    style: 2
+    greens: 2
+  - position: {x: 15.421724, y: 0.6399994, z: 14}
+    yaw: 228
+    style: 0
+    greens: 2
+  - position: {x: -0.24289179, y: 0.58886474, z: 28}
+    yaw: 24
+    style: 1
+    greens: 3
+  - position: {x: 16.226036, y: 0.41976154, z: 44}
+    yaw: 152
+    style: 2
+    greens: 2
+  - position: {x: 19.953262, y: 0.69636726, z: 74}
+    yaw: 165
+    style: 0
+    greens: 2
+  regrowSeconds: 240
+  bushes:
+  - {fileID: 919132149155446097, guid: 49ad50bed56e73245a246731876af8b6, type: 3}
+  - {fileID: 919132149155446097, guid: 89296153323672740b676c21da17ce26, type: 3}
+  - {fileID: 919132149155446097, guid: 143aea65fc19bd24286785d17dee516a, type: 3}

@@ -249,7 +249,7 @@ namespace ShadowVale.Map01
                     if (!string.IsNullOrEmpty(took)) mission.Say(took, 6);
                     if (!any) break; // A full bag at a pile of stones: no stooping for nothing.
                     // a fallen guard's pack or gun is picked up off the ground; a crate is opened
-                    Rummage(point.GetComponent<Map01EnemyController>() != null || (point.id!=null&&(point.id.StartsWith(Map01RescueStones.IdPrefix)||point.id.StartsWith(Map01Drops.IdPrefix)||point.id.StartsWith(Map01Logistics.GunPointPrefix)||point.id.StartsWith(Map01FieldSupplies.IdPrefix))) ? Map01NamActions.PickUp : Map01NamActions.OpenChest);
+                    Rummage(point.GetComponent<Map01EnemyController>() != null || (point.id!=null&&(point.id.StartsWith(Map01RescueStones.IdPrefix)||point.id.StartsWith(Map01Drops.IdPrefix)||point.id.StartsWith(Map01Logistics.GunPointPrefix)||point.id.StartsWith(Map01FieldSupplies.IdPrefix)||point.id.StartsWith(Map01ForageSites.IdPrefix))) ? Map01NamActions.PickUp : Map01NamActions.OpenChest);
                     break;
                 case ForestPointKind.Workbench:
                     // [E] opens the bench screen (Map01Hud.Bench) and shuts it again.

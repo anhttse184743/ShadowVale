@@ -159,6 +159,7 @@ namespace ShadowVale.Map01
             }
             // Laid out now, not baked into Map 1.unity: a save restored a moment later finds them among the points.
             Map01StoneSites.Attach(this);
+            Map01ForageSites.Attach(this); // Wild greens to pick along the river (Map01ForageSiteData).
             Map01Logistics.For(this);     // The run's loot seed and the base store, before anything rolls loot.
             Map01CampChests.Attach(this); // An iron chest in each enemy camp (Map01ItemCatalog).
             // Point 3's command post (sets up in Start); Map 1's story only, not the tutorial.
