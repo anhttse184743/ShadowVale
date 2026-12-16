@@ -12,8 +12,7 @@ using Object=UnityEngine.Object;
 
 namespace ShadowVale.Map01.Tests
 {
-    /// <summary>Dying and going back to the checkpoint gives back exactly the bag the checkpoint holds: what was picked up
-    /// after it is gone, what was picked up before it is there (Khoa, 26/11/2026).</summary>
+    /// <summary>Retry and Continue must restore the same checkpoint inventory and world.</summary>
     public sealed class CheckpointBagRetryTests:ForestSceneTestBase
     {
         static string Items(Map01Inventory bag)=>string.Join(";",bag.CaptureItems().OrderBy(i=>i.item_id).Select(i=>i.item_id+"="+i.count))+" stones="+bag.Stones;
@@ -43,12 +42,22 @@ namespace ShadowVale.Map01.Tests
             Assert.IsFalse(m.CheckpointPending,"…and is taken once the reload is done.");
             string atCheckpoint=Kit(m);
             // After the checkpoint: more loot, then he falls.
+            int cloth=m.Bag.Count("cloth");
+            m.DropCharacterItem("cloth",1,Map01Inventory.NoCondition);
+            var pickup=m.GroundItems.Last();
+            Assert.IsTrue(m.PickupCharacterItem(pickup));
+            Assert.IsFalse(m.PickupCharacterItem(pickup));
             m.Bag.Receive("medkit_small",2);m.Bag.Receive("cloth",3);m.Inventory[m.RifleAmmo]+=40;yield return null;
+            m.Bag.Spend("medkit_small",1);
+            string atDeath=Kit(m);
+            Assert.AreNotEqual(atCheckpoint, atDeath);
             var hp=m.Player.GetComponent<Health>();hp.CinematicInvulnerable=false;hp.TakeDamage(100000,m.Player.position,null);
             until=Time.time+2;while(Time.time<until&&!m.World.story.failed)yield return null;
             Assert.IsTrue(m.World.story.failed,"Nam falls.");
             Assert.IsTrue(m.Retry());until=Time.time+2;while(Time.time<until)yield return null;
-            Assert.AreEqual(atCheckpoint,Kit(m),"Back at the checkpoint, the bag is the checkpoint's.");
+            Assert.AreEqual(atCheckpoint,Kit(m),"Death restores the entire checkpoint inventory.");
+            Assert.AreEqual(cloth,m.Bag.Count("cloth"));
+            Assert.IsFalse(m.GroundItems.Any(g=>g.id=="cloth"));
         }
 
         [Serializable] sealed class SavedBag{public ForestIngredient[] items;public int stones;}
@@ -68,19 +77,22 @@ namespace ShadowVale.Map01.Tests
                 bag.Add("ammo_rifle",15);   // picked up before the checkpoint: kept
                 var save=m.GetComponent<Map01SaveSystem>();save.MarkOperationCheckpoint();Assert.IsTrue(save.HasOperationCheckpoint);
                 string atCheckpoint=Items(bag);
-                bag.Add("medkit_small",2);bag.Add("cloth",3);bag.Add("ammo_rifle",25);   // after it: gone
+                bag.Add("medkit_small",2);bag.Add("cloth",3);bag.Add("ammo_rifle",25);
+                bag.Spend("cloth",1);
+                string atDeath=Items(bag);
+                Assert.AreNotEqual(atCheckpoint, atDeath);
                 m.ModernHealth.CinematicInvulnerable=false;m.ModernHealth.TakeDamage(100000,m.player.position,null);for(int i=0;i<5;i++)yield return null;
                 Assert.LessOrEqual(m.PlayerHealth,0);
                 // Quit while fallen: the autosave is that same checkpoint, not the start of the mission.
                 Assert.IsTrue(save.AutoSaveOnExit(out var error),error);
-                Assert.AreEqual(atCheckpoint,Items(JsonUtility.FromJson<SavedBag>(ForestSaveSlots.Read(ForestSaveSlots.AutoSlot).checkpoint)),"Continue after quitting dead gives the checkpoint's bag.");
+                Assert.AreEqual(atCheckpoint,Items(JsonUtility.FromJson<SavedBag>(ForestSaveSlots.Read(ForestSaveSlots.AutoSlot).checkpoint)),"Continue restores the checkpoint inventory.");
                 // "Thử lại": the same.
                 typeof(Map01Mission).GetMethod("Restart",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(m,null);
                 yield return null;double until=Time.realtimeSinceStartupAsDouble+30;
                 while((Map01SaveSystem.IsRestoring||Object.FindFirstObjectByType<Map01Mission>()==m)&&Time.realtimeSinceStartupAsDouble<until)yield return null;
                 for(int i=0;i<30;i++)yield return null;
                 m=Object.FindFirstObjectByType<Map01Mission>();
-                Assert.AreEqual(atCheckpoint,Items(m.GetComponent<Map01Inventory>()),"Retry gives the checkpoint's bag.");
+                Assert.AreEqual(atCheckpoint,Items(m.GetComponent<Map01Inventory>()),"Retry and Continue must agree.");
             }
             finally{Storage.SetValue(null,previous);}
             yield return new ExitPlayMode();

@@ -305,6 +305,42 @@ namespace ShadowVale.Map01.Tests
                 File.WriteAllBytes($"Logs/Rescue/homebound/hung-walking-{frame}.png",image.EncodeToPNG());
             }finally{camera.targetTexture=previous;RenderTexture.active=active;camera.transform.SetPositionAndRotation(position,rotation);camera.fieldOfView=fov;RenderTexture.ReleaseTemporary(target);Object.Destroy(image);}
         }
+        // Do not capture an iterator local across the EnterPlayMode domain reload.
+        private static ForestPoint EscortPile(string id) =>
+            Mission.GetComponent<Map01RescueStones>().Pickups.Single(p => p.id == id);
+
+        [UnityTest,Timeout(240000)] public IEnumerator PlayerDeathRestoresEscortBagAndReopensTheCheckpointPile()
+        {
+            Map01OpeningCutscene.CancelPending();
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();yield return null;yield return null;
+            Storage.SetValue(null,Path.GetFullPath("Logs/Rescue/saves/"+Guid.NewGuid().ToString("N")));
+            yield return ClearAndFree();
+            var bag = Mission.GetComponent<Map01Inventory>();
+            var pile = Mission.GetComponent<Map01RescueStones>().Pickups.First(p => !p.used);
+            string id = pile.id;
+            int stones = bag.Stones, amount = pile.items[0].count;
+            Mission.GetComponent<Map01PlayerInteraction>().Interact(pile);
+            Assert.IsTrue(pile.used);
+            bag.Spend("stone",1);
+            Mission.ModernHealth.CinematicInvulnerable=false;
+            Mission.ModernHealth.TakeDamage(100000,Mission.player.position,null);
+            for (int i=0;i<5;i++) yield return null;
+            Assert.LessOrEqual(Mission.PlayerHealth,0);
+            Rescue.Retry();yield return WaitGameSeconds(.9f);
+            Assert.AreEqual(Map01Quest.EscortStage,Quest.Stage);
+            Assert.AreEqual(Map01Rescue.Phase.Escorting,Rescue.CurrentPhase);
+            Assert.Greater(Mission.PlayerHealth,0);
+            var restored=EscortPile(id);
+            Assert.IsFalse(restored.used);
+            Assert.AreEqual(stones,Mission.GetComponent<Map01Inventory>().Stones);
+            Assert.AreEqual(amount,restored.items[0].count);
+            Mission.GetComponent<Map01PlayerInteraction>().Interact(restored);
+            Assert.IsTrue(restored.used);
+            Assert.AreEqual(stones+amount,Mission.GetComponent<Map01Inventory>().Stones);
+            yield return new ExitPlayMode();
+        }
+
         [UnityTest]public IEnumerator EscortFailureRetriesFromFreedHungWithOriginalInventory()
         {
             Map01OpeningCutscene.CancelPending();EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");yield return new EnterPlayMode();yield return null;yield return null;

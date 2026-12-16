@@ -203,7 +203,10 @@ namespace ShadowVale.Map01.Editor
             snapshot.position=spawn;
             var look=Vector3.ProjectOnPlane(lookAt-spawn,Vector3.up);
             snapshot.yaw=look.sqrMagnitude>1e-4f?Quaternion.LookRotation(look).eulerAngles.y:snapshot.yaw;
-            mission.Restore(snapshot);mission.SetPaused(false);mission.StoreCheckpoint();ForestMenu.RefreshGameplayBinding();
+            // Preview starts at a deliberately staged scene. Its reset target belongs to the editor,
+            // independent of the safe-boundary rules for saving a live player's progress.
+            snapshot.checkpoint=JsonUtility.ToJson(snapshot);
+            mission.Restore(snapshot);mission.SetPaused(false);ForestMenu.RefreshGameplayBinding();
             mission.Say(message);
         }
         static void OnPlayModeChanged(PlayModeStateChange change)

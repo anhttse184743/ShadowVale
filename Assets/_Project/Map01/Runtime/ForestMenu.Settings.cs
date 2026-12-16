@@ -50,7 +50,8 @@ namespace ShadowVale.Map01
             if (kb.downArrowKey.wasPressedThisFrame) selected = (selected + 1) % SettingRows;
             if (kb.upArrowKey.wasPressedThisFrame) selected = (selected + SettingRows - 1) % SettingRows;
             if (kb.leftArrowKey.wasPressedThisFrame) ChangeSetting(selected, -1);
-            if (kb.rightArrowKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) ChangeSetting(selected, 1);
+            else if (kb.rightArrowKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+                ChangeSetting(selected, 1);
         }
 
         private void DrawSettings()
@@ -64,18 +65,23 @@ namespace ShadowVale.Map01
             for (int i = 0; i < SettingRows; i++) {
                 var r = new Rect(575, 140 + i * 84, 945, 76);
                 Fill(r, selected == i ? new Color(.31f, .33f, .18f) : new Color(.12f, .15f, .10f)); Frame(r, selected == i ? Gold : new Color(.3f, .32f, .23f));
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) selected = i;
+                // IMGUI gives the first button under the pointer the mouse-down event.
+                // Keep the row selector clear of both arrows and the value.
+                var nameRect = new Rect(r.x, r.y, 480, r.height);
+                var valueRect = new Rect(r.x + 560, r.y + 10, 280, 56);
+                if (GUI.Button(nameRect, GUIContent.none, GUIStyle.none)) selected = i;
                 GUI.Label(new Rect(r.x + 28, r.y + 18, 440, 45), SettingNames[i], heading);
                 if (Button(new Rect(r.x + 480, r.y + 10, 70, 56), "◀")) { selected = i; ChangeSetting(i, -1); }
                 var old = body.alignment; body.alignment = TextAnchor.MiddleCenter;
-                GUI.Label(new Rect(r.x + 560, r.y + 10, 280, 56), SettingValue(i), body);
+                if (GUI.Button(valueRect, GUIContent.none, GUIStyle.none)) { selected = i; ChangeSetting(i, 1); }
+                GUI.Label(valueRect, SettingValue(i), body);
                 body.alignment = old;
                 if (Button(new Rect(r.x + 850, r.y + 10, 70, 56), "▶")) { selected = i; ChangeSetting(i, 1); }
             }
             if (Button(new Rect(575, 750, 360, 60), "MẶC ĐỊNH")) GameOptions.ResetToDefaults();
             if (Button(new Rect(1235, 750, 285, 60), "QUAY LẠI")) CloseSettings();
             Fill(new Rect(535, 842, 1025, 52), Ink);
-            GUI.Label(new Rect(575, 850, 980, 45), "↑ ↓ Chọn     ← → Thay đổi     Esc Quay lại", small);
+            GUI.Label(new Rect(575, 850, 980, 45), "Nhấp mũi tên hoặc giá trị để đổi     ↑ ↓ Chọn     ← → Đổi     Esc Quay lại", small);
         }
     }
 }

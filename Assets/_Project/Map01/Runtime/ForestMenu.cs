@@ -228,7 +228,8 @@ namespace ShadowVale.Map01
                         if (tutorial == null) OpenSlots(true);
                         break;
                     case 3:
-                        Ask(tutorial == null ? "Tự động lưu và về menu chính?" :
+                        Ask(tutorial == null ? (CanSaveSession() ? "Tự động lưu và về menu chính?" :
+                            "Về menu? Bạn sẽ chơi lại từ mốc an toàn. Tiến trình đang làm dở sẽ mất.") :
                             "Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
                         break;
                 }

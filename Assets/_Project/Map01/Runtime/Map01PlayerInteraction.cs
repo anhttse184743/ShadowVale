@@ -217,7 +217,8 @@ namespace ShadowVale.Map01
             if (leftStones > 0)
             {
                 // Everything else is in the bag now: only the stones that did not fit are left here.
-                foreach (var item in point.items) item.count = item.item_id == "stone" ? Mathf.Min(item.count, leftStones) : 0;
+                point.items = new[] { new ForestIngredient { item_id = "stone", count = leftStones } };
+                point.partiallyTaken = true;
                 if (point.id != null && point.id.StartsWith(Map01RescueStones.IdPrefix)) point.label = $"Đá ném — {leftStones} viên";
                 string full = $"Túi đá đã đầy ({inventory.Stones}/{inventory.StoneCapacity}), còn {leftStones} viên ở đây.";
                 return full;
@@ -245,7 +246,6 @@ namespace ShadowVale.Map01
                     else mission.Say("Kho căn cứ A chưa cấp phát — đưa Hùng về căn cứ an toàn trước.", 4);
                     break;
                 case ForestPointKind.Loot:
-                    if (point.used) return;
                     if (point.used) return;
                     string took = TakeItems(point, out bool any);
                     if (!string.IsNullOrEmpty(took)) mission.Say(took, 6);

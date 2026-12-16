@@ -30,6 +30,7 @@ namespace ShadowVale.Map01
             public Vector3 player, hung;
             public bool alarmed, crouched, tidalTerrain;
             public string[] used;
+            public Pickup[] pickups;
             public ForestIngredient[] items;
             public string crafting;
             public float craftRemaining, playerYaw, hungYaw;
@@ -110,7 +111,20 @@ namespace ShadowVale.Map01
             }
             else { data.skills = mission.Skills.Capture(); data.skillMission = null; }
             data.skillRunId = skillCampaign.RunId; data.missionStart = missionStart;
-            data.exploration = GetComponent<Map01Minimap>()?.CaptureExploration();
+            // Keep the retry anchors, never overlay the failed attempt's inventory or world.
+            if (data.stage == Map01Quest.RescueStage || data.stage == Map01Quest.EscortStage)
+            {
+                data.rescueStart = rescueStart;
+                data.escortStart = escortStart;
+                if (data.stage == Map01Quest.RescueStage && GetComponent<Map01Rescue>().IntroSeen && data.rescue != null)
+                {
+                    data.rescue.introSeen = true;
+                    data.rescue.revision = Map01Rescue.SnapshotRevision;
+                }
+            }
+            if (data.stage >= Map01Quest.ScoutStage && data.stage <= Map01Quest.ReportBossStage)
+                data.operationStart = operationStart;
+            if (data.stage == Map01Quest.ScoutStage) data.scoutStart = scoutStart;
             if (!skillCampaign.TryFlush(out var error)) throw new IOException(error);
             return data;
         }
@@ -135,50 +149,125 @@ namespace ShadowVale.Map01
             var start = string.IsNullOrEmpty(data.missionStart) ? data : JsonUtility.FromJson<CheckpointData>(data.missionStart);
             start.skills = new ShadowVale.Gameplay.Skills.SkillProgress { shooting = state.shooting, stealth = state.stealth, engineering = record.career.engineering };
             start.skillRunId = runId;
-            start.exploration = data.exploration;
             start.skillMission = new ShadowVale.Gameplay.Skills.SkillMissionProgress
             { id = state.id, attemptId = Guid.NewGuid().ToString("N"), shooting = state.shooting, stealth = state.stealth };
             start.operationStart = data.operationStart; start.missionStart = data.missionStart; start.rescueStart = data.rescueStart; start.escortStart = data.escortStart; start.scoutStart = data.scoutStart;
             return start;
         }
 
+        // Alarmed also records earlier discoveries. Use live threats for the save decision.
+        private bool UnderAttack => mission.Enemies.Any(g => g.Alive && (g.Engaged || g.Alerted));
+        private bool NearbyThreat => mission.Enemies.Any(g => g.Alive && Vector3.Distance(g.transform.position, mission.player.position) <= 18f);
+        private bool OnAssignment => quest.Stage switch
+        {
+            Map01Quest.RescueStage => quest.RescueOrderAccepted,
+            Map01Quest.BriefingStage or Map01Quest.CompleteStage => false,
+            _ => true
+        };
+
+        private static bool UnsafeStart(CheckpointData d)
+        {
+            if (d == null || d.hp <= 0 || d.items == null || d.used == null || d.version < LayoutVersion) return true;
+            if (d.enemies != null && d.enemies.Any(e => e != null && e.hp > 0 && (e.engagedRemaining > 0 || e.alertRemaining > 0))) return true;
+            var story = d.story;
+            if (story == null) return false;
+            return d.stage switch
+            {
+                Map01Quest.ScoutStage => story.keyCollected || story.doorUnlocked || story.chestUnlocked || story.supplies,
+                Map01Quest.CampsStage => story.radioDisabled || story.powerDisabled || story.radioResponseCalled,
+                Map01Quest.BossStage => story.commanderAreaReached || story.commanderConfirmed || story.commanderKilled,
+                Map01Quest.ReportScoutStage or Map01Quest.ReportCampsStage or Map01Quest.ReportBossStage => true,
+                _ => false
+            };
+        }
+
+        // Old autosaves may contain a later operation checkpoint made while the guards were engaged.
+        private static CheckpointData SafeResume(CheckpointData data, bool automatic)
+        {
+            string Valid(string json)
+            {
+                if (string.IsNullOrEmpty(json)) return null;
+                try { return UnsafeStart(JsonUtility.FromJson<CheckpointData>(json)) ? null : json; }
+                catch (ArgumentException) { return null; }
+            }
+            data.missionStart = Valid(data.missionStart);
+            data.rescueStart = Valid(data.rescueStart);
+            data.escortStart = Valid(data.escortStart);
+            data.scoutStart = Valid(data.scoutStart);
+            data.operationStart = Valid(data.operationStart);
+            bool operation = data.stage >= Map01Quest.ScoutStage && data.stage <= Map01Quest.ReportBossStage;
+            if (operation && data.missionStart != null)
+            {
+                // Prefer the start of the assignment over an intermediate objective from a legacy save.
+                var start = JsonUtility.FromJson<CheckpointData>(data.missionStart);
+                if (start.stage == data.stage) data.operationStart = data.missionStart;
+            }
+            if (!automatic) return data;
+            string safe = data.stage switch
+            {
+                Map01Quest.RescueStage when data.story?.rescueAccepted == true => data.rescueStart,
+                Map01Quest.EscortStage => data.escortStart,
+                _ when operation => data.operationStart,
+                _ => null
+            };
+            if (safe == null && !UnsafeStart(data)) return data;
+            safe ??= data.missionStart ?? data.escortStart ?? data.rescueStart;
+            if (safe == null) throw new IOException("Ô lưu cũ không có mốc an toàn. Hãy chọn một ô lưu khác.");
+            var retry = JsonUtility.FromJson<CheckpointData>(safe);
+            retry.missionStart = data.missionStart ?? safe;
+            retry.operationStart = data.operationStart;
+            retry.rescueStart = data.rescueStart;
+            retry.escortStart = data.escortStart;
+            retry.scoutStart = data.scoutStart;
+            if (retry.rescue != null && data.rescue?.introSeen == true) retry.rescue.introSeen = true;
+            return retry;
+        }
+
         public string ManualSaveBlockReason()
         {
             if (mission.Cinematic || GetComponent<Map01Rescue>().NonSaveable || GetComponent<Map01Story>().Operating || Map01NamActions.For(mission).Busy) return "Đang thao tác hoặc phát cảnh. Vui lòng đợi cảnh kết thúc.";
             if (pendingCheckpoint != null) return "Đang tải bản lưu. Vui lòng đợi giây lát.";
-            if (mission.PlayerHealth <= 0) return "Không thể lưu khi nhân vật đã gục ngã.";
+            if (PlayerDown) return "Không thể lưu khi nhân vật đã gục ngã.";
             if (GetComponent<Map01Rescue>().HungDown) return "Hùng đã hy sinh. Làm lại đoạn giải cứu trước khi lưu.";
             if (GetComponent<Map01Scouting>().FailedRun) return "Trinh sát thất bại. Làm lại nhiệm vụ trước khi lưu.";
             if (quest.Stage == Map01Quest.CompleteStage) return "Màn chơi đã kết thúc. Về menu để tự lưu kết quả.";
-            if (quest.Stage == Map01Quest.BossStage) return "Đang đối đầu chỉ huy địch. Hãy thoát nguy hiểm trước khi lưu thủ công.";
+            if (OnAssignment) return "Đang làm nhiệm vụ. Hãy hoàn thành nhiệm vụ trước khi lưu.";
             if (inventory.IsCrafting) return "Hãy hoàn thành chế tạo trước khi lưu thủ công.";
-            if (mission.Enemies.Any(g => g.Alive && (g.Alerted || Vector3.Distance(g.transform.position, mission.player.position) <= 18)))
+            if (UnderAttack || NearbyThreat)
                 return "Lính đang ở gần hoặc đang cảnh giác. Hãy thoát nguy hiểm trước khi lưu thủ công.";
             return null;
         }
         public bool CanSave() => ManualSaveBlockReason() == null;
 
+        private bool PlayerDown => mission.PlayerHealth <= 0 || (mission.ModernHealth != null && mission.ModernHealth.IsDead);
+
+        // Match the Enter key's choice of retry point when quitting from the failure screen.
+        private string FailureCheckpoint()
+        {
+            if (quest.Stage == Map01Quest.RescueStage && !string.IsNullOrEmpty(rescueStart)) return rescueStart;
+            if (quest.Stage == Map01Quest.EscortStage) return !string.IsNullOrEmpty(escortStart) ? escortStart :
+                !string.IsNullOrEmpty(rescueStart) ? rescueStart : missionStart;
+            if (!PlayerDown && GetComponent<Map01Scouting>().FailedRun && HasScoutStart) return scoutStart;
+            if (quest.Stage >= Map01Quest.ScoutStage && quest.Stage <= Map01Quest.ReportBossStage && HasOperationCheckpoint)
+                return operationStart;
+            return missionStart;
+        }
+
         public bool AutoSaveOnExit(out string error)
         {
             error = null;
             if (!mission.IsInitialized) return true;
-            if (mission.IsInitialized)
-            {
-                try { SyncSkillMission(); if (!skillCampaign.TryFlush(out error)) return false; }
-                catch (Exception e) { error = "Không thể lưu tiến trình kỹ năng: " + e.Message; return false; }
-            }
+            try { SyncSkillMission(); if (!skillCampaign.TryFlush(out error)) return false; }
+            catch (Exception e) { error = "Không thể lưu tiến trình kỹ năng: " + e.Message; return false; }
             if (pendingCheckpoint != null) { error = "Đang khôi phục bản lưu. Vui lòng thử lại sau giây lát."; return false; }
-            // Save a healthy mission-start checkpoint on failure, never the failed world state.
-            if (mission.PlayerHealth <= 0 || GetComponent<Map01Rescue>().HungDown || GetComponent<Map01Scouting>().FailedRun || mission.Skills.MissionFailed)
+            // During a task or a fight, persist only the preceding safe boundary.
+            if (quest.Stage != Map01Quest.CompleteStage && (ManualSaveBlockReason() != null || mission.Skills.MissionFailed))
             {
                 try
                 {
-                    // Fallen during the operation: the checkpoint "Thử lại" goes back to (RestartCurrentMission), not the
-                    // mission start, so quitting dead and continuing gives back the same bag (Khoa, 26/11/2026).
-                    bool operation = mission.PlayerHealth <= 0 && quest.Stage >= Map01Quest.ScoutStage && quest.Stage <= Map01Quest.ReportBossStage && HasOperationCheckpoint;
-                    if (!operation && string.IsNullOrEmpty(missionStart)) { error = "Chưa có mốc đầu nhiệm vụ để lưu lại."; return false; }
-                    var data = PrepareRetry(JsonUtility.FromJson<CheckpointData>(operation ? operationStart : missionStart));
-                    if (operation) data.operationStart = operationStart;
+                    string retry = FailureCheckpoint();
+                    if (string.IsNullOrEmpty(retry)) return true; // Keep the last disk slot intact and still allow exit.
+                    var data = PrepareRetry(JsonUtility.FromJson<CheckpointData>(retry));
                     ForestSaveSlots.Write(ForestSaveSlots.AutoSlot, new ForestSaveSlots.Entry
                     {
                         sceneName = "Map 1", savedAt = DateTime.UtcNow.ToString("o"), playSeconds = mission.PlaySeconds,
@@ -189,20 +278,31 @@ namespace ShadowVale.Map01
                 catch (Exception e) { error = "Không thể lưu mốc đầu nhiệm vụ: " + e.Message; return false; }
             }
             if (mission.Cinematic || GetComponent<Map01Rescue>().NonSaveable || GetComponent<Map01Story>().Operating || Map01NamActions.For(mission).Busy) return true;
-            return SaveSlot(ForestSaveSlots.AutoSlot, out error, true);
+            return WriteSlot(ForestSaveSlots.AutoSlot, out error, true);
         }
 
         public bool SaveSlot(int slot, out string error, bool automatic = false)
         {
-            error = null;
             if (!mission.IsInitialized) { error = "Màn chơi chưa sẵn sàng để lưu."; return false; }
-            // Field crafting owns a cancelable handling pose. Refund it before the general busy-action save guard.
+            if (automatic && slot == ForestSaveSlots.AutoSlot) return AutoSaveOnExit(out error);
+            // The editor also exports replay snapshots into its isolated test storage.
+#if UNITY_EDITOR
+            if (automatic && (IsSandbox || !string.IsNullOrEmpty(UnityEditor.SessionState.GetString(ForestSaveSlots.EditorTestRootKey, ""))))
+                return WriteSlot(slot, out error, true);
+#endif
+            error = ManualSaveBlockReason();
+            if (error != null) { mission.Say(error); return false; }
+            return WriteSlot(slot, out error, false);
+        }
+
+        private bool WriteSlot(int slot, out string error, bool automatic)
+        {
+            error = null;
             inventory.CancelFieldCraft(false);
             try { SyncSkillMission(); if (!skillCampaign.TryFlush(out error)) return false; }
             catch (Exception e) { error = "Không thể lưu tiến trình kỹ năng: " + e.Message; return false; }
             if (mission.Cinematic || GetComponent<Map01Story>().Operating || Map01NamActions.For(mission).Busy || GetComponent<Map01Rescue>().NonSaveable || GetComponent<Map01Rescue>().Failed
                 || GetComponent<Map01Scouting>().FailedRun || mission.Skills.MissionFailed || mission.PlayerHealth<=0) { error = "Cannot save during a cinematic or failed mission."; return false; }
-            if (!automatic && (error = ManualSaveBlockReason()) != null) { mission.Say(error); return false; }
             var data = Capture();
             if (IsSandbox)
             {
@@ -231,34 +331,42 @@ namespace ShadowVale.Map01
             catch (Exception e) { error = "Không thể lưu: " + e.Message; mission.Say(error); return false; }
         }
 
+        private void CapturePossessions(CheckpointData data)
+        {
+            data.items = inventory.CaptureItems();
+            data.bag = inventory.CaptureLayout();
+            data.stones = inventory.Stones;
+            data.crafting = inventory.CraftingId;
+            data.craftRemaining = inventory.CraftRemaining;
+            data.used = mission.Points.Where(p => p != null && p.used).Select(p => p.id).ToArray();
+            data.pickups = CapturePickups();
+            data.storage = mission.StorageChest?.Capture();
+            data.dropped = Map01Drops.For(mission).Capture();
+            data.logistics = Map01Logistics.For(mission).Capture();
+            var combat = mission.ModernCombat;
+            data.equippedWeapon = combat != null ? (int)combat.EquippedKind : 0;
+            data.roundsInMagazine = combat != null ? combat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Rifle) : -1;
+            data.pistolRoundsInMagazine = combat != null ? combat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Pistol) : 0;
+            data.mosinRoundsInMagazine = combat != null ? combat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Sniper) : 0;
+        }
+
         private CheckpointData Capture(bool includeRetry = true)
         {
             SyncSkillMission();
-            return new CheckpointData
+            var data = new CheckpointData
             {
                 story = GetComponent<Map01Story>()?.Capture(),
                 tidalTerrain = tidalElevationOffsets != null,
-                stage = quest.Stage, stones = inventory.Stones, hp = mission.PlayerHealth, stamina = mission.Stamina,
+                stage = quest.Stage, hp = mission.PlayerHealth, stamina = mission.Stamina,
                 player = mission.player.position, hung = mission.hung.position, alarmed = mission.Alarmed,
-                used = mission.Points.Where(p => p.used).Select(p => p.id).ToArray(),
-                items = inventory.CaptureItems(),
-                bag = inventory.CaptureLayout(),
-                storage = mission.StorageChest?.Capture(),
-                dropped = Map01Drops.For(mission).Capture(),
-                logistics = Map01Logistics.For(mission).Capture(),
                 c3 = GetComponent<Map01C3Mission>()?.Capture(),
                 skills = mission.Skills.Capture(),
                 exploration = GetComponent<Map01Minimap>()?.CaptureExploration(),
                 skillMission = mission.Skills.CaptureMission(), skillRunId = skillCampaign.RunId,
                 missionStart = includeRetry ? missionStart : null,
-                crafting = inventory.CraftingId, craftRemaining = inventory.CraftRemaining,
                 playerYaw = mission.player.eulerAngles.y, hungYaw = mission.hung.eulerAngles.y,
                 crouched = mission.Crouched,
-                equippedWeapon = mission.ModernCombat != null ? (int)mission.ModernCombat.EquippedKind : 0,
                 attackRemaining = mission.ModernCombat != null ? mission.ModernCombat.AttackCooldownRemaining : 0,
-                roundsInMagazine = mission.ModernCombat != null ? mission.ModernCombat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Rifle) : -1,
-                pistolRoundsInMagazine = mission.ModernCombat != null ? mission.ModernCombat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Pistol) : 0,
-                mosinRoundsInMagazine = mission.ModernCombat != null ? mission.ModernCombat.MagazineRounds(ShadowVale.Gameplay.Combat.WeaponKind.Sniper) : 0,
                 hungHealth = GetComponent<Map01Rescue>().HungHealth,
                 rescue = GetComponent<Map01Rescue>().Capture(),
                 rescueStart = includeRetry ? rescueStart : null, escortStart = includeRetry ? escortStart : null,
@@ -269,6 +377,8 @@ namespace ShadowVale.Map01
                 // run after loading it still starts over from there.
                 scoutStart = quest.Stage == Map01Quest.ScoutStage ? scoutStart : null
             };
+            CapturePossessions(data);
+            return data;
         }
 
         private string CaptureThumbnail()
@@ -302,6 +412,7 @@ namespace ShadowVale.Map01
                 if (data == null || data.version < 4 || data.items == null || data.used == null)
                     throw new IOException("Dữ liệu checkpoint bị hỏng.");
                 if (data.version < LayoutVersion) throw new IOException(OldLayoutMessage);
+                data = SafeResume(data, slot == ForestSaveSlots.AutoSlot);
                 pendingCheckpoint = JsonUtility.ToJson(NormalizeFailedAttempt(data, entry.checkpoint)); pendingSeconds = entry.playSeconds;
             }
             Time.timeScale = 1;

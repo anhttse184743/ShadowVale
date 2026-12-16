@@ -83,13 +83,23 @@ namespace ShadowVale.Map01
 
         public static void ResetToDefaults()
         {
-            foreach (var key in new[] { VolumeKey, SensitivityKey, VSyncKey, QualityKey, LookKey }) PlayerPrefs.DeleteKey(key);
+            bool resetDisplay = PlayerPrefs.HasKey(FullscreenKey) || PlayerPrefs.HasKey(WidthKey) || PlayerPrefs.HasKey(HeightKey);
+            foreach (var key in new[] { VolumeKey, SensitivityKey, FullscreenKey, WidthKey, HeightKey, VSyncKey, QualityKey, LookKey })
+                PlayerPrefs.DeleteKey(key);
             PlayerPrefs.Save();
             AudioListener.volume = 1f; ThirdPersonCamera.SensitivityScale = 1f; ApplyQuality(HighTier); QualitySettings.vSyncCount = DefaultVSync;
+            if (resetDisplay && !Application.isEditor)
+            {
+                // Match the Windows player defaults. Use native size on smaller displays.
+                var native = Screen.currentResolution;
+                bool fits = native.width >= 1920 && native.height >= 1080;
+                Screen.SetResolution(fits ? 1920 : native.width, fits ? 1080 : native.height, FullScreenMode.FullScreenWindow);
+            }
         }
 
         private static void ApplyDisplay()
         {
+            if (Application.isEditor) return;
             var size = Resolution;
             Screen.SetResolution(size.x, size.y, Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         }
