@@ -226,8 +226,8 @@ namespace ShadowVale.Map01
             return null;
         }
         /// <summary>Nam crouches to the pack or opens the crate (Blender clips); walking off cuts it short.</summary>
-        private void Rummage(int action) =>
-            Map01NamActions.For(mission)?.Play(action, action == Map01NamActions.PickUp ? 288f / 30f / 2.4f : 269f / 30f / 2.6f, true);
+        private void Rummage(int action, bool putGunAway = false) =>
+            Map01NamActions.For(mission)?.Play(action, action == Map01NamActions.PickUp ? 288f / 30f / 2.4f : 269f / 30f / 2.6f, true, putGunAway);
 
         public void Interact(ForestPoint point)
         {
@@ -250,7 +250,8 @@ namespace ShadowVale.Map01
                     if (!string.IsNullOrEmpty(took)) mission.Say(took, 6);
                     if (!any) break; // A full bag at a pile of stones: no stooping for nothing.
                     // a fallen guard's pack or gun is picked up off the ground; a crate is opened
-                    Rummage(point.GetComponent<Map01EnemyController>() != null || (point.id!=null&&(point.id.StartsWith(Map01RescueStones.IdPrefix)||point.id.StartsWith(Map01Drops.IdPrefix)||point.id.StartsWith(Map01Logistics.GunPointPrefix)||point.id.StartsWith(Map01FieldSupplies.IdPrefix)||point.id.StartsWith(Map01ForageSites.IdPrefix))) ? Map01NamActions.PickUp : Map01NamActions.OpenChest);
+                    Rummage(point.GetComponent<Map01EnemyController>() != null || (point.id!=null&&(point.id.StartsWith(Map01RescueStones.IdPrefix)||point.id.StartsWith(Map01Drops.IdPrefix)||point.id.StartsWith(Map01Logistics.GunPointPrefix)||point.id.StartsWith(Map01FieldSupplies.IdPrefix)||point.id.StartsWith(Map01ForageSites.IdPrefix))) ? Map01NamActions.PickUp : Map01NamActions.OpenChest,
+                        point.id != null && point.id.StartsWith(Map01ForageSites.IdPrefix));   // gun away, both hands for the greens
                     break;
                 case ForestPointKind.Workbench:
                     // [E] opens the bench screen (Map01Hud.Bench) and shuts it again.

@@ -259,7 +259,7 @@ namespace ShadowVale.Map01
                 return false;
             }
             var actions = mission.MapTwo?.ScoutEscortActive == true ? null : Map01NamActions.For(mission);
-            if (actions?.Busy == true) return false;
+            if (actions?.Busy == true) { mission.Say("Nam đang bận tay, đợi xong động tác rồi " + ForestInventory.ConsumeVerb(id).ToLowerInvariant() + ".", 2); return false; }
             Spend(id, 1);
             vitals.Model.Consume(food);
             if (!string.IsNullOrEmpty(food.returns_item)) Receive(food.returns_item, 1);
@@ -287,7 +287,7 @@ namespace ShadowVale.Map01
             if (actions?.Busy == true) return false;
             Spend(ForestInventory.EmptyFlask, empty);
             Receive(ForestInventory.SaltFlask, empty);
-            actions?.Play(Map01NamActions.PickUp, 288f / 30f / 2.4f, true);
+            actions?.Play(Map01NamActions.PickUp, 288f / 30f / 2.4f, true, putGunAway: true);   // both hands for the flask
             mission.Say(empty == 1 ? "Đã múc đầy bi đông nước sông. Nước lợ: nên lọc ra nước ngọt rồi hãy uống."
                 : $"Đã múc đầy {empty} bi đông nước sông. Nước lợ: nên lọc ra nước ngọt rồi hãy uống.", 4);
             return true;

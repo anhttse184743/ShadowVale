@@ -29,6 +29,18 @@ namespace ShadowVale.Map01.Tests
             cam.targetTexture=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(tex);Object.DestroyImmediate(go);
         }
 
+        /// <summary>How many of <paramref name="bushes"/> stand inside a patch of tall canal grass.</summary>
+        static int BushesInTallGrass(Vector3[] bushes)
+        {
+            var grass=new System.Collections.Generic.List<Bounds>();
+            foreach(var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if(r.gameObject.name.IndexOf("grass",System.StringComparison.OrdinalIgnoreCase)>=0)grass.Add(r.bounds);
+            int hidden=0;
+            foreach(var p in bushes)foreach(var b in grass)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z){hidden++;break;}
+            Debug.Log($"[Survival] river bushes {bushes.Length}, in tall grass {hidden} (grass patches {grass.Count}): {string.Join(" ",bushes)}");
+            return hidden;
+        }
+
         [Test]public void EachPhaseLotHasARationAndFreshWaterAndOneOrTwoMore()
         {
             var loot=Map01Loot.Load();
@@ -97,6 +109,8 @@ namespace ShadowVale.Map01.Tests
             m.Chapter.State.phase-=3;m.Chapter.State.supplyPhase=-1;
 
             Assert.Greater(m.RiverBushCount,0,"Wild greens grow along the river.");
+            int hidden=BushesInTallGrass(m.RiverBushPositions.ToArray());
+            Assert.GreaterOrEqual(m.RiverBushCount-hidden,3,"At least three bushes stand where the canal grass does not hide them.");
 
             m.Vitals.Model.Restore(new VitalsState{hunger=10,thirst=10});
             typeof(Map02Mission).GetMethod("OnSurvivalTask",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(m,new object[]{Map02Mission.SupperTask});

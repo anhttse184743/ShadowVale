@@ -65,7 +65,9 @@ namespace ShadowVale.Map01
         private Transform stoneThumb,stoneThumbMiddle,stoneThumbTip;
         private readonly System.Collections.Generic.Dictionary<Renderer,bool> hiddenWeapons=new();
         private float bandageHideUntil;
-        private bool BandageActionPlaying => (locked && ActiveAction == Bandage) || Time.time < bandageHideUntil;
+        /// <summary>The move needs both hands (filling a flask, picking greens): the gun is put away for it, as for the bandage.</summary>
+        private bool handsFree;
+        private bool BandageActionPlaying => (locked && (ActiveAction == Bandage || handsFree)) || Time.time < bandageHideUntil;
         public bool StoneActionPlaying=>stonePose&&(holding||Time.time<upperUntil);
         public bool ThrowableHeld=>stonePose&&holding;
         public bool ThrowableReleasing=>stonePose&&!holding&&Time.time<upperUntil;
@@ -146,16 +148,17 @@ namespace ShadowVale.Map01
 
         private void Fire(int id) { actor.SetInteger("Action", id); actor.SetTrigger("DoAction"); }
 
-        /// <summary>A full-body move. <paramref name="canCancel"/>: walking off ends it early.</summary>
-        public bool Play(int id, float seconds, bool canCancel = false)
+        /// <summary>A full-body move. <paramref name="canCancel"/>: walking off ends it early. <paramref name="putGunAway"/>:
+        /// both hands are needed (the flask at the river, the greens), so the gun leaves his hands until the move is over.</summary>
+        public bool Play(int id, float seconds, bool canCancel = false, bool putGunAway = false)
         {
             if (!ReadyFull || locked) return false;
             if (controller != null && controller.IsProne && !controller.TrySetProne(false)) return false;
-            locked = true; ActiveAction=id; cancelable = canCancel; fullUntil = Time.time + seconds;
+            locked = true; ActiveAction=id; cancelable = canCancel; fullUntil = Time.time + seconds; handsFree = putGunAway;
             modelPosition = actor.transform.localPosition; modelRotation = actor.transform.localRotation;
             rootMotionWas = actor.applyRootMotion; actor.applyRootMotion = true;   // the take's own travel moves his model
             SetControls(false);
-            if (id == Bandage) HideWeaponRenderers();
+            if (id == Bandage || handsFree) HideWeaponRenderers();
             Fire(id);
             return true;
         }
@@ -265,7 +268,8 @@ namespace ShadowVale.Map01
         /// </summary>
         private void Finish()
         {
-            if (ActiveAction == Bandage) bandageHideUntil = Time.time + Blend;
+            if (ActiveAction == Bandage || handsFree) bandageHideUntil = Time.time + Blend;
+            handsFree = false;
             if (actor != null) {
                 Vector3 travel = actor.transform.position - transform.TransformPoint(modelPosition); travel.y = 0;
                 actor.applyRootMotion = rootMotionWas;

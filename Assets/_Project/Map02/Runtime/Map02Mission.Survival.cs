@@ -17,7 +17,9 @@ namespace ShadowVale.Map01
         public const string PhaseSupplyContainer="m2_phase_supply";
         /// <summary>The task whose supper fills hunger and thirst.</summary>
         public const string SupperTask="N1_01";
-        const float SupplyReach=2.4f,ForageReach=1.8f,BushSpacing=18f,BushFromBank=3.2f;
+        const float SupplyReach=2.4f,ForageReach=1.8f,BushSpacing=18f,GrassMargin=.6f;
+        static readonly float[] BushFromBank={3.2f,2.5f,4.5f,6f};
+        const int MinClearBushes=3;
         const int MaxBushes=6;
         const float PickedHeight=.4f;
 
@@ -29,7 +31,10 @@ namespace ShadowVale.Map01
 
         /// <summary>True while this day's or night's supplies wait on the bench.</summary>
         public bool SupplyWaiting=>Chapter!=null&&Chapter.Workbench!=null&&!Chapter.State.finished&&Chapter.State.supplyPhase<Chapter.State.phase;
-        bool NearSupply=>SupplyWaiting&&!CharacterGearLocked&&Player!=null&&Vector3.Distance(Player.position,Chapter.SupplySpot)<SupplyReach;
+        // The supplies lie on the bench: wherever [E] would open the bench, it hands them over first (the bench opens on
+        // the next press). Measured across the ground, not up to the bench top.
+        bool NearSupply=>SupplyWaiting&&!CharacterGearLocked&&Player!=null&&
+            (Vector3.ProjectOnPlane(Player.position-Chapter.SupplySpot,Vector3.up).magnitude<SupplyReach||Bag!=null&&Bag.NearWorkbench());
         /// <summary>How many wild-greens bushes grow along Map 2's river (the tests read this).</summary>
         public int RiverBushCount=>riverBushes.Count;
         /// <summary>Where the bushes stand.</summary>
@@ -86,7 +91,7 @@ namespace ShadowVale.Map01
             var b=NearestBush();if(b==null||CharacterGearLocked)return false;
             Bag.Receive("wild_greens",b.greens);
             b.regrowAt=Time.time+bushRegrowSeconds;
-            Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true);
+            Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true,putGunAway:true);   // gun away, both hands for the greens
             return true;
         }
 
@@ -99,7 +104,8 @@ namespace ShadowVale.Map01
 
         /// <summary>
         /// Up to <see cref="MaxBushes"/> bushes a few metres up the banks of the scene's rivers: on walkable ground, out
-        /// of the water, <see cref="BushSpacing"/> apart and clear of the store. Worked out from the river itself, so
+        /// of the water, <see cref="BushSpacing"/> apart, clear of the store and, where the banks allow, out of the tall canal
+        /// grass that would hide them. Worked out from the river itself, so
         /// they follow the river if it is re-laid.
         /// </summary>
         void PlantRiverBushes()
@@ -113,20 +119,30 @@ namespace ShadowVale.Map01
             var store=Chapter.Sites.TryGetValue("store",out var s)?s.position:Player.position;
             var root=new GameObject("Map 2 wild greens along the river").transform;root.SetParent(transform);
             var spots=new List<Vector3>();
+            // The banks are patched with tall canal grass (combined meshes a few metres across) that swallows a bush:
+            // first pass keeps clear of it, a second takes grassy ground only if too few clear spots were found.
+            var grass=FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude,FindObjectsSortMode.None)
+                .Where(r=>r.name.IndexOf("grass",System.StringComparison.OrdinalIgnoreCase)>=0).Select(r=>r.bounds).ToArray();
+            bool InGrass(Vector3 at)=>grass.Any(b=>at.x>b.min.x-GrassMargin&&at.x<b.max.x+GrassMargin&&at.z>b.min.z-GrassMargin&&at.z<b.max.z+GrassMargin);
+            for(int pass=0;pass<2&&spots.Count<(pass==0?MaxBushes:MinClearBushes);pass++)
             foreach(var river in rivers)
             {
                 int count=Mathf.Min(river.leftBank.Length,river.rightBank.Length);
-                for(int i=1;i<count-1&&spots.Count<MaxBushes;i+=2)
+                for(int i=1;i<count-1&&spots.Count<MaxBushes;i++)
                 for(int side=0;side<2&&spots.Count<MaxBushes;side++)
                 {
                     var bank=side==0?river.leftBank[i]:river.rightBank[i];var across=side==0?river.rightBank[i]:river.leftBank[i];
                     var outward=Vector3.ProjectOnPlane(bank-across,Vector3.up).normalized;if(outward==Vector3.zero)continue;
-                    if(!NavMesh.SamplePosition(bank+outward*BushFromBank,out var hit,1.2f,NavMesh.AllAreas))continue;
-                    var at=hit.position;
-                    if(rivers.Any(r=>r.TrySample(at,0,out _)))continue;                       // not in the water
-                    if(spots.Any(p=>Vector3.Distance(p,at)<BushSpacing))continue;
-                    if(Vector3.Distance(at,store)<10)continue;                                // the store and its bench stay clear
-                    spots.Add(at);
+                    foreach(float from in BushFromBank)
+                    {
+                        if(!NavMesh.SamplePosition(bank+outward*from,out var hit,1.2f,NavMesh.AllAreas))continue;
+                        var at=hit.position;
+                        if(rivers.Any(r=>r.TrySample(at,0,out _)))continue;                   // not in the water
+                        if(spots.Any(p=>Vector3.Distance(p,at)<BushSpacing))continue;
+                        if(Vector3.Distance(at,store)<10)continue;                            // the store and its bench stay clear
+                        if(pass==0&&InGrass(at))continue;                                     // seen, not hidden in the reeds
+                        spots.Add(at);break;
+                    }
                 }
             }
             for(int k=0;k<spots.Count;k++)
