@@ -11,7 +11,11 @@ namespace ShadowVale.Map01
         private const int PauseSettingsIndex = 1;
         private const int PauseSaveIndex = 2;
         internal const string TitlePosterResource = "Menu/VideoOpening";
-        private static readonly string[] PauseLabels = { "TIẾP TỤC", "CÀI ĐẶT", "LƯU GAME", "THOÁT" };
+        private static readonly string[] GameplayPauseLabels = { "TIẾP TỤC", "CÀI ĐẶT", "LƯU GAME", "THOÁT" };
+        private static readonly string[] TutorialPauseLabels = { "TIẾP TỤC", "CÀI ĐẶT", "THỬ LẠI BƯỚC NÀY", "BỎ QUA HƯỚNG DẪN", "THOÁT" };
+        private string[] PauseLabels => tutorial == null ? GameplayPauseLabels : TutorialPauseLabels;
+        private const int TutorialRetryIndex = 2, TutorialSkipIndex = 3;
+        private bool CanRetryLesson => tutorial != null && !tutorial.Transitioning && tutorial.Step != TutorialStep.Capture;
         private static readonly Color PauseTint = new Color(.035f, .042f, .028f, .44f);
         private static readonly Color TitleGold = new Color32(219, 181, 113, 255);
         private VideoPlayer titleVideo;
@@ -168,7 +172,7 @@ namespace ShadowVale.Map01
             GUI.Label(label, "TẠM DỪNG", caption);
 
             for (int i = 0; i < PauseLabels.Length; i++) {
-                bool enabled = i != PauseSaveIndex || tutorial == null;
+                bool enabled = tutorial == null || i != TutorialRetryIndex || CanRetryLesson;
                 var row = new Rect(left, top + i * step, width, height);
                 if (Button(row, PauseLabels[i], selected == i, enabled, true)) {
                     selected = i;

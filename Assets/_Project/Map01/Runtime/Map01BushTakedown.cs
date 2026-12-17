@@ -281,10 +281,10 @@ namespace ShadowVale.Map01 {
             actions.enabled=actionsEnabled;mission.ModernPlayer.enabled=playerEnabled;mission.ModernCombat.enabled=combatEnabled;
             mission.ModernPlayer.RestoreMotion(wasSneaking);mission.ModernCombat.RestoreAfterCinematic();camera.ClearCinematicView();camera.ClearRecoil();
             var reveal=GetComponent<Map01FoliageReveal>();if(reveal!=null)reveal.ExtraFocus=null;
-            Cursor.visible=false;Cursor.lockState=CursorLockMode.Locked;ForestMenu.SuppressKeysAfterCutscene();
+            ForestMenu.SuppressKeysAfterCutscene();
             if(!won&&alarm&&victim!=null&&victim.Alive)victim.ReportGrappleEscape();
         }
-        public void PauseInteraction(bool value){if(!Active)return;Paused=value;mission.SetPaused(value);Cursor.visible=value;Cursor.lockState=value?CursorLockMode.None:CursorLockMode.Locked;}
+        public void PauseInteraction(bool value){if(!Active)return;Paused=value;mission.SetPaused(value);}
         public void RetryCheckpoint(){
             if(!Active)return;End(hit,false);var saves=GetComponent<Map01SaveSystem>();
             if(mission.Stage<=Map01Quest.EscortStage)saves.RestartRescue(mission.Stage==Map01Quest.EscortStage);

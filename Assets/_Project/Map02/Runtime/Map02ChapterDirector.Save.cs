@@ -105,8 +105,10 @@ namespace ShadowVale.Map01
             }
             if(signalAudio!=null){signalAudio.Stop();Destroy(signalAudio);signalAudio=null;}
             if(voice!=null)voice.Stop();
-            if(Patching)EndPatch();
+            bool wasPatching=Patching;
+            if(wasPatching)EndPatch();
             EndStepsRehearsal();sceneTask=null;doingWork=false;lines=null;
+            if(wasPatching&&Mission!=null)Mission.UpdatePointerMode();
             if(escort!=null)escort.StopAt(escort.transform.position);
             if(secondaryEscort!=null)secondaryEscort.StopAt(secondaryEscort.transform.position);
             escort=secondaryEscort=null;

@@ -32,6 +32,7 @@ namespace ShadowVale.Map01
         [Tooltip("Authored allied commander position and facing in the shelter.")]
         public Transform alliedCommanderPost;
         public Camera gameCamera;
+        private ThirdPersonCamera cameraRig;
         public Vector2 mapMin = new Vector2(-45, -60), mapMax = new Vector2(45, 88);
         public TextAsset balanceJson, contentBundle;
 
@@ -51,7 +52,7 @@ namespace ShadowVale.Map01
         public float DialogueUntil { get; private set; }
         public bool Cinematic { get; set; }
         public bool Paused => paused;
-        public void SetPaused(bool value) { paused = value; RefreshTimeScale(); }
+        public void SetPaused(bool value) { paused = value; RefreshTimeScale(); if (cameraRig != null) cameraRig.RefreshCursor(); }
         public void RefreshTimeScale() { var clock = GetComponent<TutorialTimeControl>(); if (clock != null) clock.Apply(); else Time.timeScale = paused ? 0 : 1; }
         public IMapObjectives Objectives { get; private set; }
         public IBinoculars Binoculars { get; private set; }
@@ -258,9 +259,12 @@ namespace ShadowVale.Map01
                 Map01Mosin.Install(this);
                 NamMotionRefresh.Install(this);
             }
-            if (gameCamera != null && gameCamera.TryGetComponent<ThirdPersonCamera>(out var cameraRig))
-                {
+            if (gameCamera != null && gameCamera.TryGetComponent(out cameraRig))
+            {
                 cameraRig.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
+                // Puzzles and pause menus can be interactive even while a cinematic owns the camera.
+                cameraRig.ShowCursorWhenBlocked = () => !Cinematic || Paused || ForestMenu.Visible || InputFocus.OverlayOpen
+                    || (TryGetComponent(out Map01OperationPuzzleUI puzzle) && puzzle.Active);
                 var riverSurface = GameObject.Find("Winding river")?.GetComponent<Renderer>();
                 float waterHeight = riverSurface != null ? riverSurface.bounds.max.y : wadeBelowY;
                 cameraRig.SurfaceCameraFloor = () => IsWading ? waterHeight + .35f : (float?)null;
@@ -410,17 +414,25 @@ namespace ShadowVale.Map01
             StorageOpen = false;
             if (StorageChest != null) StorageChest.SetOpen(false);
         }
-        public void SetInventoryOpen(bool open) { CloseStorage(); InventoryOpen = open; MapOpen = false; BenchOpen = false; }
+        public void SetInventoryOpen(bool open) => SetPanels(inventoryOpen: open);
         /// <summary>The workbench screen (Map01Hud.Bench). It is the bag's panel slot showing the bench, so
         /// everything that stops play while the bag is open stops it here too.</summary>
         public bool BenchOpen { get; private set; }
-        public void SetBenchOpen(bool open) { CloseStorage(); InventoryOpen = open; BenchOpen = open; MapOpen = false; }
-        public void SetMapOpen(bool open) { CloseStorage(); MapOpen = open; InventoryOpen = false; BenchOpen = false; }
+        public void SetBenchOpen(bool open) => SetPanels(benchOpen: open);
+        public void SetMapOpen(bool open) => SetPanels(mapOpen: open);
+        private void SetPanels(bool inventoryOpen = false, bool benchOpen = false, bool mapOpen = false)
+        {
+            CloseStorage();
+            InventoryOpen = inventoryOpen || benchOpen;
+            BenchOpen = benchOpen;
+            MapOpen = mapOpen;
+            if (cameraRig != null) cameraRig.RefreshCursor();
+        }
         public bool CloseGameplayPanel()
         {
             if (!InventoryOpen && !MapOpen) return false;
-            CloseStorage();
-            InventoryOpen = MapOpen = BenchOpen = false; return true;
+            SetPanels();
+            return true;
         }
         public void AdvancePlaySeconds() { if (!Stopped) PlaySeconds += Time.deltaTime; }
         public void SetPlaySeconds(float value) => PlaySeconds = value;

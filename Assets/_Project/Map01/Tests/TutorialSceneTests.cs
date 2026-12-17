@@ -94,6 +94,7 @@ namespace ShadowVale.Map01.Tests
             inventory.Spend("ammo_rifle", ammo); mission.ModernCombat.RestoreMagazine(0);
             mission.ModernHealth.TakeDamage(1000, mission.player.position, null); yield return null;
             Assert.IsTrue(director.Failed);
+            Assert.IsTrue(Cursor.visible, "The retry buttons need a pointer.");
             var routing = RouteInputToGame();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             try {
@@ -102,6 +103,7 @@ namespace ShadowVale.Map01.Tests
                 yield return null;
             } finally { InputSystem.RemoveDevice(keyboard); RestoreInputRouting(routing); }
             Assert.AreEqual(TutorialStep.Shoot, director.Step); Assert.IsFalse(director.Failed);
+            Assert.IsFalse(Cursor.visible, "Retrying hides the pointer while the target is shown.");
             Assert.Greater(mission.PlayerHealth, 0); Assert.AreEqual(ammo, inventory.Count("ammo_rifle"));
             Assert.AreEqual(magazine, mission.ModernCombat.RoundsInMagazine);
             director.RetryStep(); director.RetryStep();
@@ -143,11 +145,27 @@ namespace ShadowVale.Map01.Tests
             yield return new EnterPlayMode();
             UnityEngine.SceneManagement.SceneManager.LoadScene(TutorialDirector.SceneName); yield return WaitForTutorial(); yield return null; yield return null; yield return null;
             var director = Object.FindFirstObjectByType<TutorialDirector>();
-            director.GetComponent<TutorialTimeControl>().SetSlow(true); director.GetComponent<Map01Mission>().SetPaused(true);
-            director.SkipAll(); yield return null; yield return null;
+            var menu = Object.FindFirstObjectByType<ForestMenu>();
+            var choose = typeof(ForestMenu).GetMethod("MainAction", BindingFlags.Instance | BindingFlags.NonPublic);
+            var lesson = director.GetComponent<Map01Mission>();
+            lesson.SetPaused(true);
+            ForestMenu.RefreshGameplayBinding();
+            Assert.IsTrue(ForestMenu.Visible && Cursor.visible);
+            choose.Invoke(menu, new object[] { 2 }); // Retry the current lesson.
+            yield return null;
+            Assert.AreEqual(1, director.RetryCount);
+            Assert.IsFalse(ForestMenu.Visible || lesson.Paused || Cursor.visible);
+
+            director.GetComponent<TutorialTimeControl>().SetSlow(true);
+            lesson.SetPaused(true);
+            ForestMenu.RefreshGameplayBinding();
+            Assert.IsTrue(ForestMenu.Visible && Cursor.visible);
+            choose.Invoke(menu, new object[] { 3 }); // Skip the tutorial.
+            yield return null; yield return null;
             var mission = Object.FindFirstObjectByType<Map01Mission>();
             Assert.AreEqual("Map 1", mission.gameObject.scene.name); Assert.IsNotNull(mission.GetComponent<Map01Quest>());
             Assert.AreEqual(1, Time.timeScale); Assert.IsNull(Object.FindFirstObjectByType<TutorialDirector>());
+            Assert.IsFalse(Cursor.visible);
             yield return new ExitPlayMode();
         }
         [UnityTest]

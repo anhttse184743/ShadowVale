@@ -39,7 +39,8 @@ public sealed class Map02CursorOwnershipTests:ForestSceneTestBase {
   void ObserveInput(){if(InputState.currentUpdateType!=InputUpdateType.Dynamic||!mouse.leftButton.isPressed||!m.InputBlocked)return;physicalFrames++;camera.SendMessage("LateUpdate");if(Wanted())stolenAfterPhysicalInput=true;}
   InputSystem.onAfterUpdate+=ObserveInput;
   bool Wanted()=>(bool)typeof(ThirdPersonCamera).GetField("_cursorWanted",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
-  IEnumerator Escape(){typeof(ForestMenu).GetField("ignoreKeysUntil",F).SetValue(menu,0f);InputSystem.QueueStateEvent(kb,new KeyboardState(Key.Escape));yield return null;InputSystem.QueueStateEvent(kb,new KeyboardState());for(int f=0;f<3;f++)yield return null;}
+  IEnumerator Press(Key key){typeof(ForestMenu).GetField("ignoreKeysUntil",F).SetValue(menu,0f);InputSystem.QueueStateEvent(kb,new KeyboardState(key));yield return null;InputSystem.QueueStateEvent(kb,new KeyboardState());for(int f=0;f<3;f++)yield return null;}
+  IEnumerator Escape()=>Press(Key.Escape);
   IEnumerator Pointer(Vector2 point,EventType type){
    float scale=Mathf.Min(Screen.width/1600f,Screen.height/900f);var at=new Vector2((Screen.width-1600*scale)/2+point.x*scale,(Screen.height-900*scale)/2+point.y*scale);
    var input=new MouseState{position=new Vector2(at.x,Screen.height-at.y),delta=new Vector2(12,7)};if(type!=EventType.MouseUp)input=input.WithButton(MouseButton.Left);mouse.MakeCurrent();InputSystem.QueueStateEvent(mouse,input);
@@ -58,7 +59,20 @@ public sealed class Map02CursorOwnershipTests:ForestSceneTestBase {
    if(typeof(ForestMenu).GetField("question",F).GetValue(menu)!=null)yield return Click(new Vector2(620,507));
    Assert.True(ForestSaveSlots.Exists(1));var entry=ForestSaveSlots.Read(1);Assert.AreEqual("Map 2",entry.sceneName);Assert.True(Map02Mission.Parse(entry.checkpoint).chapter.Done("D1_02"));StringAssert.Contains("Đã lưu",(string)typeof(ForestMenu).GetField("message",F).GetValue(menu));
    ScreenCapture.CaptureScreenshot(folder+"/saved-slot.png");yield return null;
-   yield return Escape();yield return Escape();Assert.False(ForestMenu.Visible);Assert.False(m.Paused);yield return WaitGameSeconds(.2f);
+   yield return Escape();Assert.True(ForestMenu.Visible);Assert.True(Cursor.visible,"The pause menu still owns the pointer after closing save slots.");
+   yield return Escape();Assert.False(ForestMenu.Visible);Assert.False(m.Paused);yield return WaitGameSeconds(.2f);
+   Assert.True(Wanted());Assert.False(Cursor.visible,"Resuming with Escape must restore gameplay without a click.");
+   foreach(int panel in new[]{1,2,3,4,5}){
+    m.SetCharacterPanel(panel);
+    if(panel==5)m.CharacterHud.OpenTrade(m.GetComponent<CampTrader>());
+    yield return null;
+    Assert.True(Cursor.visible);Assert.False(Wanted());
+    yield return Escape();
+    Assert.AreEqual(0,m.Panel);Assert.True(Wanted());Assert.False(Cursor.visible,$"Panel {panel} left the pointer visible.");
+   }
+   m.SetCharacterPanel(4);
+   yield return Press(Key.E);
+   Assert.AreEqual(0,m.Panel);Assert.False(Cursor.visible,"E closes the workbench just like Escape.");
    c.State.dayOne.stakeHits=6;Call("SyncDayProps");Call("OpenDay",Enum.Parse(typeof(Map02ChapterDirector).GetNestedType("DayActivity",BindingFlags.NonPublic),"Dock"),Map02ChapterDefinition.Load().Find("D1_05"));
    for(int i=0;i<3;i++){
     int width=new[]{1200,1600,1920}[i],height=new[]{675,900,1080}[i];SetPreviewResolution(width,height);float sizeUntil=Time.realtimeSinceStartup+10;int stable=0;while(stable<3){Assert.Less(Time.realtimeSinceStartup,sizeUntil,"GameView resize did not settle");yield return new WaitForSecondsRealtime(.2f);if(Screen.width==width&&Screen.height==height)stable++;else{stable=0;SetPreviewResolution(width,height);}}
@@ -69,7 +83,8 @@ public sealed class Map02CursorOwnershipTests:ForestSceneTestBase {
     yield return Click(new Vector2(825,660));Assert.Less(Mathf.Abs((float)typeof(Map02ChapterDirector).GetField("dockOffset",F).GetValue(c)),.07f);
     ScreenCapture.CaptureScreenshot(folder+"/dock-"+width+".png");yield return null;
    }
-   yield return Click(new Vector2(1400,123));Assert.False(c.DayActivityActive);Assert.False(m.Player.GetComponent<ShadowVale.Gameplay.Combat.PlayerCombat>().HandsOccupied);Assert.Greater(physicalFrames,0,"The camera test must observe a held physical mouse button in Dynamic input");Assert.False(stolenAfterPhysicalInput);File.AppendAllText(folder+"/cursor.txt",$"physicalDynamicFrames={physicalFrames} stolen={stolenAfterPhysicalInput}\n");
+   yield return Click(new Vector2(1400,123));Assert.False(c.DayActivityActive);Assert.False(Cursor.visible,"Leaving the dock hides the pointer even while waiting for release.");
+   Assert.False(m.Player.GetComponent<ShadowVale.Gameplay.Combat.PlayerCombat>().HandsOccupied);Assert.Greater(physicalFrames,0,"The camera test must observe a held physical mouse button in Dynamic input");Assert.False(stolenAfterPhysicalInput);File.AppendAllText(folder+"/cursor.txt",$"physicalDynamicFrames={physicalFrames} stolen={stolenAfterPhysicalInput}\n");
   }finally{InputSystem.onAfterUpdate-=ObserveInput;InputSystem.QueueStateEvent(kb,new KeyboardState());InputSystem.QueueStateEvent(mouse,new MouseState());c.Cancel();m.SetPaused(false);InputSystem.RemoveDevice(mouse);InputSystem.RemoveDevice(kb);RestoreInputRouting(routing);}
  }
 

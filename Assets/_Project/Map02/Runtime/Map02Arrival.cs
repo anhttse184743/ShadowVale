@@ -128,7 +128,8 @@ namespace ShadowVale.Map01
                 if(actor is Map01HungVisual || actor is Map01NamActions || actor is Map01PlayerInteraction)actor.enabled=false;
             }
             foreach(var a in Passengers.SelectMany(p=>p.GetComponentsInChildren<NavMeshAgent>(true)))a.enabled=false;
-            rig.InputAllowed=()=>!IsPlaying&&!paused;
+            rig.InputAllowed=()=>!IsPlaying&&!paused&&!ShadowVale.Core.Services.InputFocus.OverlayOpen;
+            rig.ShowCursorWhenBlocked=()=>paused||ShadowVale.Core.Services.InputFocus.OverlayOpen;
             rig.SurfaceCameraFloor=null;
             player.InputAllowed=()=>!IsPlaying&&!paused;player.SurfaceSpeedMultiplier=1;player.SprintAllowed=()=>!paused;
             combat.InputAllowed=()=>!IsPlaying&&!paused;combat.TryConsumeRound=null;
@@ -201,7 +202,7 @@ namespace ShadowVale.Map01
             rowingAudio=GetComponent<AudioSource>();
             gameObject.name="Map 2 arrival boat";CurrentPhase=Phase.Approaching;clock=0;
             speech=DialogueVoice.For(gameObject);speech.Play("m2_arrival_sight");
-            Cursor.lockState=CursorLockMode.None;Cursor.visible=false;
+            rig.RefreshCursor();
             ApplyArrival(0);yield return null;
         }
         void HideRowersRifle() => source.HidePassengerGuns();
@@ -210,7 +211,7 @@ namespace ShadowVale.Map01
             if(CurrentPhase==Phase.Gameplay) {
                 if(!chapterOwnsPassengers)for(int i=1;i<3;i++)poses[i]?.Tick(Time.deltaTime);
                 if(sceneMission==null && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame) {
-                    paused=!paused;Time.timeScale=paused?0:1;Cursor.visible=paused;Cursor.lockState=paused?CursorLockMode.None:CursorLockMode.Locked;
+                    paused=!paused;Time.timeScale=paused?0:1;rig.RefreshCursor();
                 }
                 return;
             }
@@ -389,7 +390,7 @@ namespace ShadowVale.Map01
             var cc=Passengers[0].GetComponent<CharacterController>();if(cc!=null){cc.enabled=true;cc.Move(Vector3.down*.08f);}
             Map01BoatCarry.For(actors[0]).Restore();player.enabled=combat.enabled=true;player.RestoreMotion(false);combat.RestoreAfterCinematic();GroundSkin(actors[0],SpawnPoints[0].y);
             rig.SetTarget(Passengers[0]);rig.ClearCinematicView();rig.ClearRecoil();
-            Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;ForestMenu.SuppressKeysAfterCutscene();fade=0;
+            rig.RefreshCursor();ForestMenu.SuppressKeysAfterCutscene();fade=0;
             Debug.Log("Map 2 arrival complete. Party on dry bank; inventory, health and magazine retained.");
 #if UNITY_EDITOR
             EndShaderPreparation();

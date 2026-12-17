@@ -148,7 +148,15 @@ namespace ShadowVale.Gameplay.Player
             _recoilYawOwed = 0f;
         }
         public System.Func<bool> InputAllowed { get; set; }
-        private bool _cursorLentToScreen;
+        /// <summary>Some screens block look without needing a pointer, e.g. while waiting for a UI click to be released.</summary>
+        public System.Func<bool> ShowCursorWhenBlocked { get; set; }
+        private bool OwnsCursor => isActiveAndEnabled && target != null && _camera != null && _camera.isActiveAndEnabled;
+
+        /// <summary>Apply a UI change immediately, including a button click in OnGUI after LateUpdate.</summary>
+        public void RefreshCursor()
+        {
+            if (OwnsCursor && InputAllowed != null) SetCursorLocked(InputAllowed());
+        }
 
         private void Awake()
         {
@@ -164,7 +172,7 @@ namespace ShadowVale.Gameplay.Player
             {
                 _yaw = target.eulerAngles.y;
             }
-            if (_camera.isActiveAndEnabled && (InputAllowed == null || InputAllowed())) SetCursorLocked(true);
+            if (OwnsCursor) SetCursorLocked(InputAllowed?.Invoke() ?? true);
         }
 
         public System.Func<float?> SurfaceCameraFloor { get; set; }
@@ -202,19 +210,16 @@ namespace ShadowVale.Gameplay.Player
             RefreshFirstPersonVisuals();
             // Only the rendering camera owns look input and the global cursor.
             // Arrival leaves a second village rig in the scene with its Camera disabled.
-            if (target == null || _camera == null || !_camera.isActiveAndEnabled)
+            if (!OwnsCursor)
             {
                 return;
             }
 
-            // A screen that takes the input (bag, menu, cutscene, dialogue) gets the cursor, and the game takes it
-            // back the moment that screen closes; it used to wait for a click into the game before aiming or firing.
-            if (InputAllowed != null && !InputAllowed()) { SetCursorLocked(false); _cursorLentToScreen = true; }
-            else
-            {
-                if (_cursorLentToScreen) { _cursorLentToScreen = false; SetCursorLocked(true); }
-                ReadLookInput();
-            }
+            // The mission has already handled Escape in Update. Follow its final state even if
+            // Unity released the cursor after a focus change or the camera missed a UI transition.
+            bool canLook = InputAllowed?.Invoke() ?? true;
+            if (InputAllowed != null) SetCursorLocked(canLook);
+            if (canLook) ReadLookInput();
 
             // After the player's input, so a pull that cancels the climb is credited before any
             // of it is handed back. Before the binoculars too: a burst fired just before raising
@@ -305,15 +310,11 @@ namespace ShadowVale.Gameplay.Player
                 return;
             }
 
-            // Escape releases the cursor so you can leave Play mode; click re-captures it.
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            // Only standalone cameras use Escape and click for manual cursor control.
+            if (InputAllowed == null)
             {
-                SetCursorLocked(false);
-            }
-            else if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
-            {
-                SetCursorLocked(true);
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) SetCursorLocked(false);
+                else if (mouse.leftButton.wasPressedThisFrame) SetCursorLocked(true);
             }
 
             if (Cursor.lockState == CursorLockMode.Locked)
@@ -379,11 +380,13 @@ namespace ShadowVale.Gameplay.Player
 
         private static bool _cursorWanted;   // what was last asked for: an editor in batch mode has no cursor to read back
 
-        private static void SetCursorLocked(bool locked)
+        private void SetCursorLocked(bool locked)
         {
             _cursorWanted = locked;
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            var mode = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            bool visible = !locked && (ShowCursorWhenBlocked?.Invoke() ?? true);
+            if (Cursor.lockState != mode) Cursor.lockState = mode;
+            if (Cursor.visible != visible) Cursor.visible = visible;
         }
 
         public void SetTarget(Transform newTarget)

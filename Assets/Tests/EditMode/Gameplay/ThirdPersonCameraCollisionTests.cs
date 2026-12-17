@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using ShadowVale.Gameplay.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
 namespace ShadowVale.Tests.EditMode.Gameplay
@@ -10,10 +11,14 @@ namespace ShadowVale.Tests.EditMode.Gameplay
     {
         private GameObject player, view, wall;
         private ThirdPersonCamera rig;
+        private CursorLockMode previousLock;
+        private bool previousVisibility;
         private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private void Set(string name, object value) => typeof(ThirdPersonCamera).GetField(name, Private).SetValue(rig, value);
         [SetUp] public void Setup()
         {
+            previousLock = Cursor.lockState;
+            previousVisibility = Cursor.visible;
             player = new GameObject("Camera test player"); player.transform.position = new Vector3(2000, 100, 2000);
             view = new GameObject("Camera test view"); var camera = view.AddComponent<Camera>();
             camera.nearClipPlane = .1f;
@@ -26,6 +31,8 @@ namespace ShadowVale.Tests.EditMode.Gameplay
         [TearDown] public void Cleanup()
         {
             Object.DestroyImmediate(wall); Object.DestroyImmediate(view); Object.DestroyImmediate(player);
+            Cursor.lockState = previousLock;
+            Cursor.visible = previousVisibility;
         }
         private void Tick()
         {
@@ -110,25 +117,65 @@ namespace ShadowVale.Tests.EditMode.Gameplay
             Assert.AreEqual(ShadowCastingMode.On, newRifle.shadowCastingMode);
         }
 
-        [Test] public void CursorComesBackWhenTheScreenThatTookItCloses()
+        [Test]
+        public void HidingThePanelWhileWaitingForButtonReleaseDoesNotEnableLook()
+        {
+            bool open = true;
+            rig.ShowCursorWhenBlocked = () => open;
+            rig.RefreshCursor();
+            Assert.IsTrue(Cursor.visible);
+            open = false;
+            rig.RefreshCursor();
+            Tick();
+            Assert.IsFalse(Cursor.visible);
+            Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CursorComesBackWhenTheScreenThatTookItCloses(bool closeWithEscape)
         {
             // What the camera asks for, and the real cursor too where this editor has one (batch mode has none).
-            var wanted=typeof(ThirdPersonCamera).GetField("_cursorWanted",BindingFlags.Static|BindingFlags.NonPublic);
-            var lockBefore=Cursor.lockState;var shownBefore=Cursor.visible;
+            var wanted = typeof(ThirdPersonCamera).GetField("_cursorWanted", BindingFlags.Static | BindingFlags.NonPublic);
+            var input = new InputTestFixture();
+            input.Setup();
             try
             {
-                Cursor.lockState=CursorLockMode.Locked;bool realCursor=Cursor.lockState==CursorLockMode.Locked;
-                bool screenOpen=true;rig.InputAllowed=()=>!screenOpen;
-                Tick();Tick();
-                Assert.IsFalse((bool)wanted.GetValue(null),"The bag, a menu or a cutscene has the cursor while it is open.");
-                if(realCursor) Assert.AreEqual(CursorLockMode.None,Cursor.lockState);
-                screenOpen=false;Tick();
-                Assert.IsTrue((bool)wanted.GetValue(null),"Closing it gives the cursor straight back to the game, with no click needed to aim or fire.");
-                if(realCursor){Assert.AreEqual(CursorLockMode.Locked,Cursor.lockState);Assert.IsFalse(Cursor.visible);}
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                var mouse = InputSystem.AddDevice<Mouse>();
+                Cursor.lockState = CursorLockMode.Locked;
+                bool realCursor = Cursor.lockState == CursorLockMode.Locked;
+                bool screenOpen = true;
+                rig.InputAllowed = () => !screenOpen;
                 Tick();
-                Assert.IsTrue((bool)wanted.GetValue(null),"And keeps it there.");
+                input.Press(mouse.leftButton);
+                Tick();
+                Assert.IsFalse((bool)wanted.GetValue(null), "Clicking inside the UI must keep the pointer free.");
+                Assert.IsTrue(Cursor.visible);
+                if (realCursor) Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+                input.Release(mouse.leftButton);
+                if (closeWithEscape)
+                {
+                    // ForestMenu.Update closes the panel before the camera runs in this same frame.
+                    input.Press(keyboard.escapeKey);
+                    Assert.IsTrue(Keyboard.current.escapeKey.wasPressedThisFrame);
+                }
+                screenOpen = false;
+                Tick();
+                Assert.IsTrue((bool)wanted.GetValue(null), "Closing the UI must restore gameplay without a click.");
+                Assert.IsFalse(Cursor.visible);
+                if (realCursor) Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
+                InputSystem.Update();
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                Tick();
+                Assert.IsFalse(Cursor.visible, "A late release must not leave the pointer visible during gameplay.");
+                if (realCursor) Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
             }
-            finally{Cursor.lockState=lockBefore;Cursor.visible=shownBefore;}
+            finally
+            {
+                input.TearDown();
+            }
         }
     }
 }

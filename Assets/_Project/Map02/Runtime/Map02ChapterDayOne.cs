@@ -24,7 +24,6 @@ namespace ShadowVale.Map01
         Vector2Int packingCursor=new Vector2Int(2,0);
         bool dayArrivalStarting,dayDockEnding;
         string dayFeedback="";
-        bool dayCursorVisible;CursorLockMode dayCursorLock;
         WeaponKind dayWeapon;bool dayReturnInput;float dayReturnUntil;
         bool DayInputHeld=>Mouse.current?.leftButton.isPressed==true||Mouse.current?.rightButton.isPressed==true||Keyboard.current?.spaceKey.isPressed==true||Keyboard.current?.eKey.isPressed==true||Keyboard.current?.enterKey.isPressed==true||Keyboard.current?.numpadEnterKey.isPressed==true;
         bool DayReturningInput=>dayReturnInput&&(DayInputHeld||Time.unscaledTime<dayReturnUntil);
@@ -69,7 +68,7 @@ namespace ShadowVale.Map01
             dayHelpVisible=false;dayInputReady=false;dayCloseRequested=false;packingMouseControl=false;ResetStakeStrike();dayActivity=activity;workTask=task;dayClock=0;packingCursor=new Vector2Int(2,0);dockSlot=System.Array.FindIndex(Day.boards,p=>p.x<0);if(dockSlot<0)dockSlot=0;dockOffset=.24f;dayFeedback="";selectedCrate=selectedBoard=-1;selectionRotated=false;daySpaceReleased=false;dayAttemptCycle=-1;
             if(activity==DayActivity.Packing){selectedCrate=System.Array.FindIndex(Day.crates,p=>p.x<0);if(selectedCrate>=0)selectionRotated=Day.crates[selectedCrate].rotated;}   // the first crate still to store is in hand
             dayWeapon=combat.EquippedKind;combat.Equip(WeaponKind.Unarmed);combat.SetHandsOccupied(true);player.RestoreMotion(false);
-            dayCursorVisible=Cursor.visible;dayCursorLock=Cursor.lockState;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            Mission.UpdatePointerMode();
             if(activity==DayActivity.Dock)StageDockObserver();
             OpenDayHelp();
         }
@@ -81,7 +80,8 @@ namespace ShadowVale.Map01
         void CloseDay(bool checkpoint=true)
         {
             if(!DayActivityActive)return;
-            EndLampDrag();dayHelpVisible=false;dayActivity=DayActivity.None;ResetStakeStrike();dayCloseRequested=false;EndWorkView();nightPropPreview?.Hide();ReleaseStake();ReleaseDockObserver();dayReturnInput=DayInputHeld;dayReturnUntil=Time.unscaledTime+.12f;Cursor.visible=dayCursorVisible;Cursor.lockState=dayCursorLock;
+            EndLampDrag();dayHelpVisible=false;dayActivity=DayActivity.None;ResetStakeStrike();dayCloseRequested=false;EndWorkView();nightPropPreview?.Hide();ReleaseStake();ReleaseDockObserver();dayReturnInput=DayInputHeld;dayReturnUntil=Time.unscaledTime+.12f;
+            Mission.UpdatePointerMode();
             ReleaseDayFreePose(restoreGameplay:false);
             player.RestoreMotion(false);combat.Equip(dayWeapon);combat.SetHandsOccupied(false);combat.RestoreAfterCinematic();ForestMenu.SuppressKeysAfterCutscene();
             SyncDayProps();if(checkpoint)Mission.StoreCheckpoint();
@@ -98,7 +98,6 @@ namespace ShadowVale.Map01
             if(State.phase==0&&!Day.arrivalSeen&&!State.Done("D1_01")&&sceneTask==null&&!DayActivityActive){dayArrivalStarting=true;BeginScene(Map02ChapterDefinition.Load().Find("D1_01"));scenePurpose=5;return true;}
             if(DayActivityActive)
             {
-                Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
                 var kb=Keyboard.current;
                 if(TickDayHelp(kb))return true;
                 if(!dayInputReady){if(!DayInputHeld){dayInputReady=true;dayClock=0;}return true;}

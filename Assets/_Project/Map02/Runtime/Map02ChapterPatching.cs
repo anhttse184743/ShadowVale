@@ -26,17 +26,16 @@ namespace ShadowVale.Map01
 
         void BeginPatch()
         {
-            leaks.Clear();patchMarks.Clear();PatchProgress=0;patchSpawn=.5f;patchPause=0;patchJudged=0;patchEarned=0;patchBoat=State.Count(workTask.id);lastLeak=new Vector2(800,600);Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
+            leaks.Clear();patchMarks.Clear();PatchProgress=0;patchSpawn=.5f;patchPause=0;patchJudged=0;patchEarned=0;patchBoat=State.Count(workTask.id);lastLeak=new Vector2(800,600);
             patchAudio??=gameObject.AddComponent<AudioSource>();patchAudio.spatialBlend=0;patchAudio.playOnAwake=false;
         }
         void EndPatch()
         {
             leaks.Clear();patchMarks.Clear();if(patchAudio!=null){Destroy(patchAudio);patchAudio=null;}
-            Cursor.visible=false;Cursor.lockState=CursorLockMode.Locked;if(Mission.Bag!=null)Mission.Bag.SuppressFire=true;   // the last click must not fire the rifle
+            if(Mission.Bag!=null)Mission.Bag.SuppressFire=true;   // the last click must not fire the rifle
         }
         void TickPatch(float dt)
         {
-            Cursor.visible=true;Cursor.lockState=CursorLockMode.None;   // a pause menu in between locks it again
             foreach(var mark in patchMarks)mark.age+=dt;patchMarks.RemoveAll(m=>m.age>.8f);
             if(patchPause>0)
             {

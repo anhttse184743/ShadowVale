@@ -134,6 +134,7 @@ namespace ShadowVale.Map01
                 combat?.SetCameraRig(cameraRig);
                 cameraRig.SetTarget(Player);
                 cameraRig.InputAllowed=()=>!InputBlocked;
+                cameraRig.ShowCursorWhenBlocked=()=>PointerUiOpen;
             }
             if (arrival != null) { foreach(var pair in arrival.Inventory) Inventory[pair.Key]=pair.Value; Stones=arrival.Stones; }
             // The exploration-only R reset conflicts with gameplay reload. Its scene instance
@@ -213,7 +214,7 @@ namespace ShadowVale.Map01
                 return;
             }
             if(World.story.failed||Chapter?.LocksInput==true)return;
-            if(Panel==5&&worldEReady&&kb.eKey.wasPressedThisFrame){CloseGameplayPanel();RequireInteractionRelease();return;}
+            if((Panel==4||Panel==5)&&worldEReady&&kb.eKey.wasPressedThisFrame){CloseGameplayPanel();RequireInteractionRelease();return;}
             if(kb.tabKey.wasPressedThisFrame){TogglePanel(1);return;}
             if(kb.jKey.wasPressedThisFrame){TogglePanel(2);return;}
             if(kb.mKey.wasPressedThisFrame){TogglePanel(3);return;}
@@ -280,8 +281,10 @@ namespace ShadowVale.Map01
             return advanced;
         }
         public void CancelConversation(){voice?.Stop();dialogue?.Cancel();lines=null;}
-        bool PointerUiOpen=>Paused||Panel!=0||ForestMenu.Visible||Chapter?.DayActivityActive==true||Chapter?.Patching==true||ShadowVale.Core.Services.InputFocus.OverlayOpen;
-        void UpdatePointerMode(){bool open=PointerUiOpen;Cursor.lockState=open?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=open;}
+        bool PointerUiOpen => Paused || Panel != 0 || ForestMenu.Visible || ShadowVale.Core.Services.InputFocus.OverlayOpen
+            || Chapter?.DayActivityActive == true || Chapter?.Patching == true || Chapter?.EvacuationMenuVisible == true
+            || (World.story.failed && Chapter?.NightPatrolFailureActive != true);
+        internal void UpdatePointerMode() { if (cameraRig != null) cameraRig.RefreshCursor(); }
         public void SetPaused(bool value)
         {
             Paused=value;Time.timeScale=value?0:1;UpdatePointerMode();

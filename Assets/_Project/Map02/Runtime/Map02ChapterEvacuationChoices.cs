@@ -90,17 +90,12 @@ namespace ShadowVale.Map01
         void OpenEvacuationMenu()
         {
             evacuationMenu=true;player.RestoreMotion(false);SetBinoculars(false);
-            Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
+            Mission.UpdatePointerMode();
         }
         public bool SelectEvacuationChoice(int choice)
         {
             if(!evacuationMenu||!State.SelectEvacuationRoute(choice))return false;
-            evacuationMenu=false;evacuationObserved=0;CloseEvacuationCursor();UpdateMarkers();Mission.RequireInteractionRelease();Mission.StoreCheckpoint();return true;
-        }
-        void CloseEvacuationCursor()
-        {
-            Cursor.visible=Mission.Paused||Mission.Panel!=0;
-            Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
+            evacuationMenu=false;evacuationObserved=0;Mission.UpdatePointerMode();UpdateMarkers();Mission.RequireInteractionRelease();Mission.StoreCheckpoint();return true;
         }
         bool InteractEvacuationChoice()
         {
@@ -126,7 +121,6 @@ namespace ShadowVale.Map01
             var keyboard=Keyboard.current;
             if(evacuationMenu)
             {
-                Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
                 if(keyboard?.digit1Key.wasPressedThisFrame==true)SelectEvacuationChoice(1);
                 else if(keyboard?.digit2Key.wasPressedThisFrame==true)SelectEvacuationChoice(2);
                 else if(keyboard?.digit3Key.wasPressedThisFrame==true)SelectEvacuationChoice(3);
@@ -367,7 +361,7 @@ namespace ShadowVale.Map01
         void CancelEvacuationChoices()
         {
             bool cursor=evacuationMenu;evacuationMenu=false;evacuationReportChoice=0;evacuationObserved=evacuationLineClock=0;
-            if(cursor&&Mission!=null)CloseEvacuationCursor();
+            if(cursor&&Mission!=null)Mission.UpdatePointerMode();
         }
         void DrawEvacuationChoices(GUIStyle label,GUIStyle title)
         {

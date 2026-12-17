@@ -82,6 +82,43 @@ namespace ShadowVale.Map01.Tests
         }
 
         [UnityTest]
+        public IEnumerator ClosingGameplayPanelsAndPauseRestoresMouseLook()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();
+            yield return WaitForMap01Ready();
+            var mission = UnityEngine.Object.FindFirstObjectByType<Map01Mission>();
+            var menu = UnityEngine.Object.FindFirstObjectByType<ForestMenu>();
+            var rig = mission.gameCamera.GetComponent<ShadowVale.Gameplay.Player.ThirdPersonCamera>();
+            var routing = RouteInputToGame();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                SetPrivate(menu, "settleFrames", 0);
+                SetPrivate(menu, "ignoreKeysUntil", 0f);
+                foreach (var key in new[] { Key.Tab, Key.M, Key.Escape })
+                {
+                    yield return Press(keyboard, key);
+                    Assert.IsTrue(key == Key.Tab ? mission.InventoryOpen : key == Key.M ? mission.MapOpen : mission.Paused);
+                    Assert.IsFalse(rig.InputAllowed());
+                    Assert.IsTrue(Cursor.visible);
+                    Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+                    yield return Press(keyboard, Key.Escape);
+                    Assert.IsTrue(rig.InputAllowed(), $"Escape should close {key} and return control.");
+                    Assert.IsFalse(Cursor.visible, $"Closing {key} must hide the pointer without a click.");
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+                RestoreInputRouting(routing);
+            }
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator BackquoteTogglesTheObjectivePanelAndAutomaticPreviewExpires()
         {
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");

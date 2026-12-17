@@ -111,6 +111,8 @@ namespace ShadowVale.Map01
             var name = SceneManager.GetActiveScene().name;
             // A blank/unsaved editor scene has no gameplay. It must show the title rather than just its skybox.
             visible = HasGameplay ? GameplayPaused : name != "Map 2";
+            // A title scene reached from gameplay or credits has no player camera to release the pointer.
+            if (visible && !HasGameplay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             browser = settings = saving = quitAuthorized = loading = false; selected = 0; question = message = null; confirmed = null;
             ignoreKeysUntil = Time.realtimeSinceStartup + .5f; settleFrames = 10;
             if (mission != null) mission.RefreshTimeScale(); else Time.timeScale = HasGameplay && GameplayPaused ? 0 : 1;
@@ -221,16 +223,22 @@ namespace ShadowVale.Map01
                 return;
             }
             if (HasGameplay) {
+                if (index == PauseLabels.Length - 1) {
+                    Ask(tutorial == null ? "Tự động lưu và về menu chính?" :
+                        "Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
+                    return;
+                }
                 switch (index) {
                     case 0: Resume(); break;
                     case PauseSettingsIndex: OpenSettings(); break;
-                    case PauseSaveIndex:
-                        if (tutorial == null) OpenSlots(true);
+                    case TutorialRetryIndex when tutorial != null:
+                        if (CanRetryLesson) { Resume(); tutorial.RetryStep(); }
                         break;
-                    case 3:
-                        Ask(tutorial == null ? "Tự động lưu và về menu chính?" :
-                            "Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
+                    case TutorialSkipIndex when tutorial != null:
+                        Resume();
+                        tutorial.SkipAll();
                         break;
+                    case PauseSaveIndex: OpenSlots(true); break;
                 }
                 return;
             }

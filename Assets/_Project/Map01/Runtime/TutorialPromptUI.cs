@@ -14,7 +14,6 @@ namespace ShadowVale.Map01
         [SerializeField] private GameObject card, failure;
         private TutorialDirector director;
         private Map01Mission mission;
-        private bool wasFailed;
         private static readonly Color Gold = new(.95f, .76f, .37f);
         private void Start()
         {
@@ -88,9 +87,6 @@ namespace ShadowVale.Map01
             var retryButton = transform.Find("Retry"); if (retryButton != null) retryButton.gameObject.SetActive(!cinematic);
             card.SetActive(!director.Failed && !cinematic);
             failure.SetActive(director.Failed && !ForestMenu.Visible);
-            if (director.Failed && !wasFailed) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
-            if (!director.Failed && wasFailed) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            wasFailed = director.Failed;
             key.text = director.KeyLabel; instruction.text = director.Instruction;
             lesson.text = director.Step == TutorialStep.Briefing ? $"<b>{TutorialDirector.MissionName.ToUpperInvariant()}</b> · {director.LessonTitle}"
                 : $"<b>NHIỆM VỤ {Mathf.Min((int)director.Step, TutorialDirector.MissionCount)}/{TutorialDirector.MissionCount}</b> · {director.LessonTitle}";
