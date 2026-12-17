@@ -33,6 +33,7 @@ namespace ShadowVale.Map01.EditorTools
             if(tank!=null)layout.tankArt=tank;
             if(fall!=null)layout.hungFallClip=fall;
             layout.grenadeCrateArt=Supply("GrenadeCrate");layout.ammoCanArt=Supply("AmmoCan");layout.medkitArt=Supply("MedkitBag");layout.grenadeArt=Supply("Grenade");layout.strawCartArt=Supply("StrawCart",true);
+            layout.workbenchArt=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/CommandBunker/CraftingWorkbenchEntrance.prefab");
             EditorUtility.SetDirty(layout);AssetDatabase.SaveAssets();
             report.AppendLine($"Layout: enemyArt={(soldier!=null?soldier.name:"-")}, explosivesArt={(charge!=null?charge.name:"-")}, tankArt={(tank!=null?tank.name:"-")}");
             Directory.CreateDirectory("Logs/Map02Models");File.WriteAllText("Logs/Map02Models/setup.txt",report.ToString());

@@ -27,6 +27,8 @@ namespace ShadowVale.Map01
             public string skillRunId, missionStart;
             public MapExplorationState exploration;
             public float hp, stamina;
+            /// <summary>Breath, hunger and thirst; an older save has none (VitalsState.Upgrade fills it from stamina).</summary>
+            public VitalsState vitals;
             public Vector3 player, hung;
             public bool alarmed, crouched, tidalTerrain;
             public string[] used;
@@ -357,7 +359,7 @@ namespace ShadowVale.Map01
             {
                 story = GetComponent<Map01Story>()?.Capture(),
                 tidalTerrain = tidalElevationOffsets != null,
-                stage = quest.Stage, hp = mission.PlayerHealth, stamina = mission.Stamina,
+                stage = quest.Stage, hp = mission.PlayerHealth, stamina = mission.Stamina, vitals = mission.Vitals?.Model.Capture(),
                 player = mission.player.position, hung = mission.hung.position, alarmed = mission.Alarmed,
                 c3 = GetComponent<Map01C3Mission>()?.Capture(),
                 skills = mission.Skills.Capture(),

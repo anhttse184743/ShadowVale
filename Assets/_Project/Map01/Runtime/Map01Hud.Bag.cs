@@ -423,6 +423,8 @@ namespace ShadowVale.Map01
             var items = new System.Collections.Generic.List<(string label, System.Action act)>();
             if (menuCell >= 0 && Map01Inventory.SlotOf(id) is Slot s && s != Slot.Knife) items.Add(("Trang bị vào ô " + ((int)s + 1), () => inventory.EquipFromCell(menuCell)));
             if (System.Array.IndexOf(Map01Inventory.Throwables, id) >= 0) items.Add(("Chọn làm đồ ném", () => inventory.SelectThrowable(id)));
+            if (ForestInventory.IsFood(id)) items.Add((ForestInventory.ConsumeVerb(id) + " 1 " + ForestInventory.InlineName(id), () => inventory.UseItem(id)));
+            if (id == ForestInventory.EmptyFlask) items.Add((inventory.CanFillFlask ? "Múc nước sông" : "Múc nước (ra mép sông)", () => inventory.TryFillFlask()));
             if (menuCell >= 0 && inventory.Cell(menuCell).count >= 2) items.Add(("Tách đôi chồng", () => inventory.Split(menuCell)));
             if (menuSlot != null && menuSlot != Slot.Knife) items.Add(("Cất vào túi", () => inventory.Unequip(menuSlot.Value)));
             if (Map01Inventory.HasCondition(id))

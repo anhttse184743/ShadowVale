@@ -117,6 +117,41 @@ namespace ShadowVale.Map01
                 }
             }
             local.craft_recipes = recipes.ToArray();
+
+            // Food and water: what each gives back and leaves behind. A published row replaces the local one whole
+            // (an extra effect the designer removed is gone); one the web has that the game lacks is added.
+            var consumables = (local.consumables ?? new ForestConsumable[0]).Where(c => c != null).ToList();
+            foreach (var p in published.Consumables)
+            {
+                if (p == null || (p.RestoreHunger == 0 && p.RestoreThirst == 0 && consumables.All(c => c.id != p.Id))) continue;
+                var row = consumables.FirstOrDefault(c => c.id == p.Id);
+                if (row == null) consumables.Add(row = new ForestConsumable { id = p.Id });
+                row.restore_hunger = p.RestoreHunger;
+                row.restore_thirst = p.RestoreThirst;
+                row.returns_item = p.ExtraEffects?.Value<string>("returns_item");
+                row.thirst_drain_multiplier = p.ExtraEffects?.Value<float?>("thirst_drain_multiplier") ?? 0;
+                row.effect_seconds = p.ExtraEffects?.Value<float?>("effect_seconds") ?? 0;
+            }
+            local.consumables = consumables.ToArray();
+        }
+
+        /// <summary>
+        /// The hunger and thirst rules (maps[map01].layout.game_rules.survival, shared by both maps) over the local
+        /// Map01Balance.json "survival" block. Fields the web leaves out keep their local values.
+        /// </summary>
+        public static ForestSettings ApplySurvival(ForestSettings local)
+        {
+            if (local == null || !ContentService.TryGetPublished(out var published)) return local;
+            ApplySurvival(local, published);
+            return local;
+        }
+
+        public static void ApplySurvival(ForestSettings local, ContentBundle published)
+        {
+            if (local == null || published == null) return;
+            if (published.Maps.FirstOrDefault(m => m.Id == Map01Mission.MapId)?.GameRules?["survival"] is not JObject rules) return;
+            local.survival ??= new SurvivalSettings();
+            JsonUtility.FromJsonOverwrite(rules.ToString(Formatting.None), local.survival);
         }
 
         /// <summary>A tuned copy of <paramref name="local"/>: loot tables and Map 1's containers from the published bundle.</summary>

@@ -50,6 +50,8 @@ namespace ShadowVale.Map01
         public GameObject grenadeCrateArt,ammoCanArt,medkitArt,grenadeArt;
         [Tooltip("The straw cart by the store; Day 3's medicine and ammunition wait on it.")]
         public GameObject strawCartArt;
+        [Tooltip("The workbench beside the straw cart: Map 1's CraftingWorkbenchEntrance. Empty: a plain table.")]
+        public GameObject workbenchArt;
         [Header("Night 3 sound slots (empty: synthesized or silent)")]
         public AudioClip tankTracksClip,tinnitusClip,artilleryClip;
     }

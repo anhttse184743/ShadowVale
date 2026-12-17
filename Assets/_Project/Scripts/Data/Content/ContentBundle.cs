@@ -48,6 +48,9 @@ namespace ShadowVale.Data.Content
         public string Id { get; set; }
         public int HealHp { get; set; }
         public int RestoreStamina { get; set; }
+        /// <summary>Hunger and thirst given back (negative takes away), database consumables.restore_hunger/_thirst.</summary>
+        public int RestoreHunger { get; set; }
+        public int RestoreThirst { get; set; }
         public float UseSeconds { get; set; }
         public List<string> Cures { get; set; } = new();
         public JObject ExtraEffects { get; set; }

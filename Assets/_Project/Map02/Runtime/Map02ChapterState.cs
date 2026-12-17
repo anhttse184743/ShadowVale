@@ -51,6 +51,9 @@ namespace ShadowVale.Map01
         public bool patrolWarningHidden;
         public Vector3 patrolFocusDirection;
         public int night2GuidanceStage;
+        /// <summary>The day or night (phase) whose supplies Nam last took from the bench by the straw cart; -1 none yet.
+        /// One lot a phase, never saved up.</summary>
+        public int supplyPhase=-1;
         public bool night2ChainCuePlayed;
         public bool night2HatchOpen,night2InsideStore;
         public bool night2ReachedStore;

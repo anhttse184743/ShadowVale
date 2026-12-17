@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Bamboo strip
+    second: {fileID: 2100000, guid: f4dcd501071781a489c10b1e6b8aa162, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Bandage gauze
     second: {fileID: 2100000, guid: dae1aa6cd3c7dde438594cec689158b3, type: 2}
   - first:
@@ -42,6 +47,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Cap cloth fresh blue
+    second: {fileID: 2100000, guid: cfae14dbdfadb594383f78794bb673fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cap cloth grey
+    second: {fileID: 2100000, guid: 7e9055c3a868ec34d94dc35d66f644f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cap cloth salt white
+    second: {fileID: 2100000, guid: 1a7eb5135182e494b8128301a7a69ac9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Cardboard
     second: {fileID: 2100000, guid: 803a1856d990be04bbcb39ce533adc07, type: 2}
   - first:
@@ -64,6 +84,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Copper jacket
     second: {fileID: 2100000, guid: cf042b38928a21b4e87cf5fcbaeb7e21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Greens flower
+    second: {fileID: 2100000, guid: 8968e763a554ece4681e463cce067744, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Greens leaf
+    second: {fileID: 2100000, guid: b169d9a499ef4e241a09176bcd43d408, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Greens stem
+    second: {fileID: 2100000, guid: 21c8bbbf71c99c841b021fb495c30a4c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -112,8 +147,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Oiled paper
+    second: {fileID: 2100000, guid: 7a8ff4c794ab6334697f917c8779bf98, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Rust
     second: {fileID: 2100000, guid: 42930defe005ca5468e2fe78dba1a756, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scuffed aluminium
+    second: {fileID: 2100000, guid: 7d332caab2fd7bf4a9503c87237ce154, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -9,7 +9,7 @@ namespace ShadowVale.Map01
     {
         public static readonly string[] Order = {
             "rifle_standard", "rifle_m16", "knife", "pistol_k54", "rifle_mosin",
-            "ammo_rifle", "ammo_556", "ammo_pistol", "ammo_sniper", "medkit_small", "smoke_bomb", "grenade_f1", "cloth", "herb", "stone", "m1_supply_key", "m1_supply_cargo",
+            "ammo_rifle", "ammo_556", "ammo_pistol", "ammo_sniper", "medkit_small", "smoke_bomb", "grenade_f1", "cloth", "herb", "stone", "ration_dry", "water_flask_fresh", "water_flask_salt", "water_flask", "wild_greens", "m1_supply_key", "m1_supply_cargo",
             "scrap_metal", "gunpowder", "gun_oil", "repair_kit", "weapon_parts", "smoke_module", "fuse_module", "blast_charge", "scope_lens",
             "ammo_recovered", "ak_loading_pack"
         };
@@ -22,7 +22,8 @@ namespace ShadowVale.Map01
         /// Items whose bag icon is rendered from their 3D model (Resources/Hud/ItemIcons) rather than painted on the
         /// art board: what the camp chests (Map01CampChests) brought in. A test holds each to having an icon and a name.
         /// </summary>
-        public static readonly string[] RenderedIcons = { "pistol_k54", "rifle_mosin", "ammo_pistol", "ammo_sniper", "gunpowder", "weapon_parts", "smoke_module", "fuse_module", "blast_charge", "scope_lens", "smoke_bomb", "grenade_f1" };
+        public static readonly string[] RenderedIcons = { "pistol_k54", "rifle_mosin", "ammo_pistol", "ammo_sniper", "gunpowder", "weapon_parts", "smoke_module", "fuse_module", "blast_charge", "scope_lens", "smoke_bomb", "grenade_f1",
+            "ration_dry", "water_flask", "water_flask_salt", "water_flask_fresh", "wild_greens" };
         public struct Stack
         {
             public string Id;
@@ -43,7 +44,13 @@ namespace ShadowVale.Map01
             return result;
         }
         public static bool IsWeapon(string id) => id == "rifle_standard" || id == "rifle_m16" || id == "knife" || id == "pistol_k54" || id == "rifle_mosin";
-        public static bool QuickUsable(string id) => id == "medkit_small" || id == "stone" || id == "smoke_bomb" || id == "grenade_f1" || IsWeapon(id);
+        public static bool QuickUsable(string id) => id == "medkit_small" || id == "stone" || id == "smoke_bomb" || id == "grenade_f1" || IsFood(id) || IsWeapon(id);
+        /// <summary>The empty flask, which fills at the river; and what is eaten or drunk from the bag.</summary>
+        public const string EmptyFlask = "water_flask", SaltFlask = "water_flask_salt", FreshFlask = "water_flask_fresh";
+        public static readonly string[] Foods = { "ration_dry", "wild_greens", FreshFlask, SaltFlask };
+        public static bool IsFood(string id) => System.Array.IndexOf(Foods, id) >= 0;
+        /// <summary>"Uống" for a flask, "Ăn" for the rest.</summary>
+        public static string ConsumeVerb(string id) => id != null && id.StartsWith("water_flask") ? "Uống" : "Ăn";
         /// <summary>The name inside a sentence: "đạn AK", "súng lục K-54", but "AK47" and "M16" keep their capitals.</summary>
         public static string InlineName(string id)
         {
@@ -82,6 +89,11 @@ namespace ShadowVale.Map01
                 case "smoke_bomb": return "Bom khói";
                 case "grenade_f1": return "Lựu đạn F1";
                 case "gunpowder": return "Thuốc súng";
+                case "ration_dry": return "Lương khô";
+                case "water_flask": return "Bi đông rỗng";
+                case "water_flask_salt": return "Bi đông nước mặn";
+                case "water_flask_fresh": return "Bi đông nước ngọt";
+                case "wild_greens": return "Rau dại";
                 default: return id ?? "Ô trống";
             }
         }
@@ -115,6 +127,11 @@ namespace ShadowVale.Map01
                 case "blast_charge": return "Lõi nổ hiếm, trong hòm sắt trại C3. Chế lựu đạn F1: 1 lõi nổ + 1 mô-đun kích hoạt + 1 kim loại vụn.";
                 case "scope_lens": return "Thấu kính dự phòng cho ống ngắm. Rã Mosin sẽ có; hiếm trong hòm trại C3 và đồ của chỉ huy. Chưa dùng vào việc gì ở bản này.";
                 case "smoke_bomb": return "Đồ ném: mây khói bán kính 4 m trong 15 giây, lính không nhìn xuyên qua. Chế từ 1 ống tạo khói + 1 vải. Chọn trong túi, giữ chuột trái ngắm, thả để ném.";
+                case "ration_dry": return "Lương khô gói giấy dầu, buộc dây gai. No lâu nhưng khô cổ: đỡ đói nhiều, hơi khát thêm.";
+                case "water_flask": return "Bi đông nhôm bọc vải, đang rỗng. Ra mép sông bấm [E] (hoặc chuột phải → Múc nước sông) để múc nước; nước sông lợ, lọc ở bàn chế tạo hay dã chiến thành nước ngọt.";
+                case "water_flask_salt": return "Nước sông lợ, nắp vải trắng. Đỡ khát một chút nhưng sau đó khát nhanh gấp đôi một lúc. Uống xong còn bi đông rỗng. Lọc thành nước ngọt: 8 giây dã chiến, 5 giây ở bàn.";
+                case "water_flask_fresh": return "Nước ngọt, nắp vải xanh. Đỡ khát nhiều. Uống xong còn bi đông rỗng.";
+                case "wild_greens": return "Bó rau dại hái ở các bụi ven bờ sông [E]; bụi đã hái mọc lại sau vài phút. Ăn sống được: đỡ đói, đỡ khát một chút.";
                 case "grenade_f1": return $"Lựu đạn F1: nổ ngay khi chạm đất, chết trong {Map01StoneThrow.KillRadius:0} m, bị thương tới {Map01StoneThrow.WoundRadius:0} m, tiếng nổ vang 40 m — cả Nam cũng không tránh được. Chọn trong túi, giữ chuột trái ngắm, thả để ném.";
                 default: return id != null && id.StartsWith("ammo_") ? "Đạn cho " + Name(id).Substring(4) + ". Không dùng trực tiếp từ túi đồ." : "Vật phẩm trong túi đồ.";
             }

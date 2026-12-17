@@ -30,6 +30,8 @@ namespace ShadowVale.Map01.Tests
             SessionState.SetBool(FramePacing.UncappedKey, true);
             // Tests start with the normal loadout whatever Map01Balance.json says about the bench test kit.
             SessionState.SetBool(Map01Inventory.NoTestKitKey, true);
+            // Hunger and thirst stay full: a long scene test must not starve. The survival tests turn them back on.
+            SessionState.SetBool(PlayerVitals.NeedsOffKey, true);
             // Capture fixtures turn async shader compilation off for steady frames; EditorSettings is saved into
             // ProjectSettings, so the editor's own value is kept here (SessionState outlives the play-mode reloads)
             // and put back after every test.
@@ -50,6 +52,7 @@ namespace ShadowVale.Map01.Tests
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/_Project/Scenes/00_Boot.unity");
             SessionState.EraseBool(FramePacing.UncappedKey);
             SessionState.EraseBool(Map01Inventory.NoTestKitKey);
+            SessionState.EraseBool(PlayerVitals.NeedsOffKey);
             if (SessionState.GetBool(AsyncShadersKnownKey, false))
             {
                 bool editorValue = SessionState.GetBool(AsyncShadersKey, true);
