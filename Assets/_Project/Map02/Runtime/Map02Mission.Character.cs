@@ -46,7 +46,7 @@ namespace ShadowVale.Map01
         {
             var data=Resources.Load<CharacterHudData>("Hud/CharacterHudData");
             if(data==null||data.balance==null||data.content==null)throw new InvalidOperationException("Missing shared character HUD data.");
-            CharacterSettings=JsonUtility.FromJson<ForestSettings>(data.balance.text);
+            CharacterSettings=PublishedContent.ApplySurvival(JsonUtility.FromJson<ForestSettings>(data.balance.text));
             CharacterContent=PublishedContent.Apply(JsonUtility.FromJson<ForestBundle>(data.content.text));
             // Night 3's waves are squads like Map 1's: Map 2's baked tactical graph (Resources/TacticalGraphs/Map 2) and the
             // squad coordinator, which plans each wave with the session's solver.
@@ -57,6 +57,7 @@ namespace ShadowVale.Map01
             // From Map 1 he arrives as he left it: out of breath, hungry or thirsty as he was on the boat.
             if(arrival?.CharacterBag!=null)Vitals.Model.Restore(VitalsState.Upgrade(arrival.CharacterVitals,arrival.CharacterStamina));
             Vitals.Controllable=()=>Ready&&!InputBlocked&&Player!=null;
+            Vitals.NearWater=()=>Player!=null&&SurvivalWater.Near(Player.position);
             Exploration=new MapExploration(Rect.MinMaxRect(-Map02Navigation.HalfSize,-Map02Navigation.HalfSize,Map02Navigation.HalfSize,Map02Navigation.HalfSize));
             Bag=gameObject.AddComponent<Map01Inventory>();
             var skills=player.GetComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();if(skills==null)player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
@@ -175,7 +176,8 @@ namespace ShadowVale.Map01
                 if(PickupCharacterItem(item)&&!CharacterGearLocked)Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true);
                 return;
             }
-            if(!CharacterGearLocked&&Bag.NearWorkbench())SetCharacterPanel(4);
+            if(!CharacterGearLocked&&Bag.NearWorkbench()){SetCharacterPanel(4);return;}
+            Bag.TryFillFlask(true);   // the river runs in from the sea: an empty flask comes up with salt water
         }
         void RestoreCharacter(Snapshot data)
         {

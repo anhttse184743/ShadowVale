@@ -71,8 +71,25 @@ namespace ShadowVale.Map01
         public ForestWeapon[] weapons;
         public ForestArchetype[] enemy_archetypes;
         public ForestRecipe[] craft_recipes;
+        /// <summary>What food and water do (database consumables.restore_hunger, restore_thirst, extra_effects).</summary>
+        public ForestConsumable[] consumables;
+        public ForestConsumable Consumable(string id) => consumables == null ? null : Array.Find(consumables, c => c != null && c.id == id);
     }
     [Serializable] public sealed class ForestItem { public string id; public int stack_max; }
+    /// <summary>
+    /// One thing to eat or drink: how much of the hunger and thirst bars it gives back (negative takes away: dry
+    /// rations make him thirsty), what it leaves in the bag (an empty flask), and, for salt water, how much faster
+    /// thirst falls afterwards and for how long. Zero multiplier or seconds means "the survival rules' own".
+    /// </summary>
+    [Serializable] public sealed class ForestConsumable
+    {
+        public string id;
+        public float restore_hunger, restore_thirst;
+        public string returns_item;
+        public float thirst_drain_multiplier, effect_seconds;
+        /// <summary>True when it makes thirst fall faster afterwards (salt water).</summary>
+        public bool Salty => thirst_drain_multiplier > 1;
+    }
     [Serializable] public sealed class ForestWeapon
     {
         public string id;

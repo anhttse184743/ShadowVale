@@ -193,6 +193,7 @@ namespace ShadowVale.Map01
             if (story?.TryInteract() == true) return;
             if (quest != null && quest.HungInRange) quest.TalkToHung();
             else if (Nearby != null) Interact(Nearby);
+            else inventory.TryFillFlask(true);   // nothing else at hand: an empty flask fills at the river
         }
 
         /// <summary>

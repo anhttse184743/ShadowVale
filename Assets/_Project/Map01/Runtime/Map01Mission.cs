@@ -125,7 +125,7 @@ namespace ShadowVale.Map01
             }
             try
             {
-                Settings = JsonUtility.FromJson<ForestSettings>(balanceJson.text);
+                Settings = PublishedContent.ApplySurvival(JsonUtility.FromJson<ForestSettings>(balanceJson.text));
                 Bundle = PublishedContent.Apply(JsonUtility.FromJson<ForestBundle>(contentBundle.text));
             }
             catch (ArgumentException exception)
@@ -169,6 +169,9 @@ namespace ShadowVale.Map01
             // Hunger and thirst run in Map 1 and its test copies, not in the tutorial.
             Vitals = PlayerVitals.Attach(gameObject, Settings, gameObject.scene.name != TutorialDirector.SceneName);
             Vitals.Controllable = () => IsInitialized && !Stopped && !ForestMenu.Visible && !InventoryOpen && !MapOpen && ModernPlayer != null;
+            // The river and the tidal flats are sea water: wading in them or standing at their edge fills a flask.
+            Vitals.NearWater = () => player != null && (IsWading || (shallowWater != null && shallowWater.TryGetSurface(player.position, out _))
+                || SurvivalWater.Near(player.position));
             Skills = player.GetComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             if (Skills == null) Skills = player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             Skills.LevelChanged += OnSkillLevelChanged;

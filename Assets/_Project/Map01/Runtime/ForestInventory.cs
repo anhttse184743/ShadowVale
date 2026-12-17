@@ -44,7 +44,13 @@ namespace ShadowVale.Map01
             return result;
         }
         public static bool IsWeapon(string id) => id == "rifle_standard" || id == "rifle_m16" || id == "knife" || id == "pistol_k54" || id == "rifle_mosin";
-        public static bool QuickUsable(string id) => id == "medkit_small" || id == "stone" || id == "smoke_bomb" || id == "grenade_f1" || IsWeapon(id);
+        public static bool QuickUsable(string id) => id == "medkit_small" || id == "stone" || id == "smoke_bomb" || id == "grenade_f1" || IsFood(id) || IsWeapon(id);
+        /// <summary>The empty flask, which fills at the river; and what is eaten or drunk from the bag.</summary>
+        public const string EmptyFlask = "water_flask", SaltFlask = "water_flask_salt", FreshFlask = "water_flask_fresh";
+        public static readonly string[] Foods = { "ration_dry", "wild_greens", FreshFlask, SaltFlask };
+        public static bool IsFood(string id) => System.Array.IndexOf(Foods, id) >= 0;
+        /// <summary>"Uống" for a flask, "Ăn" for the rest.</summary>
+        public static string ConsumeVerb(string id) => id != null && id.StartsWith("water_flask") ? "Uống" : "Ăn";
         /// <summary>The name inside a sentence: "đạn AK", "súng lục K-54", but "AK47" and "M16" keep their capitals.</summary>
         public static string InlineName(string id)
         {
@@ -122,8 +128,8 @@ namespace ShadowVale.Map01
                 case "scope_lens": return "Thấu kính dự phòng cho ống ngắm. Rã Mosin sẽ có; hiếm trong hòm trại C3 và đồ của chỉ huy. Chưa dùng vào việc gì ở bản này.";
                 case "smoke_bomb": return "Đồ ném: mây khói bán kính 4 m trong 15 giây, lính không nhìn xuyên qua. Chế từ 1 ống tạo khói + 1 vải. Chọn trong túi, giữ chuột trái ngắm, thả để ném.";
                 case "ration_dry": return "Lương khô gói giấy dầu, buộc dây gai. No lâu nhưng khô cổ: đỡ đói nhiều, hơi khát thêm.";
-                case "water_flask": return "Bi đông nhôm bọc vải, đang rỗng. Uống hết nước thì giữ lại để đựng nước lần sau.";
-                case "water_flask_salt": return "Nước sông lợ, nắp vải trắng. Đỡ khát một chút nhưng sau đó khát nhanh gấp đôi một lúc. Uống xong còn bi đông rỗng.";
+                case "water_flask": return "Bi đông nhôm bọc vải, đang rỗng. Ra mép sông bấm [E] (hoặc chuột phải → Múc nước sông) để múc nước; nước sông lợ, lọc ở bàn chế tạo hay dã chiến thành nước ngọt.";
+                case "water_flask_salt": return "Nước sông lợ, nắp vải trắng. Đỡ khát một chút nhưng sau đó khát nhanh gấp đôi một lúc. Uống xong còn bi đông rỗng. Lọc thành nước ngọt: 8 giây dã chiến, 5 giây ở bàn.";
                 case "water_flask_fresh": return "Nước ngọt, nắp vải xanh. Đỡ khát nhiều. Uống xong còn bi đông rỗng.";
                 case "wild_greens": return "Bó rau dại hái ở các bụi ven bờ sông [E]; bụi đã hái mọc lại sau vài phút. Ăn sống được: đỡ đói, đỡ khát một chút.";
                 case "grenade_f1": return $"Lựu đạn F1: nổ ngay khi chạm đất, chết trong {Map01StoneThrow.KillRadius:0} m, bị thương tới {Map01StoneThrow.WoundRadius:0} m, tiếng nổ vang 40 m — cả Nam cũng không tránh được. Chọn trong túi, giữ chuột trái ngắm, thả để ném.";

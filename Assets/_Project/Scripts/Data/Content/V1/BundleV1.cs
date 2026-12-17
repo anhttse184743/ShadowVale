@@ -72,6 +72,8 @@ namespace ShadowVale.Data.Content.V1
         public string ItemCode { get; set; }
         public int HealHp { get; set; }
         public int RestoreStamina { get; set; }
+        public int RestoreHunger { get; set; }
+        public int RestoreThirst { get; set; }
         public float UseTimeS { get; set; }
         public List<string> Cures { get; set; } = new();
         public JObject ExtraEffects { get; set; }

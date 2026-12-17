@@ -165,7 +165,7 @@ namespace ShadowVale.Map01
             if (ForestInventory.IsWeapon(id)) return 0;
             if (id.StartsWith("ammo_") && id != RecoveredAmmo) return 1;
             if (System.Array.IndexOf(Throwables, id) >= 0) return 2;
-            if (id == "medkit_small" || id == "herb") return 3;
+            if (id == "medkit_small" || id == "herb" || ForestInventory.IsFood(id) || id == ForestInventory.EmptyFlask) return 3;
             if (IsMissionItem(id)) return 5;
             return 4;
         }

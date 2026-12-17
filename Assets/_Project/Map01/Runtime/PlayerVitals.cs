@@ -7,6 +7,8 @@ namespace ShadowVale.Map01
     [Serializable] public sealed class VitalsState
     {
         public float stamina = -1, hunger = -1, thirst = -1, saltSeconds;
+        /// <summary>How many times faster thirst falls while <see cref="saltSeconds"/> last; 0 = the rules' own.</summary>
+        public float saltMultiplier;
 
         /// <summary>A save's vitals, or for a save from before hunger and thirst (none, or JsonUtility's empty default)
         /// its old stamina with full bars.</summary>
@@ -34,6 +36,9 @@ namespace ShadowVale.Map01
         public float Thirst { get; private set; }
         /// <summary>Seconds left of salt water's faster thirst.</summary>
         public float SaltSeconds { get; private set; }
+        /// <summary>The salt water's own multiplier while it lasts; 0 = <see cref="SurvivalSettings.salt_thirst_multiplier"/>.</summary>
+        public float SaltMultiplier { get; private set; }
+        private float ActiveSaltMultiplier => Mathf.Max(1, SaltMultiplier > 0 ? SaltMultiplier : S.salt_thirst_multiplier);
 
         public float StaminaMax => Mathf.Max(1, settings.stamina);
         public float HungerMax => Mathf.Max(1, S.hunger_max);
@@ -57,7 +62,7 @@ namespace ShadowVale.Map01
         public float HungerRate(bool running) => HungerMax / (60f * Mathf.Max(.01f, running ? S.hunger_sprint_minutes : S.hunger_idle_minutes));
         /// <summary>Thirst lost per second, standing or running, salt water included.</summary>
         public float ThirstRate(bool running) => ThirstMax / (60f * Mathf.Max(.01f, running ? S.thirst_sprint_minutes : S.thirst_idle_minutes))
-            * (SaltSeconds > 0 ? Mathf.Max(1, S.salt_thirst_multiplier) : 1);
+            * (SaltSeconds > 0 ? ActiveSaltMultiplier : 1);
         /// <summary>Health lost per second with the bars as they are now.</summary>
         public float DamagePerSecond => (Starving ? Mathf.Max(0, S.hunger_damage_per_second) : 0) + (Parched ? Mathf.Max(0, S.thirst_damage_per_second) : 0);
 
@@ -74,6 +79,7 @@ namespace ShadowVale.Map01
             Hunger = Mathf.Max(0, Hunger - HungerRate(running) * dt);
             Thirst = Mathf.Max(0, Thirst - ThirstRate(running) * dt);
             SaltSeconds = Mathf.Max(0, SaltSeconds - dt);
+            if (SaltSeconds <= 0) SaltMultiplier = 0;
             return DamagePerSecond * dt;
         }
 
@@ -83,13 +89,28 @@ namespace ShadowVale.Map01
             Hunger = Mathf.Clamp(Hunger + hunger, 0, HungerMax);
             Thirst = Mathf.Clamp(Thirst + thirst, 0, ThirstMax);
         }
-        /// <summary>Salt water: thirst falls faster for <paramref name="seconds"/> (the default from the settings when 0).</summary>
-        public void DrankSaltWater(float seconds = 0) => SaltSeconds = Mathf.Max(SaltSeconds, seconds > 0 ? seconds : S.salt_effect_seconds);
+        /// <summary>Salt water: thirst falls <paramref name="multiplier"/> times faster for <paramref name="seconds"/>
+        /// (the settings' own when 0). Another drink before it wears off starts the clock again, never shortens it.</summary>
+        public void DrankSaltWater(float seconds = 0, float multiplier = 0)
+        {
+            SaltSeconds = Mathf.Max(SaltSeconds, seconds > 0 ? seconds : S.salt_effect_seconds);
+            if (multiplier > 0) SaltMultiplier = Mathf.Max(SaltMultiplier, multiplier);
+        }
+        /// <summary>Eats or drinks <paramref name="food"/>: its hunger and thirst, and salt water's faster thirst.</summary>
+        public void Consume(ForestConsumable food)
+        {
+            if (food == null) return;
+            Restore(food.restore_hunger, food.restore_thirst);
+            if (food.Salty) DrankSaltWater(food.effect_seconds, food.thirst_drain_multiplier);
+        }
+        /// <summary>True when <paramref name="food"/> would do him any good now (it gives back what is not full).</summary>
+        public bool Wants(ForestConsumable food) => food != null &&
+            (food.restore_hunger > 0 && Hunger < HungerMax - .5f || food.restore_thirst > 0 && Thirst < ThirstMax - .5f);
         /// <summary>A full meal (Map 2's supper): both bars full, salt water forgotten.</summary>
-        public void Refill() { Hunger = HungerMax; Thirst = ThirstMax; SaltSeconds = 0; }
+        public void Refill() { Hunger = HungerMax; Thirst = ThirstMax; SaltSeconds = 0; SaltMultiplier = 0; }
         public void SetStamina(float value) => Stamina = Mathf.Clamp(value, 0, StaminaMax);
 
-        public VitalsState Capture() => new VitalsState { stamina = Stamina, hunger = Hunger, thirst = Thirst, saltSeconds = SaltSeconds };
+        public VitalsState Capture() => new VitalsState { stamina = Stamina, hunger = Hunger, thirst = Thirst, saltSeconds = SaltSeconds, saltMultiplier = SaltMultiplier };
         public void Restore(VitalsState state)
         {
             state ??= new VitalsState();
@@ -97,6 +118,7 @@ namespace ShadowVale.Map01
             Hunger = Valid(state.hunger) ? Mathf.Min(state.hunger, HungerMax) : HungerMax;
             Thirst = Valid(state.thirst) ? Mathf.Min(state.thirst, ThirstMax) : ThirstMax;
             SaltSeconds = Valid(state.saltSeconds) ? state.saltSeconds : 0;
+            SaltMultiplier = SaltSeconds > 0 && Valid(state.saltMultiplier) ? state.saltMultiplier : 0;
         }
         private static bool Valid(float value) => float.IsFinite(value) && value >= 0;
     }
@@ -119,6 +141,10 @@ namespace ShadowVale.Map01
         public Func<bool> Controllable { get; set; }
         /// <summary>Hunger and thirst fall only while this is true; <see cref="NeedsEnabled"/> and the test flag aside.</summary>
         public bool NeedsRunning => NeedsEnabled && !NeedsHeldOff;
+        /// <summary>True while Nam stands in or at the edge of the river (or Map 1's flooded flats): an empty flask fills
+        /// with salt water there. Set by the map; null = nowhere.</summary>
+        public Func<bool> NearWater { get; set; }
+        public bool AtWater => NearWater != null && NearWater();
         /// <summary>The blur that swims in and out while a bar is low or empty.</summary>
         public SurvivalVisionEffect Vision { get; private set; }
 

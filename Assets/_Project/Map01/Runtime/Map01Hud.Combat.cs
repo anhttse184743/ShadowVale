@@ -102,6 +102,8 @@ namespace ShadowVale.Map01
             var model = vitals.Model;
             NeedBar(new Rect(x + 4, y, 165, 30), "NO", model.Hunger, model.HungerFraction, model.HungerLow, new Color(.86f, .62f, .28f));
             NeedBar(new Rect(x + 181, y, 165, 30), "NƯỚC", model.Thirst, model.ThirstFraction, model.ThirstLow, new Color(.36f, .64f, .86f));
+            // At the river with an empty flask, [E] fills it (Map01Inventory.TryFillFlask).
+            if (inventory != null && inventory.CanFillFlask) GUI.Label(new Rect(x + 4, y - 22, 342, 20), "[E] Múc nước sông vào bi đông rỗng", needCaption);
         }
         /// <summary>One need: its name and value over a thin bar. Low, the bar blinks red-amber; empty, it pulses faster.</summary>
         private void NeedBar(Rect rect, string name, float value, float fraction, bool low, Color fill)

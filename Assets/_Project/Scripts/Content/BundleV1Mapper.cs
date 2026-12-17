@@ -59,6 +59,7 @@ namespace ShadowVale.Content
                 Consumables = v1.Consumables.Select(c => new ConsumableDefinition
                 {
                     Id = c.ItemCode, HealHp = c.HealHp, RestoreStamina = c.RestoreStamina,
+                    RestoreHunger = c.RestoreHunger, RestoreThirst = c.RestoreThirst,
                     UseSeconds = c.UseTimeS, Cures = c.Cures, ExtraEffects = c.ExtraEffects,
                 }).ToList(),
                 EnemyArchetypes = v1.EnemyTypes.Select(e => new EnemyArchetype
