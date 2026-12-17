@@ -133,6 +133,7 @@ namespace ShadowVale.Map01
                 SampleSupperProps(0);return;
             }
             HungNativeBody(false);NamSupperGear(false);LaySupperRifle(true);
+            hung.CinematicVisualPlacement=true;   // 12/12: the take is seated by AlignBody; the actor's own floor correction fought it, sinking his root each frame until he dropped 21 cm
             namPose?.Sample(DayClip("LoiHuaNam")??namCalmIdle,t,false);hung.SamplePerformance(DayClip("LoiHuaHung")??DayClip("RestHung"),t,false);
             AlignBody(hung.transform,hung.Animator.transform,MealSeat(true),MealFacing,out var hp,out var hr);hung.transform.SetPositionAndRotation(hp,hr);
             SampleSupperProps(t);   // hands, sticks and bowls are in the takes and the props track (04/12): no runtime hand correction

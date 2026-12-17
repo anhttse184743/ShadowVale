@@ -16,13 +16,16 @@ namespace ShadowVale.Map01
         public void MarkOperationCheckpoint()
         {
             if(IsRestoring||mission.Cinematic||mission.PlayerHealth<=0||GetComponent<Map01Story>().Operating||Map01NamActions.For(mission).Busy)return;
-            operationStart=JsonUtility.ToJson(Capture(false));
+            if (UnderAttack || NearbyThreat || (quest.Stage != Map01Quest.ScoutStage && quest.Stage != Map01Quest.CampsStage && quest.Stage != Map01Quest.BossStage)) return;
+            var start = Capture(false);
+            if (UnsafeStart(start)) return;
+            operationStart = missionStart = JsonUtility.ToJson(start);
             SaveSlot(ForestSaveSlots.AutoSlot,out _,true);
         }
         public bool RestartOperation()
         {
             if(!HasOperationCheckpoint)return false;
-            var data=PrepareRetry(JsonUtility.FromJson<CheckpointData>(operationStart));data.operationStart=operationStart;
+            var data=PrepareRetry(JsonUtility.FromJson<CheckpointData>(operationStart));
             RestartInteractionCheckpoint(JsonUtility.ToJson(data));return true;
         }
 
@@ -30,6 +33,7 @@ namespace ShadowVale.Map01
         /// start over from (<see cref="RestartScouting"/>).</summary>
         public void MarkScoutingStart()
         {
+            if (UnderAttack) return;
             scoutStart = null; // Not nested into itself.
             scoutStart = JsonUtility.ToJson(Capture());
         }
@@ -41,35 +45,43 @@ namespace ShadowVale.Map01
         }
         public void EnsureEscortCheckpoint()
         {
-            if(string.IsNullOrEmpty(escortStart)&&!mission.Cinematic&&!IsRestoring)MarkRescueCheckpoint(true);
+            // Only the hand-off can create a new escort anchor. Reuse a safe one for older saves.
+            if (string.IsNullOrEmpty(escortStart) && !IsRestoring)
+                escortStart = !string.IsNullOrEmpty(missionStart) ? missionStart : rescueStart;
         }
         public void MarkRescueCheckpoint(bool escort)
         {
+            if (UnderAttack || NearbyThreat || PlayerDown) return;
             var data=Capture(false);
-            if(!escort){data.player=GetComponent<Map01Rescue>().RetryPoint;data.alarmed=false;}
+            if (UnsafeStart(data)) return;
             string checkpoint=JsonUtility.ToJson(data);
             if(escort)escortStart=checkpoint;else rescueStart=checkpoint;
         }
         public bool RestartRescue(bool escort)
         {
-            string checkpoint=escort?escortStart:rescueStart;
+            string checkpoint=(escort?escortStart:rescueStart);
+            if (string.IsNullOrEmpty(checkpoint)) checkpoint = FailureCheckpoint();
             if(string.IsNullOrEmpty(checkpoint)){mission.Say("Chưa có checkpoint nhiệm vụ. Hãy tải bản lưu hoặc chơi lại.",5);return false;}
             var data=PrepareRetry(JsonUtility.FromJson<CheckpointData>(checkpoint));
-            if(!escort&&GetComponent<Map01Rescue>().IntroSeen&&data.rescue!=null){
-                data.rescue.introSeen=true;
-                data.rescue.revision=Map01Rescue.SnapshotRevision;
-            }
-            // Keep the non-recursive retry snapshots across repeated retries.
-            data.rescueStart=rescueStart;data.escortStart=escortStart;
             pendingCheckpoint=JsonUtility.ToJson(data);pendingSeconds=mission.PlaySeconds;
-            pendingMessage=escort?"Làm lại đoạn hộ tống Hùng về căn cứ.":"Làm lại: lén tiếp cận, hạ lính giám sát bằng dao rồi cứu Hùng.";
+            pendingMessage=data.stage==Map01Quest.EscortStage?"Làm lại đoạn hộ tống Hùng về căn cứ.":"Làm lại: lén tiếp cận, hạ lính giám sát bằng dao rồi cứu Hùng.";
             Time.timeScale=1;SceneManager.LoadScene("Map 1");return true;
         }
         // Kept in memory before an interaction, never written while it is running.
-        public string CaptureInteractionCheckpoint()=>JsonUtility.ToJson(Capture());
+        public string CaptureInteractionCheckpoint()
+        {
+            var anchor = FailureCheckpoint();
+            if (string.IsNullOrEmpty(anchor)) return null;
+            var data = JsonUtility.FromJson<CheckpointData>(anchor);
+            data.missionStart = missionStart;
+            data.operationStart = operationStart;
+            data.rescueStart = rescueStart;
+            data.escortStart = escortStart;
+            return JsonUtility.ToJson(data);
+        }
         public void RestartInteractionCheckpoint(string checkpoint){
             if(string.IsNullOrEmpty(checkpoint))return;
-            pendingCheckpoint=checkpoint;pendingSeconds=mission.PlaySeconds;pendingMessage="Đã trở về trước lúc phục kích.";
+            pendingCheckpoint=checkpoint;pendingSeconds=mission.PlaySeconds;pendingMessage="Đã trở về mốc an toàn đầu nhiệm vụ.";
             Time.timeScale=1;SceneManager.LoadScene("Map 1");
         }
 

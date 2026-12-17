@@ -61,6 +61,12 @@ namespace ShadowVale.Map01
             if (mission != null && mission.Settings != null) Add("ammo_pistol", mission.Settings.startingPistolRounds);
             Add("knife", 1);
             Add("stone", Mathf.Min(startingStones, StoneCapacity));
+            // Something to eat and drink for the first stretch; not in the tutorial, where hunger and thirst are off.
+            if (mission == null || mission.Vitals == null || mission.Vitals.NeedsEnabled)
+            {
+                Add(ForestInventory.FreshFlask, 1);
+                Add("ration_dry", 1);
+            }
             if (mission != null && mission.Settings != null && mission.Settings.testCraftingKit && !TestKitHeldOff)
                 foreach (var (id, count) in TestCraftingKit) Add(id, count);
         }
@@ -85,7 +91,7 @@ namespace ShadowVale.Map01
             ("cloth", 12), ("herb", 6), ("scrap_metal", 12), ("gun_oil", 4), ("smoke_module", 4), ("gunpowder", 12),
             ("ammo_rifle", 60), ("medkit_small", 2), ("rifle_mosin", 1), ("ammo_sniper", 10),
             ("weapon_parts", 2), ("fuse_module", 2), ("blast_charge", 2), ("scope_lens", 1), ("smoke_bomb", 2), ("grenade_f1", 1), ("repair_kit", 2),
-            (Map01M16.Ammo, 20), (RecoveredAmmo, 4),
+            (Map01M16.Ammo, 20), (RecoveredAmmo, 4), ("water_flask_salt", 2),
         };
 
         /// <summary>Editor SessionState flag the test base sets, so tests start with the normal loadout whatever
@@ -211,7 +217,8 @@ namespace ShadowVale.Map01
             if (!ForestInventory.QuickUsable(id)) { mission.Say("Vật phẩm này không dùng trực tiếp.", 3); return false; }
             if (ForestInventory.IsWeapon(id)) return EquipItem(id);
             if (Count(id) <= 0) { mission.Say("Đã hết " + ForestInventory.InlineName(id) + ".", 3); return false; }
-            if (id == "medkit_small")
+            if (ForestInventory.IsFood(id)) { if (!Consume(id)) return false; }
+            else if (id == "medkit_small")
             {
                 if (mission.PlayerHealth >= mission.Settings.playerHP) { mission.Say("Máu đã đầy, chưa cần dùng băng cứu thương.", 3); return false; }
                 var actions=mission.MapTwo?.ScoutEscortActive==true?null:Map01NamActions.For(mission);
@@ -236,10 +243,62 @@ namespace ShadowVale.Map01
             nextQuickUse = Mathf.Max(nextQuickUse, Time.time + .25f);
             return true;
         }
+        /// <summary>
+        /// Eats or drinks one <paramref name="id"/> (ForestBundle.consumables, as published): hunger and thirst back,
+        /// salt water's faster thirst, and the empty flask back in the bag. Refused while both bars are full, or
+        /// where hunger and thirst are off (the tutorial).
+        /// </summary>
+        private bool Consume(string id)
+        {
+            var vitals = mission.Vitals;
+            var food = mission.Bundle?.Consumable(id);
+            if (vitals == null || !vitals.NeedsEnabled || food == null) { mission.Say("Chưa dùng được " + ForestInventory.InlineName(id) + " ở đây.", 3); return false; }
+            if (!vitals.Model.Wants(food))
+            {
+                mission.Say(food.restore_thirst > food.restore_hunger ? "Chưa khát, cất lại để dành." : "Chưa đói, cất lại để dành.", 3);
+                return false;
+            }
+            var actions = mission.MapTwo?.ScoutEscortActive == true ? null : Map01NamActions.For(mission);
+            if (actions?.Busy == true) { mission.Say("Nam đang bận tay, đợi xong động tác rồi " + ForestInventory.ConsumeVerb(id).ToLowerInvariant() + ".", 2); return false; }
+            Spend(id, 1);
+            vitals.Model.Consume(food);
+            if (!string.IsNullOrEmpty(food.returns_item)) Receive(food.returns_item, 1);
+            mission.Say(id == ForestInventory.SaltFlask ? "Nước lợ, đỡ khát được một lúc nhưng rồi sẽ khát nhanh hơn."
+                : ForestInventory.ConsumeVerb(id) == "Uống" ? "Đã uống " + ForestInventory.InlineName(id) + "." : "Đã ăn " + ForestInventory.InlineName(id) + ".", 3);
+            Survival?.Invoke(id);
+            nextQuickUse = Time.time + .8f;
+            return true;
+        }
+        /// <summary>Raised after he eats or drinks (the item's id): the analytics' survival_consumed.</summary>
+        public event System.Action<string> Survival;
+
+        /// <summary>True while [E] would fill a flask: he carries an empty one and stands at the river.</summary>
+        public bool CanFillFlask => Count(ForestInventory.EmptyFlask) > 0 && mission?.Vitals != null && mission.Vitals.AtWater;
+        /// <summary>
+        /// [E] at the river with an empty flask: every empty flask he carries comes up full of salt water. Returns
+        /// false (and says nothing when <paramref name="quiet"/>) when he has no empty flask or no water at hand.
+        /// </summary>
+        public bool TryFillFlask(bool quiet = false)
+        {
+            int empty = Count(ForestInventory.EmptyFlask);
+            if (empty <= 0) { if (!quiet) mission?.Say("Không có bi đông rỗng để đựng nước.", 3); return false; }
+            if (mission?.Vitals == null || !mission.Vitals.AtWater) { if (!quiet) mission?.Say("Phải ra mép sông mới múc được nước.", 3); return false; }
+            var actions = mission.MapTwo?.ScoutEscortActive == true ? null : Map01NamActions.For(mission);
+            if (actions?.Busy == true) return false;
+            Spend(ForestInventory.EmptyFlask, empty);
+            Receive(ForestInventory.SaltFlask, empty);
+            actions?.Play(Map01NamActions.PickUp, 288f / 30f / 2.4f, true, putGunAway: true);   // both hands for the flask
+            mission.Say(empty == 1 ? "Đã múc đầy bi đông nước sông. Nước lợ: nên lọc ra nước ngọt rồi hãy uống."
+                : $"Đã múc đầy {empty} bi đông nước sông. Nước lợ: nên lọc ra nước ngọt rồi hãy uống.", 4);
+            return true;
+        }
+
         public bool NearWorkbench() => mission.Interactables.Any(p => p.kind == ForestPointKind.Workbench
             && Vector3.Distance(mission.player.position, p.transform.position) < mission.Settings.interactRange);
         /// <summary>What the workbench makes on Map 1, in the order the bench lists them.</summary>
-        public static readonly string[] BenchRecipes = { "craft_medkit_small", "craft_repair_kit", "craft_smoke_bomb", "craft_grenade_f1", "craft_ammo_pistol", "craft_ammo_rifle", "craft_ammo_556", "craft_ammo_sniper", RecoverM16Recipe, AssembleAkRecipe };
+        public static readonly string[] BenchRecipes = { "craft_medkit_small", "craft_repair_kit", "craft_smoke_bomb", "craft_grenade_f1", "craft_ammo_pistol", "craft_ammo_rifle", "craft_ammo_556", "craft_ammo_sniper", RecoverM16Recipe, AssembleAkRecipe, FreshWaterRecipe };
+        /// <summary>Salt water boiled and filtered into fresh: at the bench, or in the field.</summary>
+        public const string FreshWaterRecipe = "craft_fresh_water";
         public IEnumerable<ForestRecipe> Recipes => BenchRecipes.Select(Recipe).Where(r => r != null);
         public ForestRecipe Recipe(string id) => mission.Bundle?.craft_recipes?.FirstOrDefault(r => r.id == id);
         public bool HasInputs(ForestRecipe recipe) => recipe.inputs.All(i => Count(i.item_id) >= i.count);

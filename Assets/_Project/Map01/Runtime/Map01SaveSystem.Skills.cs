@@ -48,16 +48,20 @@ namespace ShadowVale.Map01
                 string id = SkillMissionId(quest.Stage);
                 if (mission.Skills.MissionId == id)
                 {
-                    if (missionStart == null) missionStart = JsonUtility.ToJson(Capture(false));
+                    if (missionStart == null && !UnderAttack && !NearbyThreat && !OnAssignment) missionStart = JsonUtility.ToJson(Capture(false));
                     return;
                 }
                 mission.Skills.CompleteMission();
-                missionStart = null;
                 if (id != null)
                 {
                     mission.Skills.BeginMission(id);
                 }
-                missionStart = JsonUtility.ToJson(Capture(false));
+                // Report steps and intermediate interactions are part of the current assignment.
+                if (!UnderAttack && !NearbyThreat && quest.Stage != Map01Quest.ReportScoutStage && quest.Stage != Map01Quest.ReportCampsStage && quest.Stage != Map01Quest.ReportBossStage)
+                {
+                    var start = Capture(false);
+                    if (!UnsafeStart(start)) missionStart = JsonUtility.ToJson(start);
+                }
             }
             finally { syncingSkills = false; }
         }

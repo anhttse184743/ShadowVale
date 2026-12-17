@@ -158,7 +158,10 @@ namespace ShadowVale.Map01
             }
         }
 
-        public Pile[] Capture() => Piles.Select(p => new Pile { id = p.id, count = p.count, position = p.position, yaw = p.yaw, condition = p.condition }).ToArray();
+        // A death can interrupt a partial pickup before LateUpdate has copied its remaining count.
+        public Pile[] Capture() => lying.Where(l => !l.laid && l.point != null && !l.point.used)
+            .Select(l => new Pile { id = l.pile.id, count = l.point.items[0].count, position = l.pile.position,
+                yaw = l.pile.yaw, condition = l.pile.condition }).Where(p => p.count > 0).ToArray();
 
         /// <summary>" · độ bền 23%" after a gun's name in a prompt; nothing for anything else.</summary>
         public static string ConditionTag(Map01Mission mission, string id, float condition)

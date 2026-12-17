@@ -86,7 +86,7 @@ namespace ShadowVale.Map01
         public IReadOnlyList<ForestPoint> CoverPoints => coverPoints;
         private const float HideCell=4;
         private readonly Dictionary<Vector2Int,List<ForestPoint>> hideGrid=new();
-        private float hp, stamina;
+        private float hp;
         private bool paused;
         private Map01Quest quest;
         private Map01Inventory inventory;
@@ -104,7 +104,9 @@ namespace ShadowVale.Map01
         public float MovementSurfaceMultiplier => IsWading ? .68f : 1f;
         public bool CameraInputEnabled => IsInitialized && !Stopped && !InventoryOpen && !MapOpen;
         public float PlayerHealth => hp;
-        public float Stamina => stamina;
+        public float Stamina => Vitals != null ? Vitals.Model.Stamina : Settings?.stamina ?? 0;
+        /// <summary>Breath, hunger and thirst (PlayerVitals), shared with Map 2.</summary>
+        public PlayerVitals Vitals { get; private set; }
 
         private void Awake()
         {
@@ -124,7 +126,7 @@ namespace ShadowVale.Map01
             }
             try
             {
-                Settings = JsonUtility.FromJson<ForestSettings>(balanceJson.text);
+                Settings = PublishedContent.ApplySurvival(JsonUtility.FromJson<ForestSettings>(balanceJson.text));
                 Bundle = PublishedContent.Apply(JsonUtility.FromJson<ForestBundle>(contentBundle.text));
             }
             catch (ArgumentException exception)
@@ -158,12 +160,19 @@ namespace ShadowVale.Map01
             }
             // Laid out now, not baked into Map 1.unity: a save restored a moment later finds them among the points.
             Map01StoneSites.Attach(this);
+            Map01ForageSites.Attach(this); // Wild greens to pick along the river (Map01ForageSiteData).
             Map01Logistics.For(this);     // The run's loot seed and the base store, before anything rolls loot.
             Map01CampChests.Attach(this); // An iron chest in each enemy camp (Map01ItemCatalog).
             // Point 3's command post (sets up in Start); Map 1's story only, not the tutorial.
             if (quest != null && GetComponent<Map01C3Mission>() == null) gameObject.AddComponent<Map01C3Mission>();
             if (quest != null && GetComponent<Map01FieldSupplies>() == null) gameObject.AddComponent<Map01FieldSupplies>();
-            hp = Settings.playerHP; stamina = Settings.stamina;
+            hp = Settings.playerHP;
+            // Hunger and thirst run in Map 1 and its test copies, not in the tutorial.
+            Vitals = PlayerVitals.Attach(gameObject, Settings, gameObject.scene.name != TutorialDirector.SceneName);
+            Vitals.Controllable = () => IsInitialized && !Stopped && !ForestMenu.Visible && !InventoryOpen && !MapOpen && ModernPlayer != null;
+            // The river and the tidal flats are sea water: wading in them or standing at their edge fills a flask.
+            Vitals.NearWater = () => player != null && (IsWading || (shallowWater != null && shallowWater.TryGetSurface(player.position, out _))
+                || SurvivalWater.Near(player.position));
             Skills = player.GetComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             if (Skills == null) Skills = player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
             Skills.LevelChanged += OnSkillLevelChanged;
@@ -203,7 +212,7 @@ namespace ShadowVale.Map01
             {
                 // The bench works on through its queue while Nam walks off, so crafting does not hold him.
                 ModernPlayer.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
-                ModernPlayer.SprintAllowed = () => stamina > 2;
+                ModernPlayer.SprintAllowed = () => Stamina > 2;
             }
             if (ModernHealth != null)
             {
@@ -437,7 +446,7 @@ namespace ShadowVale.Map01
         public void AdvancePlaySeconds() { if (!Stopped) PlaySeconds += Time.deltaTime; }
         public void SetPlaySeconds(float value) => PlaySeconds = value;
         public void SetHealth(float value) => hp = value;
-        public void SetStamina(float value) => stamina = Mathf.Clamp(value, 0, Settings.stamina);
+        public void SetStamina(float value) => Vitals?.Model.SetStamina(value);
         public void RestoreHealthFromSave(float value)
         {
             hp = value;
@@ -502,7 +511,7 @@ namespace ShadowVale.Map01
         {
             if (ModernHealth != null) hp = ModernHealth.Current;
             AdvancePlaySeconds();
-            // restockAt is not saved, so a checkpoint load refills restockable points straight away.
+            // A loaded resource site continues its remaining refill delay.
             foreach (var point in Interactables) // Only these restock; the bushes need no look.
                 if (point.used && point.restockSeconds > 0 && Time.time >= point.restockAt) point.used = false;
             var kb = UnityEngine.InputSystem.Keyboard.current;

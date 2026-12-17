@@ -28,6 +28,8 @@ namespace ShadowVale.Map01
             public MapExplorationState exploration;
             public bool hasCharacterState;
             public float stamina,craftRemaining;
+            /// <summary>Breath, hunger and thirst; an older save has none (VitalsState.Upgrade fills it from stamina).</summary>
+            public VitalsState vitals;
             public string crafting;
             public GroundSnapshot[] ground;
             public Vector3 position;
@@ -303,12 +305,30 @@ namespace ShadowVale.Map01
             Changed?.Invoke();
         }
         public void Say(string text){message=text;messageUntil=Time.unscaledTime+5;}
+        private static bool UnfinishedTask(Map02ChapterState state)
+        {
+            if (state == null || state.finished) return false;
+            return !string.IsNullOrEmpty(state.activeTask) || !string.IsNullOrEmpty(state.carry) ||
+                state.taskProgress > 0 || state.workCount > 0 || state.coverClock > 0 || state.wireStage == 1 ||
+                state.counts?.Any(c => c != null && c.count > 0 && !state.Done(c.id)) == true ||
+                (state.dayOne?.stakeHits > 0 && !state.Done("D1_05")) ||
+                (state.scoutAmbushStarted && !state.Done("D2_04")) ||
+                (state.PatrolRouteActive && (state.patrolWarnings > 0 || state.night2InsideStore || state.night2HatchOpen ||
+                    state.night2EvacuationStarted || state.night2ChainCuePlayed));
+        }
+
+        private bool InBattle => Chapter != null && (Chapter.CoverFireActive ||
+            Chapter.Enemies.Any(e => e != null && e.isActiveAndEnabled && !e.Dead &&
+                (e.Alerted || Vector3.Distance(e.transform.position, Player.position) <= 18f)));
+
         public string SaveBlockReason()
         {
             if(!Ready)return "Đang bàn giao từ cảnh cập bến.";
             if(player.GetComponent<Map01NamActions>()?.Busy==true)return "Đợi băng bó xong hoặc di chuyển để hủy trước khi lưu.";
             if(health!=null&&health.IsDead)return "Không thể lưu khi Nam đã gục ngã.";
             if(dialogue.Active)return "Hãy kết thúc hoặc đóng hội thoại trước khi lưu.";
+            if (InBattle) return "Đang giao tranh hoặc có địch ở gần. Hãy tới nơi an toàn trước khi lưu.";
+            if (UnfinishedTask(Chapter?.State)) return "Đang làm nhiệm vụ. Hãy hoàn thành nhiệm vụ trước khi lưu.";
             if(Chapter!=null&&!Chapter.MaySave)return Chapter.SaveReason;
             if(!World.story.MaySave)return "Không thể lưu trong cảnh chuyển hoặc lúc nhiệm vụ thất bại.";
             if(combat!=null&&combat.IsReloading)return "Đợi nạp đạn xong trước khi lưu.";
@@ -323,18 +343,32 @@ namespace ShadowVale.Map01
             logisticsCredit+=earned;
             if(announce)Say($"Hoàn thành nhiệm vụ. +{earned} điểm hậu cần (còn {logisticsCredit}).");
         }
-        public Snapshot Capture(){CollectLogisticsRewards(true);SyncSkills();SyncBagFromTotals();return new Snapshot {
-            logisticsCredit=logisticsCredit,claimedLogisticsRewards=claimedLogisticsRewards.OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
-            hasCharacterState=Bag!=null,stamina=Stamina,bagLayout=Bag?.CaptureLayout(),exploration=Exploration?.Capture(),
-            rifleMagazine=combat?.MagazineRounds(WeaponKind.Rifle)??-1,pistolMagazine=combat?.MagazineRounds(WeaponKind.Pistol)??-1,sniperMagazine=combat?.MagazineRounds(WeaponKind.Sniper)??-1,
-            crafting=Bag?.CraftingId,craftRemaining=Bag?.CraftRemaining??0,ground=groundItems.Where(g=>g!=null).Select(g=>new GroundSnapshot{id=g.id,count=g.count,condition=g.condition,position=g.transform.position}).ToArray(),
-            rifleItemId=RifleItemId,
+        private void CapturePossessions(Snapshot data)
+        {
+            SyncBagFromTotals();
+            data.logisticsCredit = logisticsCredit;
+            data.claimedLogisticsRewards = claimedLogisticsRewards.OrderBy(id => id, StringComparer.Ordinal).ToArray();
+            data.bagLayout = Bag?.CaptureLayout();
+            data.crafting = Bag?.CraftingId;
+            data.craftRemaining = Bag?.CraftRemaining ?? 0;
+            data.stones = Stones;
+            data.inventory = CaptureCharacterItems();
+            data.ground = groundItems.Where(g => g != null).Select(g => new GroundSnapshot {
+                id = g.id, count = g.count, condition = g.condition, position = g.transform.position }).ToArray();
+            data.rifleItemId = RifleItemId;
+            data.equipped = combat != null ? (int)combat.EquippedKind : 0;
+            data.magazine = combat != null ? combat.RoundsInMagazine : 0;
+            data.rifleMagazine = combat?.MagazineRounds(WeaponKind.Rifle) ?? -1;
+            data.pistolMagazine = combat?.MagazineRounds(WeaponKind.Pistol) ?? -1;
+            data.sniperMagazine = combat?.MagazineRounds(WeaponKind.Sniper) ?? -1;
+        }
+
+        public Snapshot Capture(){CollectLogisticsRewards(true);SyncSkills();var data = new Snapshot {
+            hasCharacterState=Bag!=null,stamina=Stamina,vitals=Vitals?.Model.Capture(),exploration=Exploration?.Capture(),
             chapter=Chapter?.Capture(),world=JsonUtility.FromJson<Map02WorldState>(JsonUtility.ToJson(World)),position=Player.position,yaw=Player.eulerAngles.y,
-            health=health.Current,magazine=combat!=null?combat.RoundsInMagazine:0,equipped=combat!=null?(int)combat.EquippedKind:0,
-            attackCooldown=combat!=null?combat.AttackCooldownRemaining:0,playSeconds=PlaySeconds,stones=Stones,
-            inventory=CaptureCharacterItems(),
+            health=health.Current,attackCooldown=combat!=null?combat.AttackCooldownRemaining:0,playSeconds=PlaySeconds,
             skills=player.GetComponent<PlayerSkills>()?.Capture(),skillMission=player.GetComponent<PlayerSkills>()?.CaptureMission(),checkpoint=checkpoint,patrolCheckpoint=patrolCheckpoint,skillRunId=player.GetComponent<SkillCampaignPersistence>()?.RunId
-        };}
+        }; CapturePossessions(data); return data;}
         public static Snapshot Parse(string json)
         {
             var data=JsonUtility.FromJson<Snapshot>(json);
@@ -415,6 +449,7 @@ namespace ShadowVale.Map01
         public void StoreCheckpoint()
         {
             if(!Ready)return;
+            if (InBattle || UnfinishedTask(Chapter?.State)) { checkpointPending = false; return; }
             if(!CanSave()){checkpointPending=!World.story.failed&&(health==null||!health.IsDead);return;}
             checkpointPending=false;
             if(Chapter?.State.PatrolRouteActive!=true)patrolCheckpoint=null;var data=Capture();data.checkpoint=null;checkpoint=JsonUtility.ToJson(data);
@@ -422,13 +457,19 @@ namespace ShadowVale.Map01
         void TickPendingCheckpoint()
         {
             if(!checkpointPending)return;
-            if(World.story.failed||health!=null&&health.IsDead){checkpointPending=false;return;}
+            if(World.story.failed||health!=null&&health.IsDead||InBattle||UnfinishedTask(Chapter?.State)){checkpointPending=false;return;}
             if(CanSave())StoreCheckpoint();
         }
-        // A checkpoint is stored as each task closes, often mid-sprint or wounded: a retry gives back the bag as it was, but
-        // fresh legs and at least half health, so a retry is never a slower or weaker start than the fight that was lost.
-        public bool Retry(){if(string.IsNullOrEmpty(checkpoint))return false;var saved=checkpoint;Restore(Parse(saved));checkpoint=saved;SetPaused(false);
-            Stamina=CharacterSettings.stamina;if(health!=null&&health.Current<health.Max*.5f)health.RestoreHealth(health.Max*.5f);return true;}
+        public bool Retry()
+        {
+            if (string.IsNullOrEmpty(checkpoint)) return false;
+            // Restore overwrites the active anchor. Keep its original non-recursive payload for repeated retries.
+            var saved = checkpoint;
+            Restore(Parse(saved));
+            checkpoint = saved;
+            SetPaused(false);
+            return true;
+        }
         public bool SaveSlot(int slot,out string error)
         {
             error=SaveBlockReason();if(!string.IsNullOrEmpty(error))return false;
@@ -454,13 +495,82 @@ namespace ShadowVale.Map01
             catch(Exception e){Say("Không thể tải bản lưu nhanh: "+e.Message);}
         }
 
-        public bool AutoSaveOnExit(out string error)=>SaveSlot(ForestSaveSlots.AutoSlot,out error);
+        public bool AutoSaveOnExit(out string error)
+        {
+            if (CanSave()) return SaveSlot(ForestSaveSlots.AutoSlot, out error);
+            if (!Ready) { error = null; return true; }
+
+            // Exit must not try to save a failed world. Use the same checkpoint and
+            // recovery rules as Retry, without changing the current scene if writing fails.
+            error = null;
+            if (string.IsNullOrEmpty(checkpoint))
+            {
+                if (!World.story.failed && health?.IsDead != true) return true;
+                error = "Chưa có mốc nhiệm vụ hợp lệ để lưu. Hãy thử lại checkpoint.";
+                return false;
+            }
+            try
+            {
+                var retry = World.story.failed && Chapter?.NightPatrolFailureActive == true && !string.IsNullOrEmpty(patrolCheckpoint)
+                    ? patrolCheckpoint : checkpoint;
+                var saved = Parse(retry);
+                if (saved.world.story.failed || saved.health <= 0 || !string.IsNullOrEmpty(saved.checkpoint))
+                    throw new InvalidDataException("Mốc nhiệm vụ không hợp lệ.");
+                var career = player.GetComponent<SkillCampaignPersistence>();
+                if (career != null && !career.TryFlush(out error)) return false;
+                saved.checkpoint = retry;
+                var payload = JsonUtility.ToJson(saved);
+                Parse(payload);
+                ForestSaveSlots.Write(ForestSaveSlots.AutoSlot, new ForestSaveSlots.Entry
+                {
+                    sceneName = "Map 2", savedAt = DateTime.UtcNow.ToString("o"),
+                    playSeconds = saved.playSeconds, location = saved.chapter?.Objective ?? saved.world.Objective,
+                    checkpoint = payload
+                });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = "Không thể lưu mốc nhiệm vụ Map 2. " + ex.Message;
+                return false;
+            }
+        }
+        // A legacy save can contain a partial objective as both its visible state and its retry anchor.
+        static bool SafeBoundary(Snapshot saved) =>
+            saved.health > 0 && !saved.world.story.failed && !UnfinishedTask(saved.chapter) &&
+            !(saved.chapter?.enemies?.Any(e => e.health > 0 && Vector3.Distance(e.position, saved.position) <= 18f) ?? false);
+
+        static Snapshot ResolveSavedGame(string json)
+        {
+            var data = Parse(json);
+            Snapshot safe = null;
+            string anchor = null;
+            foreach (var candidate in new[] { data.checkpoint, data.patrolCheckpoint })
+            {
+                if (string.IsNullOrEmpty(candidate)) continue;
+                var saved = Parse(candidate);
+                if (!string.IsNullOrEmpty(saved.checkpoint) || !SafeBoundary(saved)) continue;
+                safe = saved;
+                anchor = candidate;
+                break;
+            }
+            if (!SafeBoundary(data))
+            {
+                if (safe == null) throw new InvalidDataException("Ô lưu cũ không có mốc an toàn. Hãy chọn một ô lưu khác.");
+                data = safe;
+            }
+            // A safe old save without a usable embedded checkpoint becomes its own non-recursive anchor.
+            data.checkpoint = null;
+            data.checkpoint = anchor ?? JsonUtility.ToJson(data);
+            return data;
+        }
+
         public static void BeginGame(ForestSaveSlots.Entry entry)
         {
             if(entry==null||entry.sceneName!="Map 2")throw new InvalidDataException("Bản lưu không thuộc Map 2.");
             foreach(var career in FindObjectsByType<SkillCampaignPersistence>(FindObjectsSortMode.None))
                 if(!career.TryFlush(out var error))throw new IOException(error);
-            pending=Parse(entry.checkpoint);Time.timeScale=1;SceneManager.LoadScene("Map 2");
+            pending=ResolveSavedGame(entry.checkpoint);Time.timeScale=1;SceneManager.LoadScene("Map 2");
         }
         void OnDestroy(){DestroySkills();DestroyCharacter();voice?.Stop();if(hudChart!=null)Destroy(hudChart);if(hudDisc!=null)Destroy(hudDisc);if(hudMiniChart!=null)Destroy(hudMiniChart);if(hudArrow!=null)Destroy(hudArrow);if(hudGoal!=null)Destroy(hudGoal);if(hudHealth!=null)Destroy(hudHealth);Time.timeScale=1;}
         void OnGUI()

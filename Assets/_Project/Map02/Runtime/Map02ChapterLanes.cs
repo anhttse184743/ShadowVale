@@ -57,7 +57,8 @@ namespace ShadowVale.Map01
             foreach(var e in Enemies)
             {
                 if(e==null||!e.Dead||e.Looted||Vector3.Distance(e.transform.position,Mission.Player.position)>1.8f)continue;
-                int rounds=DropFor(e.id);e.Looted=true;
+                if (State.collectedDrops?.Contains(e.id) == true) { e.Looted = true; continue; }
+                int rounds=DropFor(e.id);e.Looted=true;State.RememberDrop(e.id);
                 Mission.Inventory[Mission.RifleAmmo]=Inventory(Mission.RifleAmmo)+rounds;Mission.Say($"Nhặt {rounds} viên đạn.");
             }
             if(ammoHinted||State.Done("N3_WOUND"))return;

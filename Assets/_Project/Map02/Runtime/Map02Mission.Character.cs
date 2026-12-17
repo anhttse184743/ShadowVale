@@ -21,7 +21,9 @@ namespace ShadowVale.Map01
         public ForestSettings CharacterSettings {get;private set;}
         public ForestBundle CharacterContent {get;private set;}
         public Camera GameCamera=>cameraRig!=null?cameraRig.GetComponent<Camera>():Camera.main;
-        public float Stamina {get;private set;}
+        public float Stamina=>Vitals!=null?Vitals.Model.Stamina:CharacterSettings?.stamina??0;
+        /// <summary>Breath, hunger and thirst (PlayerVitals), shared with Map 1 and carried over from it.</summary>
+        public PlayerVitals Vitals {get;private set;}
         public bool CharacterGearLocked=>!string.IsNullOrEmpty(Chapter?.State.carry)||Chapter?.CompanionLocksGear==true||Chapter?.DayActivityActive==true||Chapter?.MovementLocked==true;
         bool CharacterAttacksAllowed=>Chapter?.NightPatrolScriptedApproach!=true;
         public bool CharacterCanHeal=>!CharacterGearLocked||Chapter?.ScoutEscortActive==true;
@@ -44,14 +46,18 @@ namespace ShadowVale.Map01
         {
             var data=Resources.Load<CharacterHudData>("Hud/CharacterHudData");
             if(data==null||data.balance==null||data.content==null)throw new InvalidOperationException("Missing shared character HUD data.");
-            CharacterSettings=JsonUtility.FromJson<ForestSettings>(data.balance.text);
+            CharacterSettings=PublishedContent.ApplySurvival(JsonUtility.FromJson<ForestSettings>(data.balance.text));
             CharacterContent=PublishedContent.Apply(JsonUtility.FromJson<ForestBundle>(data.content.text));
             // Night 3's waves are squads like Map 1's: Map 2's baked tactical graph (Resources/TacticalGraphs/Map 2) and the
             // squad coordinator, which plans each wave with the session's solver.
             TacticalGraphHost.Attach(gameObject,~0,null);
             // Day 2's bridge ambush comes one soldier at a time (Tài's pacing, kept): a squad of one is planned too.
             SquadCoordinator.Attach(gameObject,CoordinationSettings.ForScene(gameObject.scene.name)).Settings.MinGroupAgents=1;
-            Stamina=arrival?.CharacterBag!=null?arrival.CharacterStamina:CharacterSettings.stamina;
+            Vitals=PlayerVitals.Attach(gameObject,CharacterSettings,true);
+            // From Map 1 he arrives as he left it: out of breath, hungry or thirsty as he was on the boat.
+            if(arrival?.CharacterBag!=null)Vitals.Model.Restore(VitalsState.Upgrade(arrival.CharacterVitals,arrival.CharacterStamina));
+            Vitals.Controllable=()=>Ready&&!InputBlocked&&Player!=null;
+            Vitals.NearWater=()=>Player!=null&&SurvivalWater.Near(Player.position);
             Exploration=new MapExploration(Rect.MinMaxRect(-Map02Navigation.HalfSize,-Map02Navigation.HalfSize,Map02Navigation.HalfSize,Map02Navigation.HalfSize));
             Bag=gameObject.AddComponent<Map01Inventory>();
             var skills=player.GetComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();if(skills==null)player.gameObject.AddComponent<ShadowVale.Gameplay.Skills.PlayerSkills>();
@@ -81,7 +87,8 @@ namespace ShadowVale.Map01
             combat.Attacked+=CharacterAttack;
             player.SprintAllowed=()=>CharacterCanSprint;
             var bench=new GameObject("Map 2 shared workbench access");bench.transform.SetParent(transform);
-            bench.transform.position=Chapter.Sites["store"].position;
+            // By the straw cart (Map02ChapterWorkbench), or where the cart will stand if it is not set out yet.
+            bench.transform.position=Chapter.Workbench!=null?Chapter.Workbench.position:Chapter.Sites["store"].position;
             var point=bench.AddComponent<ForestPoint>();point.kind=ForestPointKind.Workbench;point.label="Bàn chế tạo / sửa súng";CharacterWorkpoints.Add(point);
         }
         void CharacterAttack(WeaponKind kind,Vector3 at)
@@ -149,9 +156,9 @@ namespace ShadowVale.Map01
             SyncBagFromTotals();
             if(brokenGun!=null)SwapToSpareGun();
             if(Exploration.Reveal(Player.position,14))RefreshExplorationTexture();
+            TickSurvivalPlaces();
             if(InputBlocked)return;
-            bool running=player.IsSprinting&&player.IsMoving;
-            Stamina=Mathf.Clamp(Stamina+(running?-CharacterSettings.staminaDrain:CharacterSettings.staminaRecovery)*Time.deltaTime,0,CharacterSettings.stamina);
+            // Breath, hunger and thirst tick in PlayerVitals (shared with Map 1).
             var kb=Keyboard.current;if(kb==null)return;
             if(Bag.ThrowableEquipped&&!CharacterGearLocked)
             {if(kb.digit1Key.wasPressedThisFrame)Bag.OnSlotKey(0);else if(kb.digit2Key.wasPressedThisFrame)Bag.OnSlotKey(1);else if(kb.digit3Key.wasPressedThisFrame)Bag.OnSlotKey(2);else if(kb.digit4Key.wasPressedThisFrame)Bag.OnSlotKey(3);}
@@ -171,12 +178,14 @@ namespace ShadowVale.Map01
                 if(PickupCharacterItem(item)&&!CharacterGearLocked)Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true);
                 return;
             }
-            if(!CharacterGearLocked&&Bag.NearWorkbench())SetCharacterPanel(4);
+            if(TryTakeSupplies()||TryPickGreens())return;
+            if(!CharacterGearLocked&&Bag.NearWorkbench()){SetCharacterPanel(4);return;}
+            Bag.TryFillFlask(true);   // the river runs in from the sea: an empty flask comes up with salt water
         }
         void RestoreCharacter(Snapshot data)
         {
             if(Bag==null)return;
-            Stamina=data.hasCharacterState?Mathf.Clamp(data.stamina,0,CharacterSettings.stamina):CharacterSettings.stamina;
+            Vitals.Model.Restore(data.hasCharacterState?VitalsState.Upgrade(data.vitals,data.stamina):new VitalsState());
             var layout=data.bagLayout;
             // rifleItemId remains authoritative for old saves and existing weapon-switch callers.
             if(layout!=null&&(layout.primary=="rifle_standard"||layout.primary==Map01M16.Id)&&layout.primary!=RifleItemId)

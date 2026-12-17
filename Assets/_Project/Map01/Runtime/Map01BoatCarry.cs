@@ -32,7 +32,8 @@ namespace ShadowVale.Map01 {
    barrel=flat=Vector3.zero;barrel[along]=gun.InverseTransformPoint(body.GetComponent<Map01Rifle>().weapon.Muzzle.position)[along]>=centre[along]?1:-1;flat[across]=1;
    if(along==across){barrel=Vector3.forward;flat=Vector3.right;}
    var go=new GameObject("Boat rifle canvas strap");go.transform.SetParent(actor.transform,false);strap=go.AddComponent<LineRenderer>();strap.positionCount=3;strap.widthMultiplier=.022f;strap.useWorldSpace=true;
-   strapMaterial=new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));strapMaterial.color=new Color(.15f,.13f,.08f);strap.sharedMaterial=strapMaterial;strap.enabled=false;
+   // URP/Lit is in the build; Simple Lit is stripped from the player and Shader.Find would return null.
+   strapMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit"));strapMaterial.color=new Color(.15f,.13f,.08f);strap.sharedMaterial=strapMaterial;strap.enabled=false;
   }
   void OwnGuns(){
    foreach(var w in root.GetComponentsInChildren<Weapon>(true))if(w.IsGun){

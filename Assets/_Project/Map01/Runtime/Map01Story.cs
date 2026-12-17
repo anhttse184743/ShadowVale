@@ -94,6 +94,39 @@ namespace ShadowVale.Map01
             if(Layout==null)return;Layout.Present(Progress.supplies,Progress.radioDisabled);
             if(Layout.sabotage!=null){Layout.sabotage.Present(Progress.radioDisabled,Progress.powerDisabled);if(Progress.radioDisabled&&Layout.radioDisabled!=null)Layout.radioDisabled.SetActive(false);}
             if(Layout.supplyProps!=null)Layout.supplyProps.Present(Progress.doorUnlocked,Progress.chestUnlocked,Progress.supplies,Progress.suppliesDelivered,mission!=null?mission.player:null);
+            RefreshWarehousePath();
+        }
+
+        // The baked mesh ends on either side of the threshold in Map 1. A disabled
+        // door obstacle alone cannot reconnect the two walkable surfaces.
+        NavMeshLinkInstance warehousePath;
+        void RemoveWarehousePath()
+        {
+            if(NavMesh.IsLinkValid(warehousePath)) NavMesh.RemoveLink(warehousePath);
+            warehousePath=default;
+        }
+        void OnDestroy() => RemoveWarehousePath();
+        void RefreshWarehousePath()
+        {
+            var props=Layout.supplyProps;
+            if(!Progress.doorUnlocked || props==null || !props.isActiveAndEnabled ||
+               (props.doorCollider!=null && props.doorCollider.enabled) ||
+               (props.doorObstacle!=null && props.doorObstacle.enabled))
+            {
+                RemoveWarehousePath();
+                return;
+            }
+            if(NavMesh.IsLinkValid(warehousePath) || Layout.doorApproach==null || Layout.chestApproach==null) return;
+            if(!NavMesh.SamplePosition(Layout.doorApproach.position,out var outside,.35f,NavMesh.AllAreas) ||
+               !NavMesh.SamplePosition(Layout.chestApproach.position,out var inside,.35f,NavMesh.AllAreas)) return;
+            if(Vector3.Distance(outside.position,inside.position)>2.5f ||
+               Mathf.Abs(outside.position.y-inside.position.y)>.3f ||
+               CompletePath(outside.position,inside.position)) return;
+            warehousePath=NavMesh.AddLink(new NavMeshLinkData {
+                startPosition=outside.position, endPosition=inside.position, bidirectional=true,
+                width=0f, costModifier=-1f, agentTypeID=0, area=0
+            },Vector3.zero,Quaternion.identity);
+            if(NavMesh.IsLinkValid(warehousePath)) NavMesh.SetLinkOwner(warehousePath,this);
         }
         bool Near(Transform t,float range)=>t!=null&&Vector3.Distance(mission.player.position,t.position)<=range;
         bool At(Transform t)=>Layout!=null&&Near(t,Layout.interactionRange);
@@ -155,7 +188,7 @@ namespace ShadowVale.Map01
             Prompt=null;if(!mission.IsInitialized||mission.Stopped||mission.InventoryOpen||mission.MapOpen||Layout==null)return;
             if(checkpointPending&&!Map01NamActions.For(mission).Busy)Checkpoint();
             var inventory=GetComponent<Map01Inventory>();
-            if(!Progress.keyCollected&&inventory.Count(KeyItem)>0){Progress.keyCollected=true;Checkpoint();}
+            if(!Progress.keyCollected&&inventory.Count(KeyItem)>0){Progress.keyCollected=true;}
             if(CanBrief&&Near(Commander,mission.Settings.interactRange))Prompt="[E] Nói chuyện với chỉ huy";
             else if(CanDeliver&&Near(Commander,mission.Settings.interactRange))Prompt="[E] Bàn giao túi tiếp tế — nhận lệnh điểm 2";
             else if(RadioReport)Prompt=SafeToReport?"[E] Liên lạc chỉ huy qua bộ đàm":$"Thoát giao tranh rồi liên lạc chỉ huy · còn {Hunters} lính truy lùng";
@@ -188,7 +221,7 @@ namespace ShadowVale.Map01
                     if(RemainingGuards(1)>0||!Progress.keyCollected){mission.Say(Prompt??Objective,4);return true;}
                     Progress.doorUnlocked=true;if(GetComponent<Map01Inventory>().Count(KeyItem)>0)GetComponent<Map01Inventory>().Spend(KeyItem,1);
                     Map01OperationAudio.Play("door_open",Layout.doorApproach.position);
-                    RefreshProps();mission.Say("Cửa kho đã mở. Hòm tiếp tế bên trong vẫn khóa mã — tới gần và nhấn E.",6);Checkpoint();return true;
+                    RefreshProps();mission.Say("Cửa kho đã mở. Hòm tiếp tế bên trong vẫn khóa mã — tới gần và nhấn E.",6);return true;
                 }
                 if(Progress.doorUnlocked&&At(Layout.chestApproach)){
                     if(RemainingGuards(1)>0||!SafeToReport){mission.Say("Dọn nhóm bảo vệ và thoát giao tranh trước khi mở hòm.",4);return true;}
@@ -218,7 +251,7 @@ namespace ShadowVale.Map01
         void Report()
         {
             if(dialogue.IsPlaying)return; // Already on the radio (the call after the officer falls starts by itself).
-            if(quest.Stage==4)dialogue.Begin(Map01OperationLines.SupplyReport,()=>{Progress.supplyReported=true;Checkpoint();},"Mang hàng về hầm",true);
+            if(quest.Stage==4)dialogue.Begin(Map01OperationLines.SupplyReport,()=>{Progress.supplyReported=true;},"Mang hàng về hầm",true);
             else if(quest.Stage==6)dialogue.Begin(Map01OperationLines.RadioReport,()=>{quest.BeginCommanderOrder();Checkpoint();},"Tới điểm 3",true);
             else if(quest.Stage==8)dialogue.Begin(Map01OperationLines.RetreatReport,()=>{Progress.retreatReported=true;quest.CompleteBossDefeat(false);Checkpoint();},"Rút ra bến",true);
         }
@@ -240,7 +273,7 @@ namespace ShadowVale.Map01
                 ?(Layout.radioRightContact.position+Layout.radioLeftContact.position)*.5f:Layout.radio.position+Vector3.up*.8f;
             if(!puzzleUI.Begin(mission,null,puzzle,focus,result=>{
                 Progress.circuitRotations=(int[])puzzle.Rotations.Clone();Progress.circuitRound=puzzle.Round;Operating=false;
-                if(result==Map01OperationResult.Success){Progress.radioDisabled=true;mission.Say("Đài đã hỏng. Phá tiếp bộ nguồn cạnh trạm trước khi báo cáo chỉ huy.",6);Map01OperationAudio.Play("radio_off",Layout.radio.position);RefreshProps();Checkpoint();}
+                if(result==Map01OperationResult.Success){Progress.radioDisabled=true;mission.Say("Đài đã hỏng. Phá tiếp bộ nguồn cạnh trạm trước khi báo cáo chỉ huy.",6);Map01OperationAudio.Play("radio_off",Layout.radio.position);RefreshProps();}
                 else if(result==Map01OperationResult.Failure){
                     Progress.circuitSeed=0;Progress.circuitRound=0;Progress.circuitRotations=null;
                     if(!Progress.radioResponseCalled)CallRadioResponse("Chuông báo động đã bật! Có quân đang tới kiểm tra trạm đài.");
@@ -255,7 +288,7 @@ namespace ShadowVale.Map01
             if(!puzzleUI.Begin(mission,null,null,focus,result=>{
                 Operating=false;Progress.powerStep=puzzle.Step;
                 if(result==Map01OperationResult.Success){
-                    Progress.powerDisabled=true;Map01OperationAudio.Play("radio_off",focus,.7f);RefreshProps();quest.RadioDisabled();Checkpoint();
+                    Progress.powerDisabled=true;Map01OperationAudio.Play("radio_off",focus,.7f);RefreshProps();quest.RadioDisabled();
                 }else if(result==Map01OperationResult.Failure){Progress.powerSeed=0;Progress.powerStep=0;mission.Say("Chưa phá được bộ nguồn. Có thể thử lại [E].",4);}
             },puzzle))Operating=false;
         }
@@ -265,7 +298,7 @@ namespace ShadowVale.Map01
             // The solved lock is the complete interaction: quest cargo goes straight into the bag.
             Progress.supplies=true;
             var bag=GetComponent<Map01Inventory>();if(bag.Count(CargoItem)==0)bag.Add(CargoItem,1);
-            quest.SuppliesRecovered();RefreshProps();Checkpoint();
+            quest.SuppliesRecovered();RefreshProps();
         }
         IEnumerator Deliver()
         {
@@ -305,7 +338,7 @@ namespace ShadowVale.Map01
             Progress.commanderAreaReached=true;confirmTime=0;
             dialogue.Begin(Progress.commanderKilled?Map01OperationLines.EarlyCommanderReport:Map01OperationLines.CommanderReport,()=>{
                 Progress.commanderConfirmed=Progress.commanderReported=true;
-                if(!Progress.commanderKilled)DiscoverCommander();else quest.TryCompleteCommanderObjective();Checkpoint();
+                if(!Progress.commanderKilled)DiscoverCommander();else quest.TryCompleteCommanderObjective();
             },"Tiếp tục",true);
         }
         public static bool CampObservationQualifies(float distance,float angle,bool binoculars,bool still)=>binoculars&&still&&distance>=18&&distance<=120&&angle<=35;

@@ -26,7 +26,12 @@
     { "id": "scope_lens",    "display_name": "Scope Lens",      "category": "material",   "stack_max": 64,  "weight": 0.1 },
     { "id": "smoke_bomb",    "display_name": "Smoke Bomb",      "category": "consumable", "stack_max": 64,  "weight": 0.4 },
     { "id": "grenade_f1",    "display_name": "F1 Grenade",      "category": "consumable", "stack_max": 64,  "weight": 0.6 },
-    { "id": "gunpowder",     "display_name": "Gunpowder",       "category": "material",   "stack_max": 64,  "weight": 0.1 }
+    { "id": "gunpowder",     "display_name": "Gunpowder",       "category": "material",   "stack_max": 64,  "weight": 0.1 },
+    { "id": "ration_dry",    "display_name": "Dry Ration",      "category": "consumable", "stack_max": 64,  "weight": 0.25 },
+    { "id": "wild_greens",   "display_name": "Wild Greens",     "category": "consumable", "stack_max": 64,  "weight": 0.1 },
+    { "id": "water_flask",   "display_name": "Empty Flask",     "category": "material",   "stack_max": 64,   "weight": 0.3 },
+    { "id": "water_flask_salt",  "display_name": "Flask of Salt Water",  "category": "consumable", "stack_max": 64, "weight": 1.0 },
+    { "id": "water_flask_fresh", "display_name": "Flask of Fresh Water", "category": "consumable", "stack_max": 64, "weight": 1.0 }
   ],
   "weapons": [
     { "id": "rifle_standard",  "display_name": "Service Rifle",   "class": "rifle",   "damage": 24.0, "fire_rate": 6.5,  "range": 40.0, "ammo_type": "ammo_rifle",   "magazine_size": 30, "reload_seconds": 2.4, "durability_max": 100, "durability_per_shot": 0.35, "noise_radius": 18.0, "suppressed": false },
@@ -83,7 +88,9 @@
     { "id": "craft_smoke_bomb",   "output_item_id": "smoke_bomb",   "output_count": 1, "required_skill": "engineering", "required_skill_level": 1, "craft_seconds": 4.0, "field_seconds": 6, "field_max_batch": 1,
       "inputs": [ { "item_id": "smoke_module", "count": 1 }, { "item_id": "cloth", "count": 1 } ] },
     { "id": "craft_grenade_f1",   "output_item_id": "grenade_f1",   "output_count": 1, "required_skill": "engineering", "required_skill_level": 1, "craft_seconds": 6.0,
-      "inputs": [ { "item_id": "blast_charge", "count": 1 }, { "item_id": "fuse_module", "count": 1 }, { "item_id": "scrap_metal", "count": 1 } ] }
+      "inputs": [ { "item_id": "blast_charge", "count": 1 }, { "item_id": "fuse_module", "count": 1 }, { "item_id": "scrap_metal", "count": 1 } ] },
+    { "id": "craft_fresh_water", "output_item_id": "water_flask_fresh", "output_count": 1, "craft_seconds": 5.0, "field_seconds": 8.0, "field_max_batch": 3,
+      "inputs": [ { "item_id": "water_flask_salt", "count": 1 } ] }
   ],
   "quests": [
     { "id": "quest_docks_recon", "title": "Eyes on the Docks", "description": "Reach the crane overlook without raising the alarm and get out.", "giver_npc_id": "npc_quartermaster", "map_id": "map01_docks",
@@ -130,5 +137,11 @@
     "weight_cover": 0.5,
     "weight_distance": 0.1,
     "vision_hops": 2
-  }
+  },
+  "consumables": [
+    { "id": "ration_dry",        "restore_hunger": 35, "restore_thirst": -5 },
+    { "id": "wild_greens",       "restore_hunger": 10, "restore_thirst": 8 },
+    { "id": "water_flask_salt",  "restore_hunger": 0,  "restore_thirst": 15, "returns_item": "water_flask", "thirst_drain_multiplier": 2, "effect_seconds": 120 },
+    { "id": "water_flask_fresh", "restore_hunger": 0,  "restore_thirst": 45, "returns_item": "water_flask" }
+  ]
 }

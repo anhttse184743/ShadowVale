@@ -51,12 +51,22 @@ namespace ShadowVale.Map01
         public bool patrolWarningHidden;
         public Vector3 patrolFocusDirection;
         public int night2GuidanceStage;
+        /// <summary>The day or night (phase) whose supplies Nam last took from the bench by the straw cart; -1 none yet.
+        /// One lot a phase, never saved up.</summary>
+        public int supplyPhase=-1;
         public bool night2ChainCuePlayed;
         public bool night2HatchOpen,night2InsideStore;
         public bool night2ReachedStore;
         public bool night2ObservationCheckpointReached;
         public bool night2StoreLootInitialized;
         public int night2StoreLootOrder,night2StoreLootMask;
+        // A defeated unit may not be part of the checkpoint's wave yet.
+        public List<string> collectedDrops = new List<string>();
+        public void RememberDrop(string id)
+        {
+            collectedDrops ??= new List<string>();
+            if (!string.IsNullOrEmpty(id) && !collectedDrops.Contains(id)) collectedDrops.Add(id);
+        }
         public int StoreLootKind(int box)
         {
             if(box<0||box>=3)throw new System.ArgumentOutOfRangeException(nameof(box));

@@ -224,8 +224,10 @@ namespace ShadowVale.Map01
             }
             if (HasGameplay) {
                 if (index == PauseLabels.Length - 1) {
-                    Ask(tutorial == null ? "Tự động lưu và về menu chính?" :
-                        "Về menu chính? Tiến trình hướng dẫn không được lưu.", GoToTitle);
+                    string prompt = tutorial != null ? "Về menu chính? Tiến trình hướng dẫn không được lưu."
+                        : CanSaveSession() ? "Tự động lưu và về menu chính?"
+                        : "Về menu? Bạn sẽ chơi lại từ mốc an toàn. Tiến trình đang làm dở sẽ mất.";
+                    Ask(prompt, GoToTitle);
                     return;
                 }
                 switch (index) {
