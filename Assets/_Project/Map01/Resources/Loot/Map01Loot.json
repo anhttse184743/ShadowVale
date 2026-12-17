@@ -247,7 +247,15 @@
       { "item": "ration_dry", "tier": 5, "weight": 1, "min": 1, "max": 1 },
       { "item": "water_flask_fresh", "tier": 5, "weight": 1, "min": 1, "max": 1 },
       { "item": "water_flask", "tier": 5, "weight": 1, "min": 1, "max": 1 },
-      { "item": "smoke_bomb", "tier": 5, "weight": 1, "min": 1, "max": 1 } ] }
+      { "item": "smoke_bomb", "tier": 5, "weight": 1, "min": 1, "max": 1 } ] },
+    { "code": "lt_m2_phase_supply", "name": "Vật tư Map 2 mỗi ngày/đêm", "rollsMin": 1, "rollsMax": 2, "entries": [
+      { "item": "ration_dry", "tier": 5, "weight": 1, "min": 1, "max": 1 },
+      { "item": "water_flask_fresh", "tier": 5, "weight": 1, "min": 1, "max": 1 },
+      { "item": "ration_dry", "tier": 1, "weight": 35, "min": 1, "max": 1 },
+      { "item": "water_flask_fresh", "tier": 1, "weight": 30, "min": 1, "max": 1 },
+      { "item": "wild_greens", "tier": 1, "weight": 20, "min": 1, "max": 3 },
+      { "item": "water_flask", "tier": 1, "weight": 10, "min": 1, "max": 1 },
+      { "item": "medkit_small", "tier": 1, "weight": 5, "min": 1, "max": 1 } ] }
   ],
   "containers": [
     { "tag": "c3_field_ak_v1", "lootTable": "lt_c3_field_ak" },
@@ -259,6 +267,7 @@
     { "tag": "c3_mosin_cache", "lootTable": "lt_m1_mosin_cache" },
     { "tag": "base_start_crate", "lootTable": "lt_m1_base_start" },
     { "tag": "base_requisition", "lootTable": "lt_m1_base_stock" },
-    { "tag": "supply_delivery_reward", "lootTable": "lt_m1_supply_reward" }
+    { "tag": "supply_delivery_reward", "lootTable": "lt_m1_supply_reward" },
+    { "tag": "m2_phase_supply", "lootTable": "lt_m2_phase_supply" }
   ]
 }

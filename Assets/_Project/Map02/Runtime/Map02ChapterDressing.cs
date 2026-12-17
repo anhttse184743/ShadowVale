@@ -139,6 +139,7 @@ namespace ShadowVale.Map01
                 if(NavMesh.SamplePosition(at,out var ground,1.5f,NavMesh.AllAreas))at=ground.position;
                 StrawCart=Instantiate(Layout.strawCartArt,at,Quaternion.Euler(0,90,0),root.transform);StrawCart.name="Straw cart by the store";
                 Physics.SyncTransforms();
+                PlaceWorkbench();   // Map02ChapterWorkbench: the crafting bench and the supplies, beside the cart
             }
             turn=StrawCart.transform.rotation;var ray=new Ray(StrawCart.transform.position+Vector3.up*4,Vector3.down);float best=float.PositiveInfinity;
             foreach(var c in StrawCart.GetComponentsInChildren<Collider>())if(c.Raycast(ray,out var hit,6)&&hit.distance<best){best=hit.distance;top=hit.point;}

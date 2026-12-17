@@ -87,7 +87,8 @@ namespace ShadowVale.Map01
             combat.Attacked+=CharacterAttack;
             player.SprintAllowed=()=>CharacterCanSprint;
             var bench=new GameObject("Map 2 shared workbench access");bench.transform.SetParent(transform);
-            bench.transform.position=Chapter.Sites["store"].position;
+            // By the straw cart (Map02ChapterWorkbench), or where the cart will stand if it is not set out yet.
+            bench.transform.position=Chapter.Workbench!=null?Chapter.Workbench.position:Chapter.Sites["store"].position;
             var point=bench.AddComponent<ForestPoint>();point.kind=ForestPointKind.Workbench;point.label="Bàn chế tạo / sửa súng";CharacterWorkpoints.Add(point);
         }
         void CharacterAttack(WeaponKind kind,Vector3 at)
@@ -155,6 +156,7 @@ namespace ShadowVale.Map01
             SyncBagFromTotals();
             if(brokenGun!=null)SwapToSpareGun();
             if(Exploration.Reveal(Player.position,14))RefreshExplorationTexture();
+            TickSurvivalPlaces();
             if(InputBlocked)return;
             // Breath, hunger and thirst tick in PlayerVitals (shared with Map 1).
             var kb=Keyboard.current;if(kb==null)return;
@@ -176,6 +178,7 @@ namespace ShadowVale.Map01
                 if(PickupCharacterItem(item)&&!CharacterGearLocked)Map01NamActions.For(CharacterHudSession.For(gameObject))?.Play(Map01NamActions.PickUp,288f/30f/2.4f,true);
                 return;
             }
+            if(TryTakeSupplies()||TryPickGreens())return;
             if(!CharacterGearLocked&&Bag.NearWorkbench()){SetCharacterPanel(4);return;}
             Bag.TryFillFlask(true);   // the river runs in from the sea: an empty flask comes up with salt water
         }
