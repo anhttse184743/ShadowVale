@@ -40,12 +40,14 @@ namespace ShadowVale.Map01
 
             // Skills before InitializeSkills reads them: the same career run, the same levels.
             var skills=villageNam.GetComponent<PlayerSkills>();if(skills==null)skills=villageNam.gameObject.AddComponent<PlayerSkills>();
-            if(carried.skills!=null)skills.Restore(carried.skills);
             if(!string.IsNullOrEmpty(carried.skillRun))
             {
                 var career=villageNam.GetComponent<SkillCampaignPersistence>();if(career==null)career=villageNam.gameObject.AddComponent<SkillCampaignPersistence>();
-                if(string.IsNullOrEmpty(career.RunId)){career.Initialize(carried.skillRun);career.Restore(skills.Capture(),null);}
+                // Initialize resets the destination's XP. Restore the boat snapshot afterwards.
+                career.Initialize(carried.skillRun);
+                career.Restore(carried.skills,null);
             }
+            else if(carried.skills!=null)skills.Restore(carried.skills);
             return villageNam;
         }
         /// <summary>After the character is set up: the health and magazines he arrived with.</summary>

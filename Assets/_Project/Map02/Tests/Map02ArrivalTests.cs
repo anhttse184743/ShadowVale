@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using ShadowVale.Gameplay.Combat;
 using ShadowVale.Gameplay.Player;
+using ShadowVale.Gameplay.Skills;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 namespace ShadowVale.Map01.Tests {
@@ -43,6 +44,14 @@ Assert.AreEqual(Map01Quest.ExtractionStage,quest.Stage);Assert.IsFalse(mission.C
 var extraction=mission.GetComponentInChildren<Map01Extraction>();extraction.autoContinueToMap2=true;
 yield return WaitGameSeconds(.3f);Assert.IsTrue(extraction.Prepared);
 foreach(var enemy in mission.Enemies)enemy.GetComponent<Health>().TakeDamage(99999,enemy.transform.position,null);
+// Keep both rifles so the spare appears before the equipped gun in the item totals.
+var bag=mission.GetComponent<Map01Inventory>();
+bag.Add(Map01M16.Id,1);
+string primary=gameViewOnly?Map01M16.Id:"rifle_standard";
+Assert.IsTrue(bag.EquipItem(primary));
+mission.Skills.Restore(new SkillProgress{shooting=137,stealth=83,engineering=52});
+var run=mission.player.GetComponent<SkillCampaignPersistence>().RunId;
+Assert.IsNotEmpty(run);
 mission.ModernHealth.RestoreHealth(72);mission.ModernCombat.RestoreMagazine(17);
 var cc=mission.player.GetComponent<CharacterController>();cc.enabled=false;mission.player.position=extraction.approach;cc.enabled=true;
 var camera=mission.gameCamera;var hull=extraction.BoatRoot.GetComponentsInChildren<MeshRenderer>().Single(r=>r.name=="Moored wooden sampan");
@@ -86,6 +95,15 @@ Assert.NotNull(session);Assert.IsTrue(session.Ready);Assert.Greater(session.Avai
 // The village's own Nam takes over from the boat's and is handed what he carried (26/11/2026).
 Assert.IsTrue(session.PlaysVillageNam);Assert.AreNotSame(arrival.Passengers[0],session.Player);Assert.IsFalse(arrival.Passengers[0].gameObject.activeInHierarchy);
 Assert.AreEqual(72,session.Player.GetComponent<Health>().Current);Assert.AreEqual(17,session.Player.GetComponent<PlayerCombat>().RoundsInMagazine);
+Assert.AreEqual(primary,session.Bag.SlotItem(Map01Inventory.Slot.Primary));
+var rifle=session.Player.GetComponent<PlayerCombat>().WeaponFor(WeaponKind.Rifle);
+Assert.AreEqual(primary,rifle.GetComponent<Map01RifleVisual>().ItemId);
+Assert.AreEqual(session.Bag.PrimaryAmmo,session.RifleAmmo);
+Assert.AreEqual(run,session.Player.GetComponent<SkillCampaignPersistence>().RunId);
+var xp=session.Skills.Capture();
+Assert.AreEqual(137,xp.shooting);
+Assert.AreEqual(83,xp.stealth);
+Assert.AreEqual(52,xp.engineering);
 AssertCarriedAnimationDriversReady(arrival);
 if(gameViewOnly){ScreenCapture.CaptureScreenshot(folder+"/gameplay.png");yield return WaitGameSeconds(.3f);}else Capture(camera,folder+"/gameplay.png");
 }

@@ -358,6 +358,8 @@ namespace ShadowVale.Map01
                 bag[i] = new BagCell { id = id, count = put, condition = Worn(id, saved) }; left[id] = have - put;
             }
             foreach (var p in left) if (p.Value > 0) Store(p.Key, p.Value);
+            // RestoreFromSave may have picked the spare rifle first. Keep the saved magazine.
+            ApplyPrimaryRifle(unload: false);
             Changed?.Invoke();
         }
     }
