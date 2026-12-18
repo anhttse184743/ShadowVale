@@ -3,8 +3,8 @@ using UnityEngine;
 namespace ShadowVale.Debugging
 {
     /// <summary>
-    /// Adds the AI debug console and overlay to every play session in the editor and in
-    /// development builds (this assembly is compiled only there). No scene edits needed.
+    /// Adds the AI debug console (F8) and overlay (F7) to every play session, release builds included, so the
+    /// solver's decisions can be shown from the built game. No scene edits needed.
     /// </summary>
     internal static class AiDebugBootstrap
     {
