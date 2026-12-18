@@ -242,7 +242,7 @@ public sealed class RescueBushTests:ForestSceneTestBase {
         float minimum=float.PositiveInfinity;yield return Record("HungFirstShelter",()=>d.IsPlaying,()=>minimum=Mathf.Min(minimum,Vector3.Distance(M.player.position,M.hung.position)));
         Assert.IsTrue(R.RewardDelivered);Assert.GreaterOrEqual(d.Elapsed,8);Assert.GreaterOrEqual(minimum,1.35f);Assert.IsFalse(R.CompleteDelivery());Assert.Less(Vector3.Distance(M.hung.position,layout.reportPoint.position),.15f);
     }
-    [UnityTest]public IEnumerator IntroSkipAndRetryKeepSeenFlagAndBushEscOnlyPauses(){
+    [UnityTest]public IEnumerator IntroReplaysAfterRetryAndBushEscOnlyPauses(){
         Map01OpeningCutscene.CancelPending();EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");yield return new EnterPlayMode();yield return null;yield return null;
         yield return LifecycleReview();yield return new ExitPlayMode();
     }
@@ -255,8 +255,9 @@ public sealed class RescueBushTests:ForestSceneTestBase {
         checkpointField.SetValue(saves,oldCheckpoint.Replace("\"revision\":5","\"revision\":4"));
         var director=M.GetComponent<Map01RescueCinematic>()??M.gameObject.AddComponent<Map01RescueCinematic>();
         Assert.IsTrue(director.ShowIntro(R,R.Squad[0]));director.Skip();Assert.IsTrue(R.IntroSeen);Assert.IsFalse(M.Cinematic);
-        Assert.IsTrue(M.GetComponent<Map01SaveSystem>().RestartRescue(false));yield return WaitGameSeconds(.9f);Assert.IsTrue(R.IntroSeen);
-        yield return WaitForMap01Ready();yield return Warmup();
+        Assert.IsTrue(M.GetComponent<Map01SaveSystem>().RestartRescue(false));yield return WaitGameSeconds(.9f);
+        yield return WaitForMap01CheckpointRestore();yield return Warmup();
+        Assert.IsFalse(R.IntroSeen,"A retry is a new attempt: the jetty film is due again (RescueIntroRetryTests plays it).");R.MarkIntroSeen();
         foreach(var g in M.Enemies)g.enabled=false;
         var bush=M.GetComponent<Map01BushTakedown>();Assert.IsTrue(PlaceBush(R.Squad[1]),"A safe bush placement after reloading the checkpoint.");Assert.IsTrue(bush.TryBegin(R.Squad[1]),"The paired clips must be warm after scene reload.");
         var routing=RouteInputToGame();var keyboard=InputSystem.AddDevice<Keyboard>();var mouse=InputSystem.AddDevice<Mouse>();
