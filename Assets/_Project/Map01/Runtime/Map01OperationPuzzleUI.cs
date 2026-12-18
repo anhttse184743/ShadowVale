@@ -55,7 +55,8 @@ namespace ShadowVale.Map01
                 var nodes=owner.player.GetComponentInChildren<Animator>().GetComponentsInChildren<Transform>();rightFinger=nodes.FirstOrDefault(t=>t.name=="RightHandIndex3");leftFinger=nodes.FirstOrDefault(t=>t.name=="LeftHandMiddle1");
             }
             interactionCheckpoint=owner.GetComponent<Map01SaveSystem>().CaptureInteractionCheckpoint();
-            completed=done;instructions=true;paused=false;roundReady=false;selected=code=0;elapsed=0;session=new Map01OperationSession(owner);return true;
+            completed=done;instructions=true;paused=false;roundReady=false;selected=code=0;elapsed=0;session=new Map01OperationSession(owner);
+            owner.RefreshCursor();return true;
         }
         public void StartPuzzle(){startRequested=true;roundReady=false;if(!Approaching)instructions=false;}
         public void TogglePause(){if(!Active)return;paused=!paused;mission.SetPaused(paused);}
@@ -135,7 +136,8 @@ namespace ShadowVale.Map01
         void FailCircuit(string reason){failureMessage=reason;failureDelay=2.5f;}
         public void Finish(Map01OperationResult result)
         {
-            if(!Active)return;if(paused){paused=false;mission.SetPaused(false);}var done=completed;completed=null;session.Dispose();session=null;done?.Invoke(result);
+            if(!Active)return;if(paused){paused=false;mission.SetPaused(false);}var done=completed;completed=null;
+            var closing=session;session=null;closing.Dispose();done?.Invoke(result);
         }
         void OnDisable(){Finish(Map01OperationResult.Cancelled);}
         void OnGUI()

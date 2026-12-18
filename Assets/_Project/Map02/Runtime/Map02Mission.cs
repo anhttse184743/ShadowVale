@@ -137,6 +137,7 @@ namespace ShadowVale.Map01
                 cameraRig.SetTarget(Player);
                 cameraRig.InputAllowed=()=>!InputBlocked;
                 cameraRig.ShowCursorWhenBlocked=()=>PointerUiOpen;
+                cameraRig.CinematicActive=()=>Cinematic;
             }
             if (arrival != null) { foreach(var pair in arrival.Inventory) Inventory[pair.Key]=pair.Value; Stones=arrival.Stones; }
             // The exploration-only R reset conflicts with gameplay reload. Its scene instance
@@ -182,6 +183,7 @@ namespace ShadowVale.Map01
             if (pending != null) { var data=pending; pending=null; Restore(data); }
             if (string.IsNullOrEmpty(checkpoint)) StoreCheckpoint();
             ForestMenu.RefreshGameplayBinding();
+            UpdatePointerMode();
         }
         void Update()
         {
@@ -398,7 +400,7 @@ namespace ShadowVale.Map01
         {
             checkpointPending=false;
             CharacterHud?.ClearIncomingFire();
-            if(Panel==5)CloseGameplayPanel();
+            CloseGameplayPanel();
             logisticsCredit=Mathf.Max(0,data.logisticsCredit);
             claimedLogisticsRewards.Clear();
             claimedLogisticsRewards.UnionWith(data.claimedLogisticsRewards??Array.Empty<string>());
@@ -424,6 +426,7 @@ namespace ShadowVale.Map01
             ResetMapSafety();
             TickMapSafety();
             Notify();
+            UpdatePointerMode();
         }
         public void EnsurePatrolCheckpoint()
         {

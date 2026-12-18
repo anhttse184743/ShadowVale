@@ -111,14 +111,22 @@ namespace ShadowVale.Map01
             var name = SceneManager.GetActiveScene().name;
             // A blank/unsaved editor scene has no gameplay. It must show the title rather than just its skybox.
             visible = HasGameplay ? GameplayPaused : name != "Map 2";
-            // A title scene reached from gameplay or credits has no player camera to release the pointer.
-            if (visible && !HasGameplay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             browser = settings = saving = quitAuthorized = loading = false; selected = 0; question = message = null; confirmed = null;
+            RefreshTitleCursor();
             ignoreKeysUntil = Time.realtimeSinceStartup + .5f; settleFrames = 10;
             if (mission != null) mission.RefreshTimeScale(); else Time.timeScale = HasGameplay && GameplayPaused ? 0 : 1;
             Refresh();
             if (!HasGameplay && latest < 0) selected = 1;
             if (name == "00_Boot") Invoke(nameof(GoToTitle), .01f);
+        }
+        private void RefreshTitleCursor()
+        {
+            // The title has no gameplay camera. Leave the carried boat camera in charge during transfer.
+            if (HasGameplay || exploringMap2 || (!visible && !loading && intro?.Active != true && !GameCredits.Rolling)) return;
+            bool show = ShadowVale.Core.Services.InputFocus.OverlayOpen ||
+                (visible && !loading && intro?.Active != true && !GameCredits.Rolling);
+            if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+            if (Cursor.visible != show) Cursor.visible = show;
         }
         private void GoToTitle() { if (!SaveBeforeExit()) return; Time.timeScale = 1; SceneManager.LoadScene("01_MainMenu"); }
         private bool SaveBeforeExit()

@@ -106,7 +106,7 @@ namespace ShadowVale.Map01
                 mission.Cinematic = cinematicBeforeReveal;
             }
             if (revealRig != null) revealRig.ClearCinematicView();
-            if (mission != null && mission.CameraInputEnabled && !ForestMenu.Visible) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (mission != null) mission.RefreshCursor();
             clock?.Apply();
         }
         private void CancelTargetReveal()

@@ -89,35 +89,56 @@ namespace ShadowVale.Map01
             var caption = broken ? combatBroken ??= new GUIStyle(combatCaption) { normal = { textColor = ConditionBroken } } : combatCaption;
             CombatLabel(new Rect(x + 5, y + 205, 143, 26), !gun ? "CẬN CHIẾN" : broken ? "SÚNG HỎNG · SỬA" : reloading ? "ĐANG NẠP ĐẠN" : "BĂNG / DỰ TRỮ", caption);
             CombatLabel(new Rect(x, y + 261, 346, 25), $"Sức bền {mission.Stamina:0}  ·  {(mission.Hidden ? "Ẩn nấp" : mission.Crouched ? "Đi khom" : "Sẵn sàng")}", combatCaption);
-            DrawNeeds(x, y - 40);
+            DrawNeeds(x, y);
         }
 
         private GUIStyle needCaption;
-        /// <summary>Hunger and thirst over the hotbar (PlayerVitals): a bar each, blinking once it runs low. Not in the tutorial.</summary>
-        private void DrawNeeds(float x, float y)
+        private Texture2D needIcons;
+        private void DrawNeeds(float x, float hotbarY)
         {
             var vitals = mission.Vitals;
             if (vitals == null || vitals.Model == null || !vitals.NeedsEnabled) return;
             needCaption ??= new GUIStyle(combatCaption) { fontSize = 15, alignment = TextAnchor.MiddleLeft };
             var model = vitals.Model;
-            NeedBar(new Rect(x + 4, y, 165, 30), "NO", model.Hunger, model.HungerFraction, model.HungerLow, new Color(.86f, .62f, .28f));
-            NeedBar(new Rect(x + 181, y, 165, 30), "NƯỚC", model.Thirst, model.ThirstFraction, model.ThirstLow, new Color(.36f, .64f, .86f));
+            if (needIcons == null) needIcons = Resources.Load<Texture2D>("Hud/Needs");
+            if (needIcons != null)
+            {
+                // Center the stack over the pistol slot.
+                const float size = 52f, gap = 8f;
+                float left = x + 309f - size / 2;
+                float bottomRow = hotbarY - size - gap;
+                DrawNeed(new Rect(left, bottomRow - size - gap, size, size), 0f, 6f, model.HungerFraction, model.HungerLow);
+                DrawNeed(new Rect(left, bottomRow, size, size), .5f, 25f, model.ThirstFraction, model.ThirstLow);
+            }
             // At the river with an empty flask, [E] fills it (Map01Inventory.TryFillFlask).
-            if (inventory != null && inventory.CanFillFlask) GUI.Label(new Rect(x + 4, y - 22, 342, 20), "[E] Múc nước sông vào bi đông rỗng", needCaption);
+            if (inventory != null && inventory.CanFillFlask) GUI.Label(new Rect(x + 4, hotbarY - 40, 270, 20), "[E] Múc nước sông vào bi đông rỗng", needCaption);
         }
-        /// <summary>One need: its name and value over a thin bar. Low, the bar blinks red-amber; empty, it pulses faster.</summary>
-        private void NeedBar(Rect rect, string name, float value, float fraction, bool low, Color fill)
+
+        // Needs.png has two 128px columns, with solid masks above matching outlines.
+        private void DrawNeed(Rect rect, float u, float topPixel, float fraction, bool low)
         {
-            GUI.Label(new Rect(rect.x, rect.y, rect.width, 18), $"{name} {value:0}", needCaption);
-            var bar = new Rect(rect.x, rect.y + 20, rect.width, 7);
-            HudFill(bar, new Color(.03f, .04f, .03f, .7f));
+            Color weaponTint = new Color32(253, 239, 200, 255);
+            var previous = GUI.color;
+            GUI.color = new Color(.07f, .07f, .06f, .88f);
+            GUI.DrawTextureWithTexCoords(rect, needIcons, new Rect(u, .5f, .5f, .5f));
+            if (fraction > 0)
+            {
+                // The body ends at row 122. Exclude the canteen cap from the fill range.
+                float level = Mathf.Lerp(6f, 128f - topPixel, fraction) / 128f;
+                float height = rect.height * level;
+                GUI.color = weaponTint;
+                GUI.DrawTextureWithTexCoords(new Rect(rect.x, rect.yMax - height, rect.width, height),
+                    needIcons, new Rect(u, .5f, .5f, .5f * level));
+            }
+            var outline = weaponTint;
             if (low)
             {
                 float speed = fraction <= 0 ? 6f : 3f;
-                fill = Color.Lerp(fill, new Color(.85f, .2f, .14f), .5f + .5f * Mathf.Sin(Time.unscaledTime * speed));
+                outline = Color.Lerp(outline, new Color(.95f, .2f, .14f), .5f + .5f * Mathf.Sin(Time.unscaledTime * speed));
             }
-            if (fraction > 0) HudFill(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * fraction, bar.height - 2), fill);
-            else HudBorder(bar, fill, 1);
+            GUI.color = outline;
+            GUI.DrawTextureWithTexCoords(rect, needIcons, new Rect(u, 0, .5f, .5f));
+            GUI.color = previous;
         }
 
         private readonly System.Collections.Generic.Dictionary<string, Texture2D> hotbarIcons = new System.Collections.Generic.Dictionary<string, Texture2D>();

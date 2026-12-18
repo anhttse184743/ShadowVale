@@ -105,6 +105,7 @@ namespace ShadowVale.Map01
 
         private void LateUpdate()
         {
+            RefreshTitleCursor();
             if (!visible || loading || !HasGameplay || !GameplayPaused) return;
             int width = Mathf.Max(1, Screen.width / 4);
             int height = Mathf.Max(1, Screen.height / 4);

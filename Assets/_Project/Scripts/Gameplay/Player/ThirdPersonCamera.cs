@@ -150,6 +150,8 @@ namespace ShadowVale.Gameplay.Player
         public System.Func<bool> InputAllowed { get; set; }
         /// <summary>Some screens block look without needing a pointer, e.g. while waiting for a UI click to be released.</summary>
         public System.Func<bool> ShowCursorWhenBlocked { get; set; }
+        /// <summary>Keep capture through scripted shots without enabling player look. Pointer UI takes priority.</summary>
+        public System.Func<bool> CinematicActive { get; set; }
         private bool OwnsCursor => isActiveAndEnabled && target != null && _camera != null && _camera.isActiveAndEnabled;
 
         /// <summary>Apply a UI change immediately, including a button click in OnGUI after LateUpdate.</summary>
@@ -157,6 +159,18 @@ namespace ShadowVale.Gameplay.Player
         {
             if (OwnsCursor && InputAllowed != null) SetCursorLocked(InputAllowed());
         }
+
+        private void OnApplicationFocus(bool focused)
+        {
+#if UNITY_EDITOR
+            capturedGameView = null;
+#endif
+            if (focused) RefreshCursor();
+        }
+
+        // Escape and later UI callbacks can release the pointer after the camera's LateUpdate.
+        // Re-read the current menu/mission, never a lock request captured before a scene change.
+        private void OnEnable() => Application.onBeforeRender += RefreshCursor;
 
         private void Awake()
         {
@@ -380,13 +394,59 @@ namespace ShadowVale.Gameplay.Player
 
         private static bool _cursorWanted;   // what was last asked for: an editor in batch mode has no cursor to read back
 
-        private void SetCursorLocked(bool locked)
+#if UNITY_EDITOR
+        // GameView disables both cursor operations on Escape and focus loss, independently
+        // of Cursor.lockState. Restore its mouse-down permission when gameplay resumes.
+        private static readonly System.Reflection.MethodInfo AllowGameViewCursor =
+            typeof(UnityEditor.EditorWindow).Assembly.GetType("UnityEditor.GameView")?.GetMethod(
+                "AllowCursorLockAndHide", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                null, new[] { typeof(bool) }, null);
+        private UnityEditor.EditorWindow capturedGameView;
+        private bool capturedForCutscene;
+
+        private void RefreshGameViewCapture(bool locked)
         {
+            if (!locked || !Application.isPlaying || !Application.isFocused || UnityEditor.EditorApplication.isPaused)
+            {
+                capturedGameView = null;
+                return;
+            }
+
+            var view = UnityEditor.EditorWindow.focusedWindow;
+            if (view == null || AllowGameViewCursor == null || !AllowGameViewCursor.DeclaringType.IsInstanceOfType(view))
+            {
+                capturedGameView = null;
+                return;
+            }
+            var escape = Keyboard.current?.escapeKey;
+            if (view == capturedGameView && Cursor.lockState == CursorLockMode.Locked &&
+                escape?.wasPressedThisFrame != true && escape?.wasReleasedThisFrame != true) return;
+
+            AllowGameViewCursor.Invoke(view, new object[] { true });
+            capturedGameView = view;
+        }
+#endif
+
+        private void SetCursorLocked(bool gameplayLock)
+        {
+            bool visible = !gameplayLock && (ShowCursorWhenBlocked?.Invoke() ?? true);
+            bool cutsceneLock = !gameplayLock && !visible && CinematicActive?.Invoke() == true;
+            bool locked = gameplayLock || cutsceneLock;
+#if UNITY_EDITOR
+            // A held Escape can release GameView's capture during a skip even if Unity
+            // still reports Locked. Reapply the permission on the first playable frame.
+            if (capturedForCutscene && gameplayLock) capturedGameView = null;
+            capturedForCutscene = cutsceneLock;
+            if (InputAllowed != null) RefreshGameViewCapture(locked);
+#endif
             _cursorWanted = locked;
             var mode = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            bool visible = !locked && (ShowCursorWhenBlocked?.Invoke() ?? true);
-            if (Cursor.lockState != mode) Cursor.lockState = mode;
-            if (Cursor.visible != visible) Cursor.visible = visible;
+            // Locking can mask the current visibility. Clear the UI's visibility before capture
+            // so a later temporary unlock (Escape, focus or camera handoff) cannot expose it.
+            bool changeMode = Cursor.lockState != mode;
+            if (!visible && (changeMode || Cursor.visible)) Cursor.visible = false;
+            if (changeMode) Cursor.lockState = mode;
+            if (visible && !Cursor.visible) Cursor.visible = true;
         }
 
         public void SetTarget(Transform newTarget)
@@ -438,7 +498,11 @@ namespace ShadowVale.Gameplay.Player
             }
         }
 
-        private void OnDisable() => RestoreFirstPersonVisuals();
+        private void OnDisable()
+        {
+            Application.onBeforeRender -= RefreshCursor;
+            RestoreFirstPersonVisuals();
+        }
 
         private void RestoreFirstPersonVisuals()
         {

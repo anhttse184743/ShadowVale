@@ -48,7 +48,7 @@ namespace ShadowVale.Map01
             foreach(var weapon in owner.player.GetComponentsInChildren<Weapon>(true))if(weapon.gameObject.activeSelf){weapons.Add(weapon.gameObject);weapon.gameObject.SetActive(false);}
             pose=new Map01CinematicPose(actor);
             foreach(var e in owner.Enemies)if(e!=null&&e.Alive)e.PauseForCinematic(true);
-            Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
+            owner.RefreshCursor();
         }
         public void Sample(AnimationClip clip,float time,Vector3 focus,float blend=1,bool supplyView=false)
         {
@@ -86,7 +86,7 @@ namespace ShadowVale.Map01
             mission.ModernPlayer.enabled=playerEnabled;mission.ModernCombat.enabled=combatEnabled;if(actions!=null)actions.enabled=actionsEnabled;
             mission.ModernHealth.CinematicInvulnerable=invulnerable;mission.Cinematic=cinematic;
             mission.ModernPlayer.RestoreMotion(mission.Crouched);mission.ModernCombat.RestoreAfterCinematic();rig.ClearCinematicView();
-            mission.GetComponent<Map01Inventory>().SuppressFire=true;ForestMenu.SuppressKeysAfterCutscene();Cursor.visible=false;Cursor.lockState=CursorLockMode.Locked;
+            mission.GetComponent<Map01Inventory>().SuppressFire=true;ForestMenu.SuppressKeysAfterCutscene();mission.RefreshCursor();
         }
     }
 }

@@ -74,6 +74,7 @@ namespace ShadowVale.Map01.Tests
                 yield return Photo("02-intro-" + step);
                 while (d.RevealingTargets && Time.realtimeSinceStartupAsDouble < until) yield return null;
                 Assert.IsFalse(d.RevealingTargets); Assert.IsFalse(m.Cinematic); Assert.Less(Vector3.Distance(position, m.player.position), .03f);
+                Assert.IsFalse(Cursor.visible, $"Target reveal for {step} left the cursor visible.");
                 Assert.Less(Vector3.Distance(cameraPosition, m.gameCamera.transform.position), .08f); Assert.Less(Quaternion.Angle(cameraRotation, m.gameCamera.transform.rotation), .5f);
                 Assert.That(m.gameCamera.fieldOfView, Is.EqualTo(fov).Within(.5f));
                 yield return null; Assert.IsTrue(ui.transform.Find("Hint").gameObject.activeSelf);

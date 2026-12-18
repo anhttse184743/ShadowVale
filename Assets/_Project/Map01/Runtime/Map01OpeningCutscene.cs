@@ -267,7 +267,7 @@ namespace ShadowVale.Map01
             // The quest HUD retains the objective. End subtitles and queued speech here,
             // instead of repeating the briefing after either natural playback or skip.
             mission.Say(null, 0);
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            mission.RefreshCursor();
         }
 
         public void ReleaseCommanderForExtraction()

@@ -28,7 +28,7 @@ namespace ShadowVale.Map01
             mission.ModernCombat?.RestoreAfterCinematic();
             CurrentPhase=Phase.Extraction; subtitle=null;
             ForestMenu.SuppressKeysAfterCutscene();
-            Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
+            mission.RefreshCursor();
             mission.Say("Tới bến phía bắc, lên thuyền cùng Hùng và chỉ huy.",8);
         }
         private void BeginBoarding()
@@ -109,7 +109,7 @@ namespace ShadowVale.Map01
             quest.CompleteExtraction();
             var save=mission.GetComponent<Map01SaveSystem>();
             if(!save.AutoSaveOnExit(out var error)) { Debug.LogError(error); mission.Say(error,12); }
-            ForestMenu.SuppressKeysAfterCutscene(); Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
+            ForestMenu.SuppressKeysAfterCutscene(); mission.RefreshCursor();
         }
         public void Skip()
         {

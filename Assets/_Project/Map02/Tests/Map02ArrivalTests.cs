@@ -203,11 +203,13 @@ int reserve=mission.GetComponent<Map01Inventory>().Count("ammo_rifle");
 extraction.autoContinueToMap2=true;
 yield return WaitGameSeconds(2);
 Assert.AreEqual("Map 1",SceneManager.GetActiveScene().name,"Completion screen must remain visible before transfer.");
+Assert.IsFalse(Cursor.visible,"The keyboard-only departure screen must not expose a pointer.");
 float timeout=Time.realtimeSinceStartup+90;
 while(SceneManager.GetActiveScene().name!="Map 2" && Time.realtimeSinceStartup<timeout)yield return null;
 var arrival=Object.FindFirstObjectByType<Map02Arrival>();Assert.NotNull(arrival);
 while(arrival.CurrentPhase==Map02Arrival.Phase.Loading && Time.realtimeSinceStartup<timeout)yield return null;
 Assert.AreEqual(Map02Arrival.Phase.Approaching,arrival.CurrentPhase);
+Assert.IsFalse(Cursor.visible,"The boat camera keeps the pointer hidden during arrival.");
 Assert.IsFalse(UnityEditor.EditorSettings.asyncShaderCompilation);
 Assert.AreSame(originalPlayer,arrival.Passengers[0]);Assert.AreSame(originalHung,arrival.Passengers[2]);
 Assert.IsNull(originalPlayer.GetComponent<PlayerCombat>().SlotPressed,"Unloading Map 1 must release the old bag's number-key handler.");
@@ -218,6 +220,7 @@ Assert.IsTrue(UnityEditor.EditorSettings.asyncShaderCompilation,"Restore the edi
 var session=Object.FindFirstObjectByType<Map02Mission>();float bindDeadline=Time.realtimeSinceStartup+10;
 while(session!=null&&!session.Ready&&Time.realtimeSinceStartup<bindDeadline)yield return null;
 Assert.IsTrue(session!=null&&session.Ready);Assert.IsTrue(session.PlaysVillageNam,"The village's own Nam takes over from the boat's.");
+Assert.IsFalse(Cursor.visible,"Handing camera control to the village must not reveal the pointer.");
 var nam=session.Player;Assert.AreNotSame(originalPlayer,nam);Assert.IsFalse(originalPlayer.gameObject.activeInHierarchy,"Map 1's Nam is retired on the bank.");
 // As in SkippedArrivalUsesSameDrySpawn: the arrival leads into Thành's bank briefing, with the rifle stowed; finish it first.
 if(session.Chapter?.CurrentScene?.id=="D1_01"){typeof(Map02ChapterDirector).GetMethod("EndScene",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(session.Chapter,null);yield return WaitGameSeconds(.2f);}
@@ -259,6 +262,7 @@ if(chapter?.CurrentScene?.id=="D1_01"){
  Assert.IsFalse(chapter.State.Done("D1_01"),"Bank briefing must not complete contact with Lực.");
  yield return WaitGameSeconds(.2f);
 }
+Assert.IsFalse(Cursor.visible,"Skipping the boat journey and finishing the bank briefing must restore mouse capture.");
 VerifyGameplayRifle(Nam());
 InputSystem.RemoveDevice(mouse);RestoreInputRouting(routing);
 Assert.AreEqual(Map02Arrival.Phase.Gameplay,arrival.CurrentPhase);AssertCarriedAnimationDriversReady(arrival);

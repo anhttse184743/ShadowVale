@@ -303,7 +303,7 @@ namespace ShadowVale.Map01
                 mission.ModernCombat.RestoreAfterCinematic();
                 rig.ClearCinematicView(); mission.Cinematic = false;
                 ForestMenu.SuppressKeysAfterCutscene();
-                Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+                mission.RefreshCursor();
             }
             if (confirm) commit?.Invoke();
         }

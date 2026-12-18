@@ -50,9 +50,20 @@ namespace ShadowVale.Map01
         public float PlaySeconds { get; private set; }
         public string Dialogue { get; private set; }
         public float DialogueUntil { get; private set; }
-        public bool Cinematic { get; set; }
+        private bool cinematic;
+        public bool Cinematic
+        {
+            get => cinematic;
+            set
+            {
+                if (cinematic == value) return;
+                cinematic = value;
+                RefreshCursor();
+            }
+        }
         public bool Paused => paused;
-        public void SetPaused(bool value) { paused = value; RefreshTimeScale(); if (cameraRig != null) cameraRig.RefreshCursor(); }
+        internal void RefreshCursor() { if (cameraRig != null) cameraRig.RefreshCursor(); }
+        public void SetPaused(bool value) { paused = value; RefreshTimeScale(); RefreshCursor(); }
         public void RefreshTimeScale() { var clock = GetComponent<TutorialTimeControl>(); if (clock != null) clock.Apply(); else Time.timeScale = paused ? 0 : 1; }
         public IMapObjectives Objectives { get; private set; }
         public IBinoculars Binoculars { get; private set; }
@@ -271,9 +282,9 @@ namespace ShadowVale.Map01
             if (gameCamera != null && gameCamera.TryGetComponent(out cameraRig))
             {
                 cameraRig.InputAllowed = () => CameraInputEnabled && !ForestMenu.Visible && !InputFocus.OverlayOpen;
-                // Puzzles and pause menus can be interactive even while a cinematic owns the camera.
-                cameraRig.ShowCursorWhenBlocked = () => !Cinematic || Paused || ForestMenu.Visible || InputFocus.OverlayOpen
-                    || (TryGetComponent(out Map01OperationPuzzleUI puzzle) && puzzle.Active);
+                cameraRig.ShowCursorWhenBlocked = () => PointerUiOpen;
+                cameraRig.CinematicActive = () => Cinematic;
+                RefreshCursor();
                 var riverSurface = GameObject.Find("Winding river")?.GetComponent<Renderer>();
                 float waterHeight = riverSurface != null ? riverSurface.bounds.max.y : wadeBelowY;
                 cameraRig.SurfaceCameraFloor = () => IsWading ? waterHeight + .35f : (float?)null;
@@ -423,6 +434,10 @@ namespace ShadowVale.Map01
             StorageOpen = false;
             if (StorageChest != null) StorageChest.SetOpen(false);
         }
+        // Loading, death, extraction and scripted stops also suppress look, but have no buttons.
+        private bool PointerUiOpen => Paused || ForestMenu.Visible || InputFocus.OverlayOpen
+            || (TryGetComponent(out Map01OperationPuzzleUI puzzle) && puzzle.Active)
+            || (!Cinematic && !Map01SaveSystem.IsRestoring && (InventoryOpen || MapOpen || StopRequested?.Invoke() == true));
         public void SetInventoryOpen(bool open) => SetPanels(inventoryOpen: open);
         /// <summary>The workbench screen (Map01Hud.Bench). It is the bag's panel slot showing the bench, so
         /// everything that stops play while the bag is open stops it here too.</summary>
@@ -435,7 +450,7 @@ namespace ShadowVale.Map01
             InventoryOpen = inventoryOpen || benchOpen;
             BenchOpen = benchOpen;
             MapOpen = mapOpen;
-            if (cameraRig != null) cameraRig.RefreshCursor();
+            RefreshCursor();
         }
         public bool CloseGameplayPanel()
         {

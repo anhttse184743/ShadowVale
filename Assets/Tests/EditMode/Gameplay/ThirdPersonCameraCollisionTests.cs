@@ -118,6 +118,33 @@ namespace ShadowVale.Tests.EditMode.Gameplay
         }
 
         [Test]
+        public void CutsceneKeepsCaptureUnlessPointerUiTakesOver()
+        {
+            var wanted = typeof(ThirdPersonCamera).GetField("_cursorWanted", BindingFlags.Static | BindingFlags.NonPublic);
+            bool cinematic = true, panel = false;
+            rig.InputAllowed = () => !cinematic && !panel;
+            rig.ShowCursorWhenBlocked = () => panel;
+            rig.CinematicActive = () => cinematic;
+            Tick();
+            Assert.IsTrue((bool)wanted.GetValue(null));
+            Assert.IsFalse(Cursor.visible);
+            panel = true;
+            Tick();
+            Assert.IsFalse((bool)wanted.GetValue(null));
+            Assert.IsTrue(Cursor.visible);
+            panel = false;
+            Tick();
+            Assert.IsTrue((bool)wanted.GetValue(null));
+            Assert.IsFalse(rig.InputAllowed());
+            cinematic = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            rig.RefreshCursor();
+            Assert.IsTrue((bool)wanted.GetValue(null));
+            Assert.IsFalse(Cursor.visible);
+        }
+
+        [Test]
         public void HidingThePanelWhileWaitingForButtonReleaseDoesNotEnableLook()
         {
             bool open = true;
@@ -130,6 +157,39 @@ namespace ShadowVale.Tests.EditMode.Gameplay
             Assert.IsFalse(Cursor.visible);
             Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
         }
+
+        [Test]
+        public void FocusReturnUsesCurrentScreenAndIgnoresRetiredCamera()
+        {
+            var focus = typeof(ThirdPersonCamera).GetMethod("OnApplicationFocus", Private);
+            bool panel = true;
+            rig.InputAllowed = () => !panel;
+            rig.ShowCursorWhenBlocked = () => panel;
+            rig.RefreshCursor();
+            Assert.IsTrue(Cursor.visible);
+            panel = false;
+            focus.Invoke(rig, new object[] { true });
+            Assert.IsFalse(Cursor.visible);
+            view.GetComponent<Camera>().enabled = false;
+            panel = true;
+            focus.Invoke(rig, new object[] { true });
+            Assert.IsFalse(Cursor.visible);
+            view.GetComponent<Camera>().enabled = true;
+            focus.Invoke(rig, new object[] { true });
+            Assert.IsTrue(Cursor.visible);
+        }
+
+#if UNITY_EDITOR
+        [Test]
+        public void EditorSupportsRestoringGameViewCaptureAfterEscape()
+        {
+            // A regular lock-state test cannot detect the Editor's separate GameView gate.
+            var field = typeof(ThirdPersonCamera).GetField("AllowGameViewCursor", BindingFlags.Static | BindingFlags.NonPublic);
+            var method = field?.GetValue(null) as MethodInfo;
+            Assert.NotNull(method, "Check GameView cursor handling after upgrading Unity.");
+            Assert.AreEqual("UnityEditor.GameView", method.DeclaringType.FullName);
+        }
+#endif
 
         [TestCase(false)]
         [TestCase(true)]

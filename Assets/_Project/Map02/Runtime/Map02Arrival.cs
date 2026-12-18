@@ -132,6 +132,8 @@ namespace ShadowVale.Map01
             foreach(var a in Passengers.SelectMany(p=>p.GetComponentsInChildren<NavMeshAgent>(true)))a.enabled=false;
             rig.InputAllowed=()=>!IsPlaying&&!paused&&!ShadowVale.Core.Services.InputFocus.OverlayOpen;
             rig.ShowCursorWhenBlocked=()=>paused||ShadowVale.Core.Services.InputFocus.OverlayOpen;
+            rig.CinematicActive=()=>IsPlaying;
+            rig.RefreshCursor();
             rig.SurfaceCameraFloor=null;
             player.InputAllowed=()=>!IsPlaying&&!paused;player.SurfaceSpeedMultiplier=1;player.SprintAllowed=()=>!paused;
             combat.InputAllowed=()=>!IsPlaying&&!paused;combat.TryConsumeRound=null;

@@ -167,7 +167,7 @@ namespace ShadowVale.Map01
             quest.CompleteBossDefeat(!skipped);
             ForestMenu.SuppressKeysAfterCutscene();
             // Both endings leave the required commander report pending until Nam actually reports.
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            mission.RefreshCursor();
         }
 
         private void ReleaseAnimation()

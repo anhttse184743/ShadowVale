@@ -7,6 +7,8 @@ using NUnit.Framework;
 using ShadowVale.Gameplay.Combat;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using Object=UnityEngine.Object;
 
@@ -29,6 +31,44 @@ namespace ShadowVale.Map01.Tests
             while(d.IsPlaying&&Time.realtimeSinceStartup<until){float start=Time.time;while(Time.time-start<1.05f)yield return null;d.Advance();yield return null;}
             Assert.IsFalse(d.IsPlaying,"Every line and final confirmation must release controls.");
         }
+        [UnityTest]public IEnumerator HoldingEscapeThroughBriefingReturnsToLockedGameplay()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");
+            yield return new EnterPlayMode();
+            yield return WaitForMap01Ready();
+            Isolate();
+            PlaceNamAtCommander(M);
+            bool canLock = Cursor.lockState == CursorLockMode.Locked;
+            var routing = RouteInputToGame();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                keyboard.MakeCurrent();
+                Assert.IsTrue(M.GetComponent<Map01Story>().TryInteract());
+                yield return WaitGameSeconds(.3f);
+                Assert.IsTrue(M.Cinematic);
+                Assert.IsFalse(Cursor.visible);
+                if (canLock) Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                float deadline = Time.realtimeSinceStartup + 4;
+                while (M.Cinematic && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.IsFalse(M.Cinematic);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    yield return null;
+                    Assert.IsTrue(M.CameraInputEnabled && !ForestMenu.Visible);
+                    Assert.IsFalse(Cursor.visible);
+                    if (canLock) Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                RestoreInputRouting(routing);
+            }
+            yield return new ExitPlayMode();
+        }
         [UnityTest]public IEnumerator NewGameWaitsForCommanderAndSeparateFinalAcceptance()
         {
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/Map 1.unity");Map01OpeningCutscene.RequestNewGame();
@@ -44,7 +84,9 @@ namespace ShadowVale.Map01.Tests
             Capture("commander-conversation");
             ScreenCapture.CaptureScreenshot("Logs/Map01Story/dialogue-full-gameview.png");yield return WaitGameSeconds(.3f);
             d.Close(false);Assert.IsFalse(q.RescueOrderAccepted,"Closing a briefing cannot silently accept the order.");
+            Assert.IsFalse(Cursor.visible,"Cancelling the briefing must leave the pointer hidden.");
             Assert.IsTrue(s.TryInteract());yield return Confirm(d);
+            Assert.IsFalse(Cursor.visible,"Accepting orders must leave the pointer hidden.");
             Assert.IsTrue(q.RescueOrderAccepted);Assert.AreEqual(Map01Quest.RescueStage,q.Stage);
             Assert.IsTrue(M.ModernPlayer.enabled&&M.ModernCombat.enabled);Assert.AreEqual(rounds,M.ModernCombat.RoundsInMagazine);
             yield return new ExitPlayMode();
