@@ -118,11 +118,8 @@ namespace ShadowVale.Map01
             {
                 data.rescueStart = rescueStart;
                 data.escortStart = escortStart;
-                if (data.stage == Map01Quest.RescueStage && GetComponent<Map01Rescue>().IntroSeen && data.rescue != null)
-                {
-                    data.rescue.introSeen = true;
-                    data.rescue.revision = Map01Rescue.SnapshotRevision;
-                }
+                // rescue.introSeen stays as the anchor recorded it: a retry is a new attempt from the base with Hùng
+                // captive again, so the failed attempt having shown the jetty interrogation must not suppress it.
             }
             if (data.stage >= Map01Quest.ScoutStage && data.stage <= Map01Quest.ReportBossStage)
                 data.operationStart = operationStart;
@@ -221,8 +218,7 @@ namespace ShadowVale.Map01
             retry.rescueStart = data.rescueStart;
             retry.escortStart = data.escortStart;
             retry.scoutStart = data.scoutStart;
-            if (retry.rescue != null && data.rescue?.introSeen == true) retry.rescue.introSeen = true;
-            return retry;
+            return retry; // With its own rescue.introSeen: resuming from the anchor is a new attempt too (see PrepareRetry).
         }
 
         public string ManualSaveBlockReason()
