@@ -13,11 +13,11 @@ using UnityEngine.InputSystem;
 namespace ShadowVale.Debugging
 {
     /// <summary>
-    /// Dev-build AI console. F8 opens it: a log of what the enemies decide (state changes,
+    /// AI console. F8 opens it: a log of what the enemies decide (state changes,
     /// contacts, noises, takedowns; squad plans and solver results once the coordinator lands),
     /// a live table of every enemy, and buttons to provoke situations while testing.
-    /// F7 toggles the world overlay (<see cref="AiDebugOverlay"/>). Created automatically in the
-    /// editor and development builds only — the assembly does not exist in release builds.
+    /// F7 toggles the world overlay (<see cref="AiDebugOverlay"/>). Created automatically in every
+    /// play session, in the editor and in all builds (<see cref="AiDebugBootstrap"/>).
     /// </summary>
     public sealed class AiDebugConsole : MonoBehaviour
     {
